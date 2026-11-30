@@ -21,7 +21,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="preload" as="image" href="img/hero.jpg">
+<link rel="preload" as="image" href="img/hero.webp" type="image/webp" fetchpriority="high">
 <link rel="stylesheet" href="style.css">
 <script>
   // Motion flags, set before first paint so nothing flashes or shifts:
@@ -45,6 +45,7 @@
 </script>
 </head>
 <body>
+<a class="skip" href="#main">Skip to content</a>
 <div class="intro-screen" aria-hidden="true"><canvas></canvas><div class="intro-logo"><img src="img/logo-on-dark.svg" alt=""></div><p class="intro-tag">Data engineering · iOS apps</p></div>
 
 <header class="top">
@@ -68,7 +69,7 @@
 
 <section class="hero" aria-label="Introduction">
   <div class="hero-media" aria-hidden="true">
-    <img src="img/hero.jpg" alt="" width="2000" height="1500">
+    <img src="img/hero.webp" alt="" width="2000" height="1500" fetchpriority="high" decoding="async">
   </div>
   <div class="hero-stage">
     <!-- Decorative: a network of systems that becomes a pipeline as you scroll (built by site.js) -->
@@ -93,7 +94,36 @@
   </div>
 </section>
 
-<main class="over">
+<main class="over over-dark" id="main" tabindex="-1">
+
+<section class="sig" id="loop" aria-labelledby="sig-h" data-sig>
+  <div class="wrap sig-grid">
+    <div class="sig-copy">
+      <p class="kicker reveal">Behind the name</p>
+      <h2 id="sig-h" class="reveal" style="--d:.06s">One continuous loop.</h2>
+      <p class="sig-lead reveal" style="--d:.12s">Data shapes the products people use, and those products create the next data. We build both halves, so the loop holds.</p>
+    </div>
+    <div class="sig-stage">
+      <span class="sig-floor" aria-hidden="true"></span>
+      <div class="sig-art">
+        <img class="sig-poster" src="img/sculpture.webp" alt="A sculpture of the Infinity Tech loop: a figure-eight of sapphire glass around a metal core, with a small point of light on each loop" width="1600" height="1000" loading="lazy" decoding="async">
+        <canvas class="sig-canvas" aria-hidden="true"></canvas>
+        <svg class="sig-flow" viewBox="0 0 220 96" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+          <path d="M0 8C80 8 130 48 220 48"/><path d="M0 34C90 34 140 48 220 48"/><path d="M0 62C90 62 140 48 220 48"/><path d="M0 88C80 88 130 48 220 48"/>
+          <path class="dash" d="M0 8C80 8 130 48 220 48"/><path class="dash" style="animation-delay:-.7s" d="M0 34C90 34 140 48 220 48"/><path class="dash" style="animation-delay:-1.4s" d="M0 62C90 62 140 48 220 48"/><path class="dash" style="animation-delay:-2s" d="M0 88C80 88 130 48 220 48"/>
+          <circle cx="2" cy="8" r="2"/><circle cx="2" cy="34" r="2"/><circle cx="2" cy="62" r="2"/><circle cx="2" cy="88" r="2"/>
+        </svg>
+        <span class="sig-app" aria-hidden="true"><img src="img/shots/pp-1-day.webp" alt="" width="598" height="1300" loading="lazy" decoding="async"></span>
+        <a class="sig-hit sig-hit-a" href="#data" tabindex="-1" aria-hidden="true" data-sig-hit></a>
+        <a class="sig-hit sig-hit-b" href="#apps" tabindex="-1" aria-hidden="true" data-sig-hit></a>
+      </div>
+      <div class="sig-tags">
+        <a class="sig-tag sig-tag-a" href="#data" data-sig-tag><i aria-hidden="true"></i><span class="sig-tag-text"><span class="sig-tag-title"><b>01</b>Data platforms</span><span class="sig-tag-desc">Pipelines, warehouses and governance, end to end.</span></span></a>
+        <a class="sig-tag sig-tag-b" href="#apps" data-sig-tag><i aria-hidden="true"></i><span class="sig-tag-text"><span class="sig-tag-title"><b>02</b>iOS applications</span><span class="sig-tag-desc">Native iPhone and iPad apps, designed and built in SwiftUI.</span></span></a>
+      </div>
+    </div>
+  </div>
+</section>
 
 <section class="statement" id="what">
   <div class="wrap">
@@ -156,8 +186,8 @@
       <p>We design, build and publish our own iOS apps — like Pages &amp; Places, a travel journal that feels like paper.</p>
       <span class="more">See our apps <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
       <div class="pillar-art" aria-hidden="true">
-        <img src="img/shots/pp-1-day.jpg" alt="" loading="lazy" width="598" height="1300">
-        <img src="img/shots/pp-2-trip.jpg" alt="" loading="lazy" width="598" height="1300">
+        <img src="img/shots/pp-1-day.webp" alt="" loading="lazy" decoding="async" width="598" height="1300">
+        <img src="img/shots/pp-2-trip.webp" alt="" loading="lazy" decoding="async" width="598" height="1300">
       </div>
     </a>
   </div>
@@ -249,9 +279,9 @@
       <a class="btn btn-primary reveal" style="--d:.2s" href="apps.html">Explore our apps<svg class="arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
     </div>
     <div class="phones" aria-hidden="true">
-      <img src="img/shots/pp-6-writing.jpg" alt="" loading="lazy" data-parallax="0.06" width="598" height="1300">
-      <img src="img/shots/pp-9-passport.jpg" alt="" loading="lazy" data-parallax="0.14" width="598" height="1300">
-      <img src="img/shots/pp-10-map.jpg" alt="" loading="lazy" data-parallax="0.09" width="598" height="1300">
+      <img src="img/shots/pp-6-writing.webp" alt="" loading="lazy" decoding="async" data-parallax="0.06" width="598" height="1300">
+      <img src="img/shots/pp-9-passport.webp" alt="" loading="lazy" decoding="async" data-parallax="0.14" width="598" height="1300">
+      <img src="img/shots/pp-10-map.webp" alt="" loading="lazy" decoding="async" data-parallax="0.09" width="598" height="1300">
     </div>
   </div>
 </section>
@@ -304,7 +334,7 @@
 </section>
 
 <section class="photo-cta" id="contact">
-  <div class="bg" aria-hidden="true"><img src="img/hero.jpg" alt="" loading="lazy" data-parallax="0.12" width="2000" height="1500"></div>
+  <div class="bg" aria-hidden="true"><img src="img/hero.webp" alt="" loading="lazy" decoding="async" data-parallax="0.12" width="2000" height="1500"></div>
   <div class="wrap contact-grid">
     <div class="contact-copy reveal">
       <span class="eyebrow" style="color:#8fdcfa">Contact</span>
@@ -372,5 +402,6 @@
 </footer>
 
 <script src="site.js"></script>
+<script src="sculpture.js" defer></script>
 </body>
 </html>

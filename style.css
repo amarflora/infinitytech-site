@@ -775,3 +775,212 @@ html.lite .sheet { transform: none; }
   .top.solid .brand, .top.solid .brand img { height: 36px; }
 }
 .form-status.show ~ .form-note { display: none; }   /* one message at a time under the button */
+
+/* ==========================================================================
+   Signature: the infinity sculpture (home page, first band after the hero).
+   The picture is in the page; sculpture.js draws the live version over it.
+   The two loops answer to hover, focus and tap: [data-act="data" | "apps"].
+   ========================================================================== */
+.over-dark::before { background: #05080f; height: 2px; }   /* the hairline that hides the join with the hero: dark here, because a dark band comes first */
+.sig {
+  position: relative; overflow: hidden; color: #98a2b6;
+  background:
+    radial-gradient(42% 48% at 67% 48%, rgba(28, 88, 196, .16), rgba(28, 88, 196, 0) 72%),      /* the light the glass throws */
+    radial-gradient(54% 44% at 14% 4%, rgba(46, 78, 160, .09), rgba(46, 78, 160, 0) 70%),       /* a second, fainter light, high and to the left */
+    radial-gradient(120% 92% at 62% 46%, #071120 0%, #04070d 56%, #020305 100%);                /* midnight blue falling away to near black */
+}
+.sig::before {   /* picks up the navy the hero ends on, so the two meet without a seam */
+  content: ""; position: absolute; left: 0; right: 0; top: 0; height: 240px; pointer-events: none;
+  background: linear-gradient(180deg, #070b18, rgba(7, 11, 24, 0));
+}
+.sig-grid {
+  position: relative; display: grid; grid-template-columns: minmax(0, .78fr) minmax(0, 1.5fr); align-items: center; gap: 12px;
+  min-height: min(880px, 100vh); padding-top: 120px; padding-bottom: 120px;
+}
+.sig-copy { position: relative; z-index: 4; align-self: end; padding-bottom: 4vh; }
+.sig h2 { color: #fff; font-size: clamp(34px, 4.3vw, 60px); letter-spacing: -.035em; line-height: 1.05; }
+.sig-lead { margin-top: 22px; max-width: 400px; font-size: 18.5px; line-height: 1.6; }
+.sig-stage { position: relative; aspect-ratio: 16 / 10; margin: 0 -7% 0 -4%; --ax: 31.63%; --ay: 42.0%; --bx: 67.36%; --by: 51.87%; }
+.sig-art, .sig-poster, .sig-canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.sig-poster { object-fit: contain; transition: opacity .9s ease; }
+.sig-canvas { opacity: 0; transition: opacity .9s ease; }
+.sig-live .sig-canvas { opacity: 1; }
+.sig-live .sig-poster { opacity: 0; }
+.sig-floor {   /* a breath of atmosphere that drifts a little with the pointer */
+  position: absolute; left: 16%; right: 16%; top: 14%; bottom: 14%; pointer-events: none; will-change: transform;
+  background: radial-gradient(closest-side, rgba(24, 110, 240, .09), rgba(24, 110, 240, .03) 55%, rgba(24, 110, 240, 0));
+}
+
+/* The two loops are links: an unseen target over each, and a callout hanging from its collar. */
+.sig-hit { position: absolute; z-index: 2; width: 31%; height: 50%; border-radius: 50%; transform: translate(-50%, -50%); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.sig-hit-a { left: 37.91%; top: 43.14%; }
+.sig-hit-b { left: 62.45%; top: 55.27%; }
+.sig-tags { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
+.sig-tag { position: absolute; width: 0; height: 0; pointer-events: auto; color: #e9eef7; transition: opacity .45s var(--ease); }
+.sig-tag-a { left: 31.63%; top: 42.0%; }
+.sig-tag-b { left: 67.36%; top: 51.87%; }
+.sig-tag i { position: absolute; left: -2.5px; top: -2.5px; width: 5px; height: 5px; border-radius: 50%; background: #eaf5ff; box-shadow: 0 0 0 3px rgba(190, 225, 255, .1); transition: box-shadow .45s var(--ease), transform .45s var(--ease); }
+.sig-tag::before { content: ""; position: absolute; left: -.5px; width: 1px; height: 88px; background: linear-gradient(180deg, rgba(255, 255, 255, .06), rgba(255, 255, 255, .42)); transition: opacity .45s; }
+.sig-tag-a::before { bottom: 9px; }
+.sig-tag-b::before { top: 9px; transform: scaleY(-1); }
+.sig-tag-text { position: absolute; display: block; width: max-content; max-width: 236px; }
+.sig-tag-a .sig-tag-text { right: -1px; bottom: 104px; padding-right: 14px; text-align: right; }      /* each label runs away from the glass, with its edge on the leader */
+.sig-tag-b .sig-tag-text { left: -1px; top: 104px; padding-left: 14px; text-align: left; }
+.sig-tag-title { display: block; font-size: 11.5px; line-height: 1.3; font-weight: 700; letter-spacing: .22em; text-transform: uppercase; white-space: nowrap; }
+.sig-tag-title b { display: inline-block; margin-right: 12px; font-size: 10px; font-weight: 600; letter-spacing: .14em; font-variant-numeric: tabular-nums; color: #6fa6dc; transform: translateY(-.5px); transition: color .45s; }
+.sig-tag-desc { display: block; margin-top: 8px; font-size: 13px; line-height: 1.5; font-weight: 500; letter-spacing: .005em; text-transform: none; color: #8f9ab0; text-wrap: balance; transition: color .45s; }
+.sig-tag:focus-visible { outline: none; }
+.sig-tag:focus-visible .sig-tag-text { outline: 2px solid #8fdcfa; outline-offset: 6px; border-radius: 8px; }
+
+/* What appears when a loop is pointed at: data moving in on the left, an app on the right. */
+.sig-flow { position: absolute; z-index: 1; right: calc(100% - var(--ax) + 12px); top: calc(var(--ay) - 9.5%); width: 27%; height: 19%; overflow: visible; pointer-events: none; opacity: 0; transition: opacity .6s var(--ease); }
+.sig-flow path { fill: none; stroke: rgba(160, 205, 255, .3); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.sig-flow .dash { stroke: #9fd8ff; stroke-width: 1.6; stroke-linecap: round; stroke-dasharray: 1.5 26; animation: sig-flow 2.6s linear infinite; animation-play-state: paused; }
+.sig-flow circle { fill: #cfe6ff; }
+@keyframes sig-flow { to { stroke-dashoffset: -110; } }
+.sig-app { position: absolute; z-index: 1; left: calc(var(--bx) + 5.5%); bottom: calc(100% - var(--by) + 4%); width: 13.5%; aspect-ratio: 10 / 15; overflow: hidden; border-radius: 14px; pointer-events: none; opacity: 0; transform: translate3d(0, 10px, 0) scale(.96); transform-origin: 0 100%;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, .14), 0 18px 40px rgba(0, 0, 0, .5); transition: opacity .55s var(--ease), transform .7s var(--ease); }
+.sig-app img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 78%; }
+.sig[data-act="data"] .sig-flow { opacity: 1; }
+.sig[data-act="data"] .sig-flow .dash { animation-play-state: running; }
+.sig[data-act="apps"] .sig-app { opacity: 1; transform: none; }
+.sig[data-act="data"] .sig-tag-a .sig-tag-desc, .sig[data-act="apps"] .sig-tag-b .sig-tag-desc { color: #d5deee; }
+.sig[data-act="data"] .sig-tag-a b, .sig[data-act="apps"] .sig-tag-b b { color: #9fd8ff; }
+.sig[data-act="data"] .sig-tag-a i, .sig[data-act="apps"] .sig-tag-b i { transform: scale(1.25); box-shadow: 0 0 0 5px rgba(159, 216, 255, .16); }
+.sig[data-act="data"] .sig-tag-b, .sig[data-act="apps"] .sig-tag-a { opacity: .45; }
+
+@media (max-width: 1200px) { .sig-tag-text { max-width: 200px; } .sig-tag-desc { font-size: 13px; } }
+@media (max-width: 960px) {
+  .sig-grid { grid-template-columns: minmax(0, 1fr); gap: 8px; min-height: 0; padding-top: 96px; padding-bottom: 72px; }
+  .sig-copy { align-self: start; padding-bottom: 0; }
+  .sig-stage { margin: 0 -6%; }
+  .sig-lead { max-width: 520px; }
+  .sig-tag-text { max-width: 220px; }
+}
+/* Phones: the still picture, and the two callouts set underneath it as a short list, so nothing can run off the screen. */
+@media (max-width: 700px) {
+  .sig-grid { padding-top: 84px; padding-bottom: 60px; }
+  .sig-stage { margin: 8px 0 0; aspect-ratio: auto; }
+  .sig-art { position: relative; inset: auto; display: block; height: auto; aspect-ratio: 16 / 10; margin: 0 -22%; width: auto; }
+  .sig-tags { position: static; display: grid; gap: 4px; margin-top: 6px; pointer-events: auto; }
+  .sig-tag, .sig-tag-a, .sig-tag-b { position: relative; left: auto !important; top: auto !important; width: auto; height: auto; display: block; padding: 14px 0 14px 22px; border-top: 1px solid rgba(255, 255, 255, .09); }
+  .sig-tag::before { display: none; }
+  .sig-tag i { left: 1px; top: 20px; }
+  .sig-tag .sig-tag-text, .sig-tag-a .sig-tag-text, .sig-tag-b .sig-tag-text { position: static; width: auto; max-width: none; padding: 0; text-align: left; }
+  .sig-flow { width: 11%; }   /* only as much as fits beside the loop */
+}
+/* On phones the picture is still, apart from the slowest of floats. */
+@media (max-width: 700px) and (prefers-reduced-motion: no-preference) {
+  html:not(.lite) .sig-art { animation: sig-float 8s ease-in-out infinite alternate; }
+}
+@keyframes sig-float { from { transform: translate3d(0, 3px, 0); } to { transform: translate3d(0, -4px, 0); } }
+@media (prefers-reduced-motion: reduce) { .sig-flow .dash { animation: none; } .sig-app, .sig-flow, .sig-tag, .sig-tag i { transition-duration: .01s; } }
+
+/* ==========================================================================
+   Polish pass
+   One type scale, calmer surfaces, focus rings that show on light and dark,
+   a header that reads over dark bands, and layouts tuned at 390 / 768 /
+   1024 / 1440. Kept together here so the refinements are easy to find.
+   ========================================================================== */
+:root {
+  --fs-h2: clamp(31px, 3.7vw, 52px);
+  --fs-h3-lg: clamp(25px, 2.5vw, 34px);
+  --fs-lead: clamp(17.5px, 1.35vw, 19.5px);
+  --line: #e4e8ef;
+  --shadow-sm: 0 1px 1px rgba(14, 21, 38, .035), 0 2px 6px rgba(14, 21, 38, .04), 0 10px 24px rgba(14, 21, 38, .045);
+  --shadow-md: 0 1px 2px rgba(14, 21, 38, .04), 0 10px 22px rgba(14, 21, 38, .07), 0 26px 52px rgba(14, 21, 38, .08);
+  --shadow-lg: 0 2px 4px rgba(14, 21, 38, .05), 0 18px 40px rgba(14, 21, 38, .1), 0 40px 80px rgba(14, 21, 38, .1);
+  --focus: #1667c4;
+}
+
+/* ---------- Type ---------- */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { font-kerning: normal; font-feature-settings: "kern", "liga", "calt"; text-rendering: optimizeLegibility; }
+h1, h2, h3, h4 { text-wrap: balance; }
+p, li, dd { text-wrap: pretty; }
+.head h2, .about h2, .sig h2 { font-size: var(--fs-h2); line-height: 1.08; letter-spacing: -.032em; }
+.photo-cta h2 { font-size: clamp(36px, 4.6vw, 64px); line-height: 1.04; }
+.pillar h3 { font-size: var(--fs-h3-lg); line-height: 1.12; letter-spacing: -.028em; }
+.card h3, .steps h3, .tech h3 { font-size: 19.5px; line-height: 1.25; letter-spacing: -.018em; }
+.head p, .sig-lead, .about p, .photo-cta p { font-size: var(--fs-lead); line-height: 1.6; }
+.card p, .steps p { font-size: 15.5px; line-height: 1.6; }
+.statement p { line-height: 1.22; letter-spacing: -.03em; }
+.eyebrow, .kicker { font-size: 12.5px; letter-spacing: .18em; }
+.steps .num { font-variant-numeric: tabular-nums; }
+/* small grey text that was too faint to read comfortably */
+.clients-note, .facts dt { color: #667085; }
+.client-wall li { color: #7b8599; }
+
+/* ---------- Rhythm ---------- */
+.section { padding: clamp(80px, 8.6vw, 124px) 0; }
+.statement { padding: clamp(88px, 9.6vw, 140px) 0 clamp(72px, 8vw, 116px); }
+.clients { padding: clamp(16px, 3vw, 40px) 0 clamp(80px, 8.6vw, 124px); }
+.head { margin-bottom: clamp(34px, 4.2vw, 58px); }
+.tech { margin-top: clamp(52px, 5.6vw, 76px); }
+.cards { gap: clamp(16px, 1.7vw, 24px); }
+.card { padding: clamp(24px, 2.3vw, 32px); }
+
+/* ---------- Surfaces ---------- */
+.card, .facts { border-color: #e6eaf1; box-shadow: var(--shadow-sm); }
+.card:hover { transform: translateY(-3px); border-color: #d5deee; box-shadow: var(--shadow-md); }
+.chips li { border-color: #e6eaf1; }
+.pillar { box-shadow: var(--shadow-lg), inset 0 0 0 1px rgba(255, 255, 255, .06); }
+.pillar-data { background: radial-gradient(520px 340px at 85% 100%, rgba(34, 181, 240, .16), transparent 70%), linear-gradient(160deg, #0b1430, #132258); }
+.pillar-apps { background: radial-gradient(520px 380px at 20% 110%, rgba(123, 75, 158, .24), transparent 70%), linear-gradient(160deg, #0f1938, #18296a); }
+.pillar-apps .pillar-art img, .phones img { box-shadow: 0 0 0 1px rgba(255, 255, 255, .07), 0 18px 40px rgba(0, 0, 0, .34), 0 40px 80px rgba(0, 0, 0, .22); }
+.enquiry { background: rgba(11, 17, 38, .76); border-color: rgba(255, 255, 255, .1); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .06), 0 30px 70px rgba(0, 0, 0, .34); }
+
+/* ---------- Buttons: depth from light and shadow, not glow ---------- */
+.btn { transition: transform .3s var(--ease), background-color .2s, color .2s, border-color .2s, box-shadow .3s var(--ease); }
+.btn:hover { transform: translateY(-1px); }
+.btn-primary { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .22), 0 1px 2px rgba(10, 60, 130, .3), 0 8px 20px rgba(22, 103, 196, .24); }
+.btn-primary:hover { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .26), 0 2px 4px rgba(10, 60, 130, .3), 0 12px 26px rgba(22, 103, 196, .3); }
+.nav .btn.is-active { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .22), 0 0 0 3px rgba(34, 181, 240, .26), 0 8px 20px rgba(22, 103, 196, .24); }
+.btn-glass { background: rgba(255, 255, 255, .08); border-color: rgba(255, 255, 255, .26); }
+.btn-glass:hover { background: rgba(255, 255, 255, .15); border-color: rgba(255, 255, 255, .4); }
+
+/* ---------- Focus: a ring that shows on white and on dark ---------- */
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+.hero, .sig, .section-dark, .photo-cta, .foot, .pillar, .intro-screen, .top:not(.solid):not(.light-page), .top.on-dark { --focus: #8fdcfa; }
+.skip { position: fixed; left: 16px; top: -64px; z-index: 200; padding: 11px 18px; border-radius: 12px; background: #fff; color: var(--ink); font-weight: 700; font-size: 15px; box-shadow: var(--shadow-md); transition: top .2s var(--ease); }
+.skip:focus { top: 12px; color: var(--ink); }
+main:focus { outline: none; }
+
+/* ---------- Header: dark when it sits over a dark band ---------- */
+.top.solid.on-dark { background: rgba(7, 9, 15, .72); box-shadow: 0 1px 0 rgba(255, 255, 255, .08); }
+.top.solid.on-dark .brand .on-dark { display: block; }
+.top.solid.on-dark .brand .on-light { display: none; }
+.top.solid.on-dark .nav a:not(.btn) { color: rgba(255, 255, 255, .82); }
+.top.solid.on-dark .nav a:not(.btn):hover, .top.solid.on-dark .nav a.is-active, .top.solid.on-dark .nav a[aria-current="page"] { color: #fff; }
+.top.solid.on-dark .menu-btn { color: #fff; }
+.nav a:not(.btn) { transition: color .25s var(--ease); }
+
+/* ---------- Layout by width ---------- */
+@media (min-width: 900px) and (max-width: 1040px) {   /* small laptops and tablets on their side keep two columns */
+  .pillars { grid-template-columns: 1fr 1fr; gap: 20px; }
+  .pillar { min-height: 520px; padding: 34px 32px; }
+  .pillar-apps .pillar-art { margin-bottom: -110px; }
+  .showcase-row { grid-template-columns: .95fr 1.05fr; gap: 36px; }
+  .about { grid-template-columns: 1.25fr 1fr; gap: 44px; }
+  .contact-grid { grid-template-columns: .85fr 1.15fr; gap: 36px; }
+}
+@media (max-width: 899px) {   /* stacked: pictures keep a sensible size instead of stretching to the full width */
+  .pillar .flow { max-width: 560px; }
+  .pillar-apps .pillar-art { max-width: 500px; margin-left: auto; margin-right: auto; }
+  .phones { max-width: 600px; margin-left: auto; margin-right: auto; }
+  .about .facts { max-width: 560px; }
+}
+@media (max-width: 820px) {   /* the menu: a proper sheet, with the current section marked */
+  .menu-btn { display: grid; place-items: center; width: 44px; height: 44px; margin-right: -8px; padding: 0; border-radius: 12px; transition: background-color .2s; }
+  .menu-btn:active { background: rgba(127, 127, 127, .16); }
+  .nav { border: 1px solid var(--line); box-shadow: var(--shadow-lg); transform-origin: 100% 0; transform: translateY(-6px) scale(.985); }
+  .nav.open { transform: none; }
+  .nav a:not(.btn) { display: flex; align-items: center; justify-content: space-between; min-height: 48px; font-weight: 600; }
+  .nav a.is-active::after { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--blue-strong); }
+  .nav .btn { min-height: 48px; }
+}
+@media (max-width: 640px) {
+  .foot { padding: 60px 0 28px; }
+  .foot-legal { margin-top: 44px; }
+}
+@media (prefers-reduced-motion: reduce) { .btn, .card, .skip { transition: none; } }

@@ -522,6 +522,28 @@
       btn.setAttribute('aria-expanded', open ? 'true' : 'false');
     });
     nav.addEventListener('click', function (e) { if (e.target.closest('a')) { nav.classList.remove('open'); btn.setAttribute('aria-expanded', 'false'); } });
+    var closeMenu = function (refocus) {
+      if (!nav.classList.contains('open')) return;
+      nav.classList.remove('open'); btn.setAttribute('aria-expanded', 'false'); if (refocus) btn.focus();
+    };
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeMenu(true); });
+    document.addEventListener('click', function (e) { if (!e.target.closest('.top')) closeMenu(false); });
+  }
+
+  /* ---------- Header over dark sections ----------
+     Once past the hero the header is a light bar; over a dark band it turns dark instead, so it never sits
+     as a white strip on black. One observer on a thin zone at the top of the window. */
+  var darkParts = $$('.hero, .sig, .section-dark, .photo-cta, .foot, [data-dark]');
+  if (header && darkParts.length && 'IntersectionObserver' in window) {
+    var under = 0, seen = typeof WeakMap === 'function' ? new WeakMap() : null;
+    var darkIO = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        var was = seen ? !!seen.get(en.target) : !!en.target._under;
+        if (was !== en.isIntersecting) { under += en.isIntersecting ? 1 : -1; if (seen) seen.set(en.target, en.isIntersecting); else en.target._under = en.isIntersecting; }
+      });
+      header.classList.toggle('on-dark', under > 0);
+    }, { rootMargin: '-1px 0px -93% 0px' });
+    darkParts.forEach(function (el) { darkIO.observe(el); });
   }
 
   var yr = $('#year');
