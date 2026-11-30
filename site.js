@@ -533,7 +533,7 @@
   /* ---------- Header over dark sections ----------
      Once past the hero the header is a light bar; over a dark band it turns dark instead, so it never sits
      as a white strip on black. One observer on a thin zone at the top of the window. */
-  var darkParts = $$('.hero, .sig, .section-dark, .photo-cta, .foot, [data-dark]');
+  var darkParts = $$('.hero, .sig, .statement, .section-dark, .photo-cta, .foot, [data-dark]');
   if (header && darkParts.length && 'IntersectionObserver' in window) {
     var under = 0, seen = typeof WeakMap === 'function' ? new WeakMap() : null;
     var darkIO = new IntersectionObserver(function (entries) {
