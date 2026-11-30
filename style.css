@@ -90,26 +90,34 @@ html.pin .hero-stage { position: sticky; top: 0; }
   position: fixed; inset: 0; z-index: -2; overflow: hidden; background: var(--navy-950);
 }
 .hero-media picture { display: contents; }
-.hero-media img {
-  width: 100%; height: 100%; object-fit: cover; object-position: 18% 42%;
-  transform: translate3d(var(--mx, 0px), var(--my, 0px), 0) scale(var(--zoom, 1.06)); transform-origin: 50% 58%;
-  transition: transform .5s cubic-bezier(.2, .7, .2, 1);
-  will-change: transform;
-  animation: hero-rise 1.6s ease-out .25s both;
-}
-html.intro .hero-media img { animation-delay: 3.5s; }   /* after the logo intro clears */
-/* The loop lies exactly over the still picture and moves with it. It shows only where the glass is: the dark side the
-   words are on stays the still picture, which is smoother than any video. */
-.hero-media video {
-  display: none; position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 18% 42%;
-  transform: translate3d(var(--mx, 0px), var(--my, 0px), 0) scale(var(--zoom, 1.06)); transform-origin: 50% 58%;
-  transition: transform .5s cubic-bezier(.2, .7, .2, 1), opacity 1.4s ease; will-change: transform, opacity; opacity: 0; pointer-events: none;
-  -webkit-mask-image: linear-gradient(90deg, transparent 30%, #000 46%); mask-image: linear-gradient(90deg, transparent 30%, #000 46%);
-}
-@media (min-width: 961px) and (min-aspect-ratio: 1001/1000) { .hero-media video { display: block; } }
-.hero-media video.on { opacity: 1; }
+/* One box holds the picture and, exactly over it, its twin with the light inside the glass turned up. The box is the
+   only thing that moves, and nothing else is allowed to move the picture: no scroll zoom, no mouse drift, no video.
+   (Those three, acting together on a noisy 24-frame video, were what made the first version jitter.) */
+.hero-art { position: absolute; inset: 0; transform-origin: 72% 46%; }
+.hero-media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 100% 50%; }
+.hero-base { animation: hero-rise 1.6s ease-out .25s both; }
+html.intro .hero-base { animation-delay: 3.5s; }   /* after the logo intro clears */
+.hero-lit img { opacity: 0; visibility: hidden; }
+.hero-media.lit .hero-lit img { visibility: visible; }
 /* The glass comes up out of the dark. */
 @keyframes hero-rise { from { opacity: 0; } to { opacity: 1; } }
+/* The hero's motion, all of it: a very slow push in on the glass, and the light inside it swelling and settling.
+   Only transform and opacity are animated, so the browser's compositor runs both without the page's script; each runs
+   out and back with an eased turn at both ends, so there is no loop point to see. Roomy landscape screens only. */
+@media (prefers-reduced-motion: no-preference) and (min-width: 961px) and (min-aspect-ratio: 1001/1000) {
+  html:not(.lite) .hero-art { animation: hero-drift 26s cubic-bezier(.45, 0, .55, 1) infinite alternate; will-change: transform; }
+  html:not(.lite) .hero-media.lit .hero-lit img { animation: hero-breathe 7s cubic-bezier(.45, 0, .55, 1) infinite alternate; will-change: opacity; }
+  .hero-media.resting .hero-art, .hero-media.resting .hero-lit img { animation-play-state: paused; }
+}
+@keyframes hero-drift { from { transform: translate3d(0, 0, 0) scale(1.015); } to { transform: translate3d(-.6%, .45%, 0) scale(1.045); } }
+@keyframes hero-breathe { from { opacity: 0; } to { opacity: .92; } }
+/* A grain too fine to see, over the whole hero. A screen shows 256 steps of each colour, and a slow dark gradient shows
+   those steps as faint bands (and the picture's compression adds faint dashes along them); a little noise hides both.
+   It is one small still image, drawn once: nothing here is animated or filtered again. */
+.hero-media::before {
+  content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 .6 .6 .6 0 -.75'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.055'/%3E%3C/svg%3E");
+}
 .hero-media::after {
   content: ""; position: absolute; inset: 0;
   background:
@@ -335,8 +343,7 @@ html.intro .hero-media img { animation-delay: 3.5s; }   /* after the logo intro 
   html { scroll-behavior: auto; }
   .reveal { opacity: 1; transform: none; transition: none; }
   .scroll-cue::after, .flow .dots { animation: none; display: none; }
-  .hero-media img, .hero-inner, .phones img, .fan img, .photo-cta .bg img { transform: none !important; opacity: 1 !important; }
-  .hero-media video { display: none !important; }
+  .hero-base, .hero-inner, .phones img, .fan img, .photo-cta .bg img { transform: none !important; opacity: 1 !important; }
 }
 
 /* ---------- Logo intro (home, once per visit) ----------
@@ -521,7 +528,7 @@ html.intro .intro-screen.out { animation: intro-out .8s ease forwards; pointer-e
   .hero-inner { padding-top: 0; padding-bottom: 28px; }
   /* On phones the glass fills the upper part of the screen (its own upright picture) and the words stand under it. */
   .hero-media img {
-    position: absolute; left: 0; top: 0; height: 58%; object-position: 50% 30%;
+    left: 0; top: 0; bottom: auto; height: 58%; object-position: 50% 30%;
     -webkit-mask-image: linear-gradient(180deg, #000 76%, transparent 100%); mask-image: linear-gradient(180deg, #000 76%, transparent 100%);
   }
   .hero-media::after { background: linear-gradient(180deg, rgba(4, 7, 13, .5) 0%, rgba(4, 7, 13, 0) 15%, rgba(4, 7, 13, 0) 30%, rgba(4, 7, 13, .8) 52%, rgba(4, 7, 13, .9) 100%), rgba(7, 11, 24, var(--shade, 0)); }
@@ -574,7 +581,7 @@ html.intro .intro-screen.out { animation: intro-out .8s ease forwards; pointer-e
    The words on the left, the glass on the right. On upright screens (a tablet held upright) the upright picture is used:
    the glass above, the words under it. */
 @media (min-width: 641px) {
-  .hero-media img { object-position: 18% 42%; }
+  .hero-media img { object-position: 100% 50%; }   /* held to the right: a screen narrower than the picture loses empty field on the left, never glass */
   .hero-stage .hero-inner { padding-bottom: clamp(36px, 6.5vh, 72px); }
   .hero-stage h1 { max-width: 8.2em; font-size: clamp(40px, 5.6vw, 92px); text-wrap: balance; }   /* two lines, so the words keep to their side of the glass */
   .hero-stage .kicker { margin-bottom: 16px; }

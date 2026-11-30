@@ -274,7 +274,6 @@
       if (M.pin) {
         var P = clamp(y / Math.max(1, M.heroH - vh), 0, 1);
         var fade = 1 - smooth(0.02, 0.24, P);
-        heroMedia.style.setProperty('--zoom', (1.06 + P * 0.1).toFixed(4));
         heroMedia.style.setProperty('--shade', (0.96 * smooth(0.04, 0.5, P)).toFixed(3));   // the photo settles to calm navy behind the pipeline
         heroInner.style.setProperty('--fade', fade.toFixed(3));
         heroInner.style.setProperty('--lift', (-70 * smooth(0.02, 0.3, P)).toFixed(1) + 'px');
@@ -284,7 +283,6 @@
         if (NET) NET.render(easeIO(clamp((P - 0.12) / 0.5, 0, 1)));
       } else {
         var p = clamp(y / Math.max(1, M.heroH), 0, 1);
-        heroMedia.style.setProperty('--zoom', (1.06 + p * 0.14).toFixed(4));
         heroMedia.style.setProperty('--shade', (p * 0.55).toFixed(3));
         if (heroInner) {
           heroInner.style.setProperty('--fade', (1 - p * 1.4).toFixed(3));
@@ -293,6 +291,7 @@
         if (stage) { stage.classList.remove('txt-off'); stage.style.setProperty('--lab', 0); }
       }
       heroMedia.style.visibility = y > M.heroH * 1.2 ? 'hidden' : 'visible';
+      heroMedia.classList.toggle('resting', M.pin ? y > (M.heroH - vh) * 0.55 : y > M.heroH * 0.9);   // out of sight (shaded or covered): its two CSS animations pause
     }
     for (i = 0; i < pRects.length; i++) {
       var r = pRects[i];
@@ -327,10 +326,8 @@
       var rect = stage.getBoundingClientRect();
       var on = ptr.x >= 0 && rect.bottom > 0;
       var nx = on ? (ptr.x / rect.width - 0.5) * 2 : 0, ny = on ? ((ptr.y - rect.top) / rect.height - 0.5) * 2 : 0;
-      heroMedia.style.setProperty('--mx', (-nx * 11).toFixed(1) + 'px');     // the photo drifts one way…
-      heroMedia.style.setProperty('--my', (-ny * 7).toFixed(1) + 'px');
       if (NET) {
-        NET.inner.style.setProperty('--px', nx.toFixed(3));                    // …the network the other, the text stays put
+        NET.inner.style.setProperty('--px', nx.toFixed(3));                    // the network leans a little with the pointer; the hero picture does not move with it
         NET.inner.style.setProperty('--py', ny.toFixed(3));
         NET.near(on ? ptr.x - nx * 14 : -1, on ? ptr.y - rect.top - ny * 9 : -1);
       }
@@ -343,28 +340,19 @@
     stage.addEventListener('pointerleave', function () { ptr.x = -1; if (!ptr.raf) ptr.raf = requestAnimationFrame(applyPointer); });
   }
 
-  /* ---------- Hero loop ----------
-     A short silent video of the sculpture (a slow camera drift and a gentle swell of the light inside it) laid over the
-     still picture. The still is what paints first: the video gets its source only after the page has loaded, only on
-     roomy landscape screens, and never with reduced motion or data saver. It rests while the hero is off screen or the
-     tab is hidden, and if it cannot play the still simply stays. */
-  var loop = $('.hero-media video');
-  if (loop && hero && !calm && loop.canPlayType && window.matchMedia('(min-width: 961px) and (min-aspect-ratio: 1001/1000)').matches) {
-    var loopOn = false, heroSeen = true;
-    var loopPlay = function () { if (!loopOn || !heroSeen || document.hidden) return; var p = loop.play(); if (p && p.catch) p.catch(function () {}); };
-    var loopStart = function () {
-      var src = loop.getAttribute('data-src');
-      if (!src || !loop.canPlayType('video/mp4')) return;
-      loop.addEventListener('canplaythrough', function ready() {
-        loop.removeEventListener('canplaythrough', ready);
-        var p = loop.play();
-        if (p && p.then) p.then(function () { loopOn = true; loop.classList.add('on'); }).catch(function () {}); else { loopOn = true; loop.classList.add('on'); }
-      });
-      loop.src = src; loop.load();
+  /* ---------- Hero: the light inside the glass ----------
+     The hero's motion is two CSS animations that the browser runs by itself (style.css: hero-drift and hero-breathe):
+     the picture drifts very slowly, and a second render of the same view, with the light inside the glass turned up,
+     fades in and out over it. Nothing in this file animates the hero. This only fetches that second picture, after the
+     page has loaded and only where the animation runs: roomy landscape screens, no reduced motion, no data saver. */
+  var lit = $('.hero-lit');
+  if (lit && heroMedia && !calm && window.matchMedia('(min-width: 961px) and (min-aspect-ratio: 1001/1000)').matches) {
+    var litStart = function () {
+      [].forEach.call(lit.querySelectorAll('[data-srcset]'), function (el) { el.setAttribute('srcset', el.getAttribute('data-srcset')); });
+      var litImg = lit.querySelector('img'), litOn = function () { heroMedia.classList.add('lit'); };
+      if (litImg.decode) litImg.decode().then(litOn).catch(function () {}); else litImg.addEventListener('load', litOn);
     };
-    if (document.readyState === 'complete') setTimeout(loopStart, 700); else window.addEventListener('load', function () { setTimeout(loopStart, 700); });
-    if ('IntersectionObserver' in window) new IntersectionObserver(function (entries) { heroSeen = entries[0].isIntersecting; if (heroSeen) loopPlay(); else if (loopOn) loop.pause(); }).observe(hero);
-    document.addEventListener('visibilitychange', function () { if (document.hidden) { if (loopOn) loop.pause(); } else loopPlay(); });
+    if (document.readyState === 'complete') setTimeout(litStart, 600); else window.addEventListener('load', function () { setTimeout(litStart, 600); });
   }
 
   /* ---------- Things that rest while off screen ---------- */

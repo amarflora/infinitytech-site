@@ -21,9 +21,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="preload" as="image" href="img/hero-glass.webp" type="image/webp" media="(min-width: 641px) and (min-aspect-ratio: 1001/1000)" fetchpriority="high">
+<link rel="preload" as="image" href="img/hero-glass-1920.webp" imagesrcset="img/hero-glass-1920.webp 1920w, img/hero-glass.webp 2880w" imagesizes="max(100vw, 160vh)" type="image/webp" media="(min-width: 641px) and (min-aspect-ratio: 3001/2000)" fetchpriority="high">
+<link rel="preload" as="image" href="img/hero-glass-43.webp" type="image/webp" media="(min-width: 641px) and (min-aspect-ratio: 1001/1000) and (max-aspect-ratio: 3/2)" fetchpriority="high">
 <link rel="preload" as="image" href="img/hero-glass-portrait.webp" type="image/webp" media="(max-width: 640px), (max-aspect-ratio: 1/1)" fetchpriority="high">
-<link rel="stylesheet" href="style.css?v=20261201j">
+<link rel="stylesheet" href="style.css?v=20261201k">
 <script>
   // Motion flags, set before first paint so nothing flashes or shifts:
   //   intro   – play the logo opening (once per visit)
@@ -70,14 +71,22 @@
 
 <section class="hero" aria-label="Introduction">
   <div class="hero-media" aria-hidden="true">
-    <!-- The sculpture, rendered in Blender (the scene is in the brand folder). An upright picture for upright screens. -->
-    <picture>
-      <source media="(max-width: 640px), (max-aspect-ratio: 1/1)" srcset="img/hero-glass-portrait.webp" width="1200" height="1500">
-      <img src="img/hero-glass.webp" alt="" width="2400" height="1500" fetchpriority="high" decoding="async">
-    </picture>
-    <!-- The same view in slow motion: the camera drifts and the light inside swells and settles. site.js gives it a source
-         only on roomy landscape screens, after the page has loaded, and never with reduced motion or data saver. -->
-    <video class="hero-loop" muted loop playsinline preload="none" tabindex="-1" width="1280" height="800" disablepictureinpicture disableremoteplayback data-src="img/hero-loop.mp4"></video>
+    <!-- The sculpture, rendered in Blender (scene and script are in the brand folder). Three framings: wide screens,
+         screens nearer 4:3, and upright ones. .hero-art is the only thing that moves (a slow drift, in CSS). -->
+    <div class="hero-art">
+      <picture>
+        <source media="(max-width: 640px), (max-aspect-ratio: 1/1)" srcset="img/hero-glass-portrait.webp" width="1200" height="1500">
+        <source media="(max-aspect-ratio: 3/2)" srcset="img/hero-glass-43.webp" width="2048" height="1536">
+        <img class="hero-base" src="img/hero-glass-1920.webp" srcset="img/hero-glass-1920.webp 1920w, img/hero-glass.webp 2880w" sizes="max(100vw, 160vh)" alt="" width="2880" height="1800" fetchpriority="high" decoding="async">
+      </picture>
+      <!-- The same views with the light inside the glass turned up; CSS fades this in and out over the picture. site.js
+           gives it its sources after the page has loaded, and only where the animation runs. Upright screens get nothing. -->
+      <picture class="hero-lit">
+        <source media="(max-width: 640px), (max-aspect-ratio: 1/1)" srcset="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==">
+        <source media="(max-aspect-ratio: 3/2)" data-srcset="img/hero-glass-43-lit.webp">
+        <img alt="" data-srcset="img/hero-glass-lit-1920.webp 1920w, img/hero-glass-lit.webp 2880w" sizes="max(100vw, 160vh)" decoding="async">
+      </picture>
+    </div>
   </div>
   <div class="hero-stage">
     <!-- Decorative: a network of systems that becomes a pipeline as you scroll (built by site.js) -->
@@ -133,7 +142,7 @@
           </svg>
         </span>
         <span class="sig-viz sig-viz-b" aria-hidden="true" data-sig-viz><span class="sig-phone"><img src="img/shots/pp-1-day.webp" alt="" width="598" height="1300" loading="lazy" decoding="async"></span></span>
-        <img class="sig-poster" src="img/sculpture.webp?v=20261201j" srcset="img/sculpture-640.webp?v=20261201j 640w, img/sculpture-960.webp?v=20261201j 960w, img/sculpture.webp?v=20261201j 1280w" sizes="(max-width: 700px) calc(82vw - 30px), (max-width: 1099px) calc(55vw - 31px), 534px" alt="A sculpture of the Infinity Tech loop: a figure-eight band of sapphire glass, with a point of light on each loop" width="1280" height="838" loading="lazy" decoding="async">
+        <img class="sig-poster" src="img/sculpture.webp?v=20261201k" srcset="img/sculpture-640.webp?v=20261201k 640w, img/sculpture-960.webp?v=20261201k 960w, img/sculpture.webp?v=20261201k 1280w" sizes="(max-width: 700px) calc(82vw - 30px), (max-width: 1099px) calc(55vw - 31px), 534px" alt="A sculpture of the Infinity Tech loop: a figure-eight band of sapphire glass, with a point of light on each loop" width="1280" height="838" loading="lazy" decoding="async">
         <canvas class="sig-canvas" aria-hidden="true"></canvas>
         <i class="sig-node sig-node-a" aria-hidden="true" data-sig-node></i>
         <i class="sig-node sig-node-b" aria-hidden="true" data-sig-node></i>
@@ -477,7 +486,7 @@
 </section>
 
 <section class="photo-cta" id="contact">
-  <div class="bg" aria-hidden="true"><img src="img/hero-glass.webp" alt="" loading="lazy" decoding="async" data-parallax="0.12" width="2400" height="1500"></div>
+  <div class="bg" aria-hidden="true"><img src="img/hero-glass-1920.webp" alt="" loading="lazy" decoding="async" data-parallax="0.12" width="1920" height="1200"></div>
   <div class="wrap contact-grid">
     <div class="contact-copy reveal">
       <span class="eyebrow" style="color:#8fdcfa">Contact</span>
@@ -554,8 +563,8 @@
   </div>
 </footer>
 
-<script src="site.js?v=20261201j"></script>
-<script src="sculpture.js?v=20261201j" defer></script>
-<script src="walkthrough.js?v=20261201j" defer></script>
+<script src="site.js?v=20261201k"></script>
+<script src="sculpture.js?v=20261201k" defer></script>
+<script src="walkthrough.js?v=20261201k" defer></script>
 </body>
 </html>
