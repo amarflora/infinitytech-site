@@ -278,8 +278,12 @@
         </label>
       </div>
       <label>Tell us a little about it<textarea name="message" rows="4" required placeholder="What should the app do, and who is it for?"></textarea></label>
-      <button class="btn btn-primary" type="submit">Write the email</button>
-      <p class="form-note">Opens your email app with everything filled in. Nothing is sent or stored by this website.</p>
+      <div class="form-actions">
+        <button class="btn btn-primary" type="submit"><span class="btn-label">Write the email<svg class="arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><span class="btn-done" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Email ready</span></button>
+        <button class="btn-copy" type="button" data-copy>Copy the message instead</button>
+      </div>
+      <p class="form-status" role="status" aria-live="polite"></p>
+      <p class="form-note">“Write the email” opens your email app with everything filled in. No email app? Copy the message and send it to contact@infinitytech.ca. Nothing is sent or stored by this website.</p>
     </form>
   </div>
 </section>

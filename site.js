@@ -481,8 +481,7 @@
         setTimeout(function () { if (f.name) f.name.focus({ preventScroll: true }); }, 900);
       });
     });
-    form.addEventListener('submit', function (e) {
-      e.preventDefault();
+    var compose = function () {                      // checks the two fields that matter, then builds the message
       var first = null;
       ['name', 'message'].forEach(function (n) {
         var bad = !f[n].value.trim();
@@ -492,7 +491,7 @@
           f[n].classList.remove('shake'); void f[n].offsetWidth; f[n].classList.add('shake');   // restart the nudge
         }
       });
-      if (first) { first.focus(); say('Please add your name and a short message.', true); return; }
+      if (first) { first.focus(); say('Please add your name and a short message.', true); return null; }
       var kind = (form.querySelector('input[name="kind"]:checked') || {}).value || 'Enquiry';
       var name = f.name.value.trim(), company = f.company.value.trim();
       var subject = kind + ' — ' + name + (company ? ' (' + company + ')' : '');
@@ -506,11 +505,27 @@
         'Budget: ' + f.budget.value,
         'Timeline: ' + f.timeline.value
       ].filter(function (l) { return l !== null; }).join('\n');
-      var url = 'mailto:contact@infinitytech.ca?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+      return { subject: subject, body: body, url: 'mailto:contact@infinitytech.ca?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body) };
+    };
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var msg = compose(); if (!msg) return;
       if (submit) { submit.classList.add('is-done'); setTimeout(function () { submit.classList.remove('is-done'); }, 6000); }
       say('Your email app should open with everything filled in — press Send there to reach us. Nothing was sent by this website.');
-      form.dispatchEvent(new CustomEvent('enquiry:ready', { detail: { url: url } }));
-      setTimeout(function () { if (!form.hasAttribute('data-no-mail')) window.location.href = url; }, 450);
+      form.dispatchEvent(new CustomEvent('enquiry:ready', { detail: { url: msg.url } }));
+      setTimeout(function () { if (!form.hasAttribute('data-no-mail')) window.location.href = msg.url; }, 450);
+    });
+    /* No email app on this device? The same message, copied, to paste anywhere. */
+    var copyBtn = $('[data-copy]', form);
+    if (copyBtn) copyBtn.addEventListener('click', function () {
+      var msg = compose(); if (!msg) return;
+      var text = 'To: contact@infinitytech.ca\nSubject: ' + msg.subject + '\n\n' + msg.body;
+      var done = function (ok) { say(ok ? 'Copied. Paste it into an email to contact@infinitytech.ca. Nothing was sent by this website.' : 'Could not copy automatically. Please write to contact@infinitytech.ca.', !ok); };
+      var legacy = function () {
+        var ta = document.createElement('textarea'); ta.value = text; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;left:-9999px;top:0';
+        document.body.appendChild(ta); ta.select(); var ok = false; try { ok = document.execCommand('copy'); } catch (err) {} ta.remove(); done(ok);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function () { done(true); }, legacy); else legacy();
     });
   });
 

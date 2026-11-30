@@ -778,103 +778,163 @@ html.lite .sheet { transform: none; }
 
 /* ==========================================================================
    Signature: the infinity sculpture (home page, first band after the hero).
-   The picture is in the page; sculpture.js draws the live version over it.
-   The two loops answer to hover, focus and tap: [data-act="data" | "apps"].
+   A band of sapphire glass. The still picture is in the page; sculpture.js
+   draws the live one over it and keeps the lit points, the callouts and the
+   pictures inside the loops in step with the glass. Each loop answers to
+   hover, focus and tap: [data-act="data" | "apps"] on the section.
+   Layout: a short list under the picture; from 1100px the two callouts stand
+   left and right of the glass, joined to their lit points by a fine line.
    ========================================================================== */
 .over-dark::before { background: #05080f; height: 2px; }   /* the hairline that hides the join with the hero: dark here, because a dark band comes first */
 .sig {
   position: relative; overflow: hidden; color: #98a2b6;
   background:
-    radial-gradient(42% 48% at 67% 48%, rgba(28, 88, 196, .16), rgba(28, 88, 196, 0) 72%),      /* the light the glass throws */
-    radial-gradient(54% 44% at 14% 4%, rgba(46, 78, 160, .09), rgba(46, 78, 160, 0) 70%),       /* a second, fainter light, high and to the left */
-    radial-gradient(120% 92% at 62% 46%, #071120 0%, #04070d 56%, #020305 100%);                /* midnight blue falling away to near black */
+    linear-gradient(104deg, rgba(40, 110, 255, 0) 56%, rgba(40, 110, 255, .05) 71%, rgba(40, 110, 255, 0) 88%),   /* a shaft of light crossing from the right */
+    radial-gradient(44% 46% at 50% 62%, rgba(28, 88, 196, .2), rgba(28, 88, 196, 0) 72%),                          /* the light the glass throws */
+    radial-gradient(54% 44% at 12% 4%, rgba(46, 78, 160, .1), rgba(46, 78, 160, 0) 70%),                           /* a second, fainter light, high and to the left */
+    radial-gradient(120% 92% at 50% 54%, #071226 0%, #040812 56%, #020409 100%);                                    /* dark navy falling away to near black */
 }
 .sig::before {   /* picks up the navy the hero ends on, so the two meet without a seam */
   content: ""; position: absolute; left: 0; right: 0; top: 0; height: 240px; pointer-events: none;
   background: linear-gradient(180deg, #070b18, rgba(7, 11, 24, 0));
 }
-.sig-grid {
-  position: relative; display: grid; grid-template-columns: minmax(0, .78fr) minmax(0, 1.5fr); align-items: center; gap: 12px;
-  min-height: min(880px, 100vh); padding-top: 120px; padding-bottom: 120px;
+.sig::after {   /* the light settles to one even dark before the white pages rise over it */
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 150px; pointer-events: none;
+  background: linear-gradient(180deg, rgba(3, 5, 9, 0), #030509);
 }
-.sig-copy { position: relative; z-index: 4; align-self: end; padding-bottom: 4vh; }
+.sig-grid { position: relative; z-index: 1; padding-top: clamp(84px, 9vw, 112px); padding-bottom: calc(clamp(28px, 4vw, 52px) + 44px); }   /* the last 44px sit under the rounded top of the next section */
+.sig-copy { position: relative; z-index: 4; max-width: 760px; margin: 0 auto; text-align: center; }
 .sig h2 { color: #fff; font-size: clamp(34px, 4.3vw, 60px); letter-spacing: -.035em; line-height: 1.05; }
-.sig-lead { margin-top: 22px; max-width: 400px; font-size: 18.5px; line-height: 1.6; }
-.sig-stage { position: relative; aspect-ratio: 16 / 10; margin: 0 -7% 0 -4%; --ax: 31.63%; --ay: 42.0%; --bx: 67.36%; --by: 51.87%; }
-.sig-art, .sig-poster, .sig-canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.sig-lead { max-width: 580px; margin: 16px auto 0; font-size: 18.5px; line-height: 1.6; text-wrap: balance; }
+.sig-lead span { color: rgba(205, 218, 240, .36); transition: color .6s var(--ease); }   /* the words light up as the band scrolls in */
+.sig-lead span.lit { color: #c3cfe3; }
+
+.sig-stage { position: relative; margin-top: 2px; }
+.sig-art { position: relative; aspect-ratio: 2 / 1; margin: 0 -38%; }   /* phones: drawn wider than the column so the glass is a good size; its empty sides run off the screen */
+.sig-poster, .sig-canvas { position: absolute; z-index: 1; inset: 0; width: 100%; height: 100%; }
 .sig-poster { object-fit: contain; transition: opacity .9s ease; }
 .sig-canvas { opacity: 0; transition: opacity .9s ease; }
 .sig-live .sig-canvas { opacity: 1; }
 .sig-live .sig-poster { opacity: 0; }
-.sig-floor {   /* a breath of atmosphere that drifts a little with the pointer */
-  position: absolute; left: 16%; right: 16%; top: 14%; bottom: 14%; pointer-events: none; will-change: transform;
-  background: radial-gradient(closest-side, rgba(24, 110, 240, .09), rgba(24, 110, 240, .03) 55%, rgba(24, 110, 240, 0));
+.sig-floor {   /* the glow on the floor under the glass; it drifts a little with the pointer */
+  position: absolute; z-index: 0; left: 26%; right: 24%; top: 71%; height: 22%; pointer-events: none; will-change: transform;
+  background: radial-gradient(50% 50% at 50% 50%, rgba(56, 140, 255, .3), rgba(46, 130, 255, .09) 52%, rgba(46, 130, 255, 0) 100%);
 }
 
-/* The two loops are links: an unseen target over each, and a callout hanging from its collar. */
-.sig-hit { position: absolute; z-index: 2; width: 31%; height: 50%; border-radius: 50%; transform: translate(-50%, -50%); cursor: pointer; -webkit-tap-highlight-color: transparent; }
-.sig-hit-a { left: 37.91%; top: 43.14%; }
-.sig-hit-b { left: 62.45%; top: 55.27%; }
-.sig-tags { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
-.sig-tag { position: absolute; width: 0; height: 0; pointer-events: auto; color: #e9eef7; transition: opacity .45s var(--ease); }
-.sig-tag-a { left: 31.63%; top: 42.0%; }
-.sig-tag-b { left: 67.36%; top: 51.87%; }
-.sig-tag i { position: absolute; left: -2.5px; top: -2.5px; width: 5px; height: 5px; border-radius: 50%; background: #eaf5ff; box-shadow: 0 0 0 3px rgba(190, 225, 255, .1); transition: box-shadow .45s var(--ease), transform .45s var(--ease); }
-.sig-tag::before { content: ""; position: absolute; left: -.5px; width: 1px; height: 88px; background: linear-gradient(180deg, rgba(255, 255, 255, .06), rgba(255, 255, 255, .42)); transition: opacity .45s; }
-.sig-tag-a::before { bottom: 9px; }
-.sig-tag-b::before { top: 9px; transform: scaleY(-1); }
-.sig-tag-text { position: absolute; display: block; width: max-content; max-width: 236px; }
-.sig-tag-a .sig-tag-text { right: -1px; bottom: 104px; padding-right: 14px; text-align: right; }      /* each label runs away from the glass, with its edge on the leader */
-.sig-tag-b .sig-tag-text { left: -1px; top: 104px; padding-left: 14px; text-align: left; }
-.sig-tag-title { display: block; font-size: 11.5px; line-height: 1.3; font-weight: 700; letter-spacing: .22em; text-transform: uppercase; white-space: nowrap; }
-.sig-tag-title b { display: inline-block; margin-right: 8px; font-size: 10px; font-weight: 600; letter-spacing: .14em; font-variant-numeric: tabular-nums; color: #6fa6dc; transform: translateY(-.5px); transition: color .45s; }
-.sig-tag-desc { display: block; margin-top: 8px; font-size: 13px; line-height: 1.5; font-weight: 500; letter-spacing: .005em; text-transform: none; color: #8f9ab0; text-wrap: balance; transition: color .45s; }
-.sig-tag:focus-visible { outline: none; }
-.sig-tag:focus-visible .sig-tag-text { outline: 2px solid #8fdcfa; outline-offset: 6px; border-radius: 8px; }
+/* Where things sit on the glass, as a share of the picture (written by the poster script; the live renderer keeps them in step). */
+.sig-node-a, .sig-tag-a { left: 31.46%; top: 33.94%; }
+.sig-node-b, .sig-tag-b { left: 69.81%; top: 52.21%; }
+.sig-hit-a, .sig-viz-a { left: 39.43%; top: 45.86%; }
+.sig-hit-b, .sig-viz-b { left: 60.92%; top: 52.89%; }
 
-/* What appears when a loop is pointed at: data moving in on the left, an app on the right. */
-.sig-flow { position: absolute; z-index: 1; right: calc(100% - var(--ax) + 12px); top: calc(var(--ay) - 9.5%); width: 27%; height: 19%; overflow: visible; pointer-events: none; opacity: 0; transition: opacity .6s var(--ease); }
-.sig-flow path { fill: none; stroke: rgba(160, 205, 255, .3); stroke-width: 1; vector-effect: non-scaling-stroke; }
-.sig-flow .dash { stroke: #9fd8ff; stroke-width: 1.6; stroke-linecap: round; stroke-dasharray: 1.5 26; animation: sig-flow 2.6s linear infinite; animation-play-state: paused; }
-.sig-flow circle { fill: #cfe6ff; }
-@keyframes sig-flow { to { stroke-dashoffset: -110; } }
-.sig-app { position: absolute; z-index: 1; left: calc(var(--bx) + 5.5%); bottom: calc(100% - var(--by) + 4%); width: 13.5%; aspect-ratio: 10 / 15; overflow: hidden; border-radius: 14px; pointer-events: none; opacity: 0; transform: translate3d(0, 10px, 0) scale(.96); transform-origin: 0 100%;
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, .14), 0 18px 40px rgba(0, 0, 0, .5); transition: opacity .55s var(--ease), transform .7s var(--ease); }
-.sig-app img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 78%; }
-.sig[data-act="data"] .sig-flow { opacity: 1; }
-.sig[data-act="data"] .sig-flow .dash { animation-play-state: running; }
-.sig[data-act="apps"] .sig-app { opacity: 1; transform: none; }
+/* The lit point on each loop */
+.sig-node { position: absolute; z-index: 2; width: 0; height: 0; pointer-events: none; }
+.sig-node::before {
+  content: ""; position: absolute; left: -5px; top: -5px; width: 10px; height: 10px; border-radius: 50%; background: #f4fbff;
+  box-shadow: 0 0 0 3px rgba(130, 205, 255, .3), 0 0 12px 3px rgba(80, 175, 255, .8), 0 0 30px 9px rgba(40, 120, 255, .4);
+  transition: transform .5s var(--ease), box-shadow .5s var(--ease);
+}
+.sig-node::after { content: ""; position: absolute; left: -12px; top: -12px; width: 24px; height: 24px; border-radius: 50%; border: 1px solid rgba(165, 220, 255, .6); opacity: 0; }
+@keyframes sig-ping { 0% { transform: scale(.5); opacity: 0; } 18% { opacity: .7; } 100% { transform: scale(1.75); opacity: 0; } }
+.sig[data-act="data"] .sig-node-a::before, .sig[data-act="apps"] .sig-node-b::before { transform: scale(1.3); box-shadow: 0 0 0 4px rgba(150, 215, 255, .4), 0 0 16px 5px rgba(90, 185, 255, .95), 0 0 44px 14px rgba(40, 130, 255, .55); }
+
+/* Each loop is a link: an unseen target over it */
+.sig-hit { position: absolute; z-index: 3; width: 19%; height: 44%; border-radius: 50%; transform: translate(-50%, -50%); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+
+/* What shows inside a loop when it is pointed at. Both sit behind the glass, so the band passes in front of them. */
+.sig-viz { position: absolute; z-index: 0; transform: translate(-50%, -50%); pointer-events: none; opacity: 0; transition: opacity .55s var(--ease); }
+.sig[data-act="data"] .sig-viz-a, .sig[data-act="apps"] .sig-viz-b { opacity: 1; }
+/* left: figures building, and data moving along a line */
+.sig-viz-a { width: 15.5%; aspect-ratio: 6 / 5; -webkit-mask-image: radial-gradient(closest-side, #000 72%, transparent 100%); mask-image: radial-gradient(closest-side, #000 72%, transparent 100%); }
+.sig-viz-a svg { display: block; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 0 5px rgba(80, 180, 255, .5)); }
+.sv-base { fill: none; stroke: rgba(150, 210, 255, .42); stroke-width: .8; }
+.sv-dots circle { fill: rgba(150, 215, 255, .55); }
+.sv-bars { transform-origin: 60px 88px; transform: scaleY(.2); transition: transform .9s var(--ease); }
+.sv-bars rect { transform-box: fill-box; transform-origin: 50% 100%; animation: sv-beat 2.6s ease-in-out infinite alternate paused; animation-delay: calc(var(--i) * -.37s); }
+.sv-line { fill: none; stroke: #c4eaff; stroke-width: 1.3; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 1.1s var(--ease) .15s; }
+.sv-flow { fill: none; stroke: #fff; stroke-width: 2.6; stroke-linecap: round; stroke-dasharray: .001 .249; opacity: 0; transition: opacity .5s var(--ease) .7s; animation: sv-flow 3.4s linear infinite paused; }
+.sig[data-act="data"] .sv-bars { transform: none; }
+.sig[data-act="data"] .sv-bars rect, .sig[data-act="data"] .sv-flow { animation-play-state: running; }
+.sig[data-act="data"] .sv-line { stroke-dashoffset: 0; }
+.sig[data-act="data"] .sv-flow { opacity: .95; }
+@keyframes sv-beat { from { transform: scaleY(1); } to { transform: scaleY(.7); } }
+@keyframes sv-flow { to { stroke-dashoffset: -1; } }
+/* right: a small iPhone, showing one of our own apps */
+.sig-viz-b { width: 7.3%; aspect-ratio: 598 / 1300; perspective: 520px; }
+.sig-phone {
+  display: block; width: 100%; height: 100%; padding: 4%; border-radius: 17% / 8%; background: linear-gradient(160deg, #1b2644, #070b16);
+  box-shadow: 0 0 0 1px rgba(150, 205, 255, .55), 0 0 22px rgba(60, 150, 255, .5), 0 14px 26px rgba(0, 0, 0, .55);
+  transform: rotateY(-26deg) rotateZ(10deg) translate3d(0, 12px, 0) scale(.9); transition: transform .8s var(--ease);
+}
+.sig-phone img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 14% / 6.4%; }
+.sig[data-act="apps"] .sig-phone { transform: rotateY(-14deg) rotateZ(7deg); }
+
+/* The two callouts. By default, a short list under the picture. */
+.sig-tags { position: relative; z-index: 4; display: grid; grid-template-columns: minmax(0, 1fr); margin-top: 6px; }
+.sig-tag { position: relative; display: block; padding: 16px 0; border-top: 1px solid rgba(255, 255, 255, .1); color: #e9eef7; transition: opacity .45s var(--ease); }
+.sig-wire { display: none; }
+.sig-tag-body { display: flex; align-items: flex-start; gap: 14px; }
+.sig-tag-ico {
+  flex: none; display: grid; place-items: center; width: 42px; height: 42px; border-radius: 12px; color: #74c0ff;
+  background: linear-gradient(160deg, rgba(60, 120, 230, .22), rgba(30, 60, 140, .12)); box-shadow: inset 0 0 0 1px rgba(130, 185, 255, .2);
+  transition: box-shadow .45s var(--ease), color .45s;
+}
+.sig-tag-ico svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.sig-tag-text { display: block; min-width: 0; padding-top: 3px; }
+.sig-tag-title { display: block; font-size: 12.5px; line-height: 1.3; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; color: #f1f5fc; }
+.sig-tag-title b { margin-right: 6px; font-weight: 700; letter-spacing: .12em; font-variant-numeric: tabular-nums; color: #58a9f5; transition: color .45s; }
+.sig-tag-desc { display: block; margin-top: 7px; max-width: 270px; font-size: 14px; line-height: 1.5; font-weight: 500; letter-spacing: .005em; color: #93a1ba; transition: color .45s; }
+.sig-tag:focus-visible { outline: none; }
+.sig-tag:focus-visible .sig-tag-body { outline: 2px solid #8fdcfa; outline-offset: 8px; border-radius: 10px; }
 .sig[data-act="data"] .sig-tag-a .sig-tag-desc, .sig[data-act="apps"] .sig-tag-b .sig-tag-desc { color: #d5deee; }
 .sig[data-act="data"] .sig-tag-a b, .sig[data-act="apps"] .sig-tag-b b { color: #9fd8ff; }
-.sig[data-act="data"] .sig-tag-a i, .sig[data-act="apps"] .sig-tag-b i { transform: scale(1.25); box-shadow: 0 0 0 5px rgba(159, 216, 255, .16); }
-.sig[data-act="data"] .sig-tag-b, .sig[data-act="apps"] .sig-tag-a { opacity: .45; }
+.sig[data-act="data"] .sig-tag-a .sig-tag-ico, .sig[data-act="apps"] .sig-tag-b .sig-tag-ico { color: #c4eaff; box-shadow: inset 0 0 0 1px rgba(150, 205, 255, .5), 0 0 22px rgba(60, 150, 255, .35); }
+.sig[data-act="data"] .sig-tag-b, .sig[data-act="apps"] .sig-tag-a { opacity: .5; }
 
-@media (max-width: 1200px) { .sig-tag-text { max-width: 200px; } .sig-tag-desc { font-size: 13px; } }
-@media (max-width: 960px) {
-  .sig-grid { grid-template-columns: minmax(0, 1fr); gap: 8px; min-height: 0; padding-top: 96px; padding-bottom: 72px; }
-  .sig-copy { align-self: start; padding-bottom: 0; }
-  .sig-stage { margin: 0 -6%; }
-  .sig-lead { max-width: 520px; }
-  .sig-tag-text { max-width: 220px; }
+@media (max-width: 1099px) { .sig-tag { left: auto !important; top: auto !important; } }   /* in the list, the callouts ignore their place on the glass */
+@media (min-width: 701px) {
+  .sig-art { margin: -5% -9% -3%; }   /* the picture has air above and below the glass; take some of it back */
+  .sig-tags { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 32px; }
 }
-/* Phones: the still picture, and the two callouts set underneath it as a short list, so nothing can run off the screen. */
+/* Wide screens: the callouts stand beside the glass, each joined to its lit point. */
+@media (min-width: 1100px) {
+  .sig-stage { width: min(100%, 128vh); margin: clamp(-60px, -3.4vw, -24px) auto 0; aspect-ratio: 2 / 1; }
+  .sig-art { position: absolute; inset: 0; margin: 0; aspect-ratio: auto; }
+  .sig-tags { position: absolute; inset: 0; display: block; margin: 0; pointer-events: none; }
+  .sig-tag { position: absolute; width: 0; height: 0; padding: 0; border: 0; pointer-events: auto; }
+  .sig-wire { display: block; position: absolute; overflow: visible; pointer-events: none; }
+  .sig-wire path { fill: none; stroke: rgba(175, 215, 255, .5); stroke-width: 1; transition: stroke .45s; }
+  .sig-tag-a .sig-wire { right: 0; bottom: 0; width: 112px; height: 64px; }
+  .sig-tag-b .sig-wire { left: 0; top: 0; width: 112px; height: 30px; }
+  .sig-tag-body { position: absolute; width: max-content; }
+  .sig-tag-a .sig-tag-body { right: 124px; top: -74px; }
+  .sig-tag-b .sig-tag-body { left: 124px; top: 18px; }
+  .sig-tag-ico { display: none; margin-top: -10px; }
+  .sig-tag-text { padding-top: 0; }
+  .sig-tag-desc { max-width: 190px; }
+  .sig[data-act="data"] .sig-tag-a .sig-wire path, .sig[data-act="apps"] .sig-tag-b .sig-wire path { stroke: rgba(200, 232, 255, .9); }
+}
+@media (min-width: 1280px) {
+  .sig-tag-ico { display: grid; }
+  .sig-tag-desc { max-width: 205px; }
+}
 @media (max-width: 700px) {
-  .sig-grid { padding-top: 84px; padding-bottom: 60px; }
-  .sig-stage { margin: 8px 0 0; aspect-ratio: auto; }
-  .sig-art { position: relative; inset: auto; display: block; height: auto; aspect-ratio: 16 / 10; margin: 0 -22%; width: auto; }
-  .sig-tags { position: static; display: grid; gap: 4px; margin-top: 6px; pointer-events: auto; }
-  .sig-tag, .sig-tag-a, .sig-tag-b { position: relative; left: auto !important; top: auto !important; width: auto; height: auto; display: block; padding: 14px 0 14px 22px; border-top: 1px solid rgba(255, 255, 255, .09); }
-  .sig-tag::before { display: none; }
-  .sig-tag i { left: 1px; top: 20px; }
-  .sig-tag .sig-tag-text, .sig-tag-a .sig-tag-text, .sig-tag-b .sig-tag-text { position: static; width: auto; max-width: none; padding: 0; text-align: left; }
-  .sig-flow { width: 11%; }   /* only as much as fits beside the loop */
+  .sig-grid { padding-top: 80px; padding-bottom: calc(18px + 28px); }
+  .sig-lead { font-size: 17px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.lite) .sig-node::after { animation: sig-ping 3.6s cubic-bezier(.2, .6, .3, 1) infinite; }
+  html:not(.lite) .sig-node-b::after { animation-delay: -1.8s; }
 }
 /* On phones the picture is still, apart from the slowest of floats. */
 @media (max-width: 700px) and (prefers-reduced-motion: no-preference) {
   html:not(.lite) .sig-art { animation: sig-float 8s ease-in-out infinite alternate; }
 }
 @keyframes sig-float { from { transform: translate3d(0, 3px, 0); } to { transform: translate3d(0, -4px, 0); } }
-@media (prefers-reduced-motion: reduce) { .sig-flow .dash { animation: none; } .sig-app, .sig-flow, .sig-tag, .sig-tag i { transition-duration: .01s; } }
+@media (prefers-reduced-motion: reduce) {
+  .sv-bars rect, .sv-flow { animation: none; }
+  .sig-viz, .sig-phone, .sv-bars, .sv-line, .sv-flow, .sig-tag, .sig-node::before, .sig-lead span { transition-duration: .01s; transition-delay: 0s; }
+}
 
 /* ==========================================================================
    Polish pass
@@ -995,11 +1055,6 @@ main:focus { outline: none; }
 :root { --night-1: #04070d; --night-2: #071120; --night-3: #0a1830; }
 
 /* ---------- The opening chapter ---------- */
-.sig-grid { z-index: 1; min-height: min(760px, 92vh); padding-top: clamp(84px, 9vw, 112px); padding-bottom: clamp(36px, 5vw, 60px); }   /* above the fade below, so it never dims the labels */
-.sig::after {   /* the loop's light settles to one even dark, so the statement can pick it up without a seam */
-  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 180px; pointer-events: none;
-  background: linear-gradient(180deg, rgba(3, 5, 9, 0), #030509);
-}
 .statement {
   position: relative; padding: clamp(48px, 6vw, 84px) 0 calc(clamp(72px, 8vw, 112px) + 44px);
   background: radial-gradient(60% 80% at 24% 100%, rgba(28, 88, 196, .13), rgba(28, 88, 196, 0) 72%), linear-gradient(180deg, #030509 0%, var(--night-2) 100%);
@@ -1100,7 +1155,6 @@ main:focus { outline: none; }
   .showcase-head { align-items: start; }
 }
 @media (max-width: 640px) {
-  .sig-grid { padding-bottom: 28px; }
   .statement { padding-top: 44px; padding-bottom: calc(64px + 28px); }
   .section.rise { margin-top: -28px; border-radius: 28px 28px 0 0; padding-top: 44px; }
   .cards { grid-template-columns: minmax(0, 1fr); }
@@ -1116,3 +1170,80 @@ main:focus { outline: none; }
   .vz-bars rect, .vz-spark, .vz-pt, .vz-slab, .plate-shots img { transition: none; }
   .vz-bars rect { transform: none; } .vz-spark { stroke-dashoffset: 0; } .vz-pt { opacity: 1; }
 }
+
+
+/* ==========================================================================
+   Audit refinements
+   The sculpture's light kept inside the glass, a hero that says what we do,
+   a shorter opening, service cards that say what you get, and a contact form
+   with a way out when no email app opens.
+   ========================================================================== */
+
+/* ---------- Hero: what we do, in the first screen; and a shorter hold ---------- */
+html.pin .hero { height: 164vh; }
+.hero-caps { display: flex; flex-wrap: wrap; margin: 22px 0 0; padding: 0; list-style: none; font-size: 13.5px; font-weight: 600; letter-spacing: .04em; color: rgba(255, 255, 255, .74); }
+.hero-caps li + li::before { content: ""; display: inline-block; width: 1px; height: 11px; margin: 0 14px; background: rgba(255, 255, 255, .32); vertical-align: -1px; }
+.hero-caps a { color: inherit; transition: color .25s var(--ease); }
+.hero-caps a:hover { color: #fff; }
+html.anim .hero-caps { opacity: 0; transform: translate3d(0, 14px, 0); transition: opacity .9s var(--ease) .8s, transform .9s var(--ease) .8s; }
+html.hero-go .hero-caps { opacity: 1; transform: none; }
+@media (min-width: 641px) { .hero-inner { padding-bottom: 8.5vh; } .hero .lead { max-width: 800px; } }
+@media (max-width: 640px) { .hero-caps { font-size: 12.5px; margin-top: 18px; } .hero-caps li + li::before { margin: 0 10px; } }
+
+/* ---------- Service cards: what you get, and a picture on the two lower cards ---------- */
+.card-get { margin-top: 14px !important; padding-top: 12px; border-top: 1px solid #edf1f7; font-size: 14px !important; line-height: 1.5; color: var(--text) !important; }
+.card-get b { display: block; margin-bottom: 3px; font-size: 10.5px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: #667085; }
+.card-wide, .card-half { grid-template-rows: auto auto auto 1fr auto; }
+.card-half { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 38%); column-gap: clamp(18px, 2.4vw, 32px); align-content: start; }
+.card-half > * { grid-column: 1; }
+.card.card-half > .card-viz { grid-column: 2; grid-row: 1 / -1; position: static; width: auto; height: auto; min-height: 150px; padding: 14px; }
+.card-half .card-more { margin-top: 0; align-self: end; }
+.viz-checks { place-items: stretch; align-content: center; gap: 8px; }
+.viz-checks span { display: flex; align-items: center; gap: 9px; padding: 8px 10px; border-radius: 9px; background: #fff; border: 1px solid #e2ebf7; font: 600 12px/1 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: #3b4a66; transition: border-color .4s var(--ease) .45s; }
+.viz-checks span::before { content: ""; flex: none; width: 8px; height: 8px; border-radius: 50%; background: #2f9461; transition: background-color .4s var(--ease) .45s; }
+.viz-checks span::after { content: "passed"; margin-left: auto; font-size: 10.5px; letter-spacing: .04em; color: #2f9461; }
+.viz-checks .bad { border-color: #f0cdcb; }
+.viz-checks .bad::before { background: #d4504b; }
+.viz-checks .bad::after { content: "failed"; color: #b9403b; }
+.card:hover .viz-checks .bad, .card:focus-within .viz-checks .bad { border-color: #e2ebf7; }           /* the failed check is fixed and run again */
+.card:hover .viz-checks .bad::before, .card:focus-within .viz-checks .bad::before { background: #2f9461; }
+.card:hover .viz-checks .bad::after, .card:focus-within .viz-checks .bad::after { content: "passed"; color: #2f9461; }
+.vz-prog { fill: none; stroke: #1a7fd8; stroke-width: 3; stroke-linecap: round; stroke-dasharray: 160; stroke-dashoffset: 160; transition: stroke-dashoffset 1.5s var(--ease) .2s; }
+.card.in .vz-prog { stroke-dashoffset: 80; }
+.card:hover .vz-prog, .card:focus-within .vz-prog { stroke-dashoffset: 0; }
+.vz-stage { fill: #fff; stroke: #9fc3ee; stroke-width: 2; transition: fill .4s var(--ease) 1s, stroke .4s var(--ease) 1s; }
+.vz-stage.s1, .card.in .vz-stage.s2, .card:hover .vz-stage.s3, .card:focus-within .vz-stage.s3 { fill: #1a7fd8; stroke: #1a7fd8; }
+.vz-label { font: 600 11px/1 "Plus Jakarta Sans", sans-serif; fill: #5d6679; text-anchor: middle; }
+@media (max-width: 1040px) {
+  .card-half { display: flex; flex-direction: column; }
+  .card.card-half > .card-viz { order: 9; margin-top: 18px; min-height: 130px; }
+  .card-half .card-more { margin-top: auto; }
+}
+
+/* ---------- Contact: fewer fields up front, and a way out if no email app opens ---------- */
+.more-fields summary { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; list-style: none; font-size: 13.5px; font-weight: 600; color: #c9d3ec; border-radius: 8px; }
+.more-fields summary::-webkit-details-marker { display: none; }
+.more-fields summary::before { content: "+"; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, .22); font-size: 14px; line-height: 1; }
+.more-fields[open] summary::before { content: "\2013"; }
+.more-fields .row2 { margin-top: 14px; }
+.form-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
+.btn-copy { padding: 6px 2px; font: inherit; font-size: 14px; font-weight: 600; color: #8fdcfa; background: none; border: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: rgba(143, 220, 250, .4); transition: color .25s; }
+.btn-copy:hover { color: #fff; }
+@media (prefers-reduced-motion: reduce) { .vz-prog, .vz-stage, .viz-checks span, .viz-checks span::before, .hero-caps { transition: none; } .vz-prog { stroke-dashoffset: 0; } }
+
+
+/* ==========================================================================
+   Sapphire loop pass
+   The sculpture band is rewritten in its own block above. Here: the two
+   products presented as case studies.
+   ========================================================================== */
+.plates-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 18px; margin-bottom: clamp(18px, 2vw, 26px); padding-top: clamp(22px, 2.6vw, 32px); border-top: 1px solid rgba(255, 255, 255, .09); }
+.plates-head h3 { font-size: 12.5px; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; color: #8fdcfa; }
+.plates-head p { font-size: 15.5px; color: #9aa6bd; }
+.case { margin: 18px 0 0; padding-top: 4px; border-top: 1px solid rgba(255, 255, 255, .08); }
+.case div { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 4px 18px; padding: 12px 0; border-bottom: 1px solid rgba(255, 255, 255, .06); }
+.case dt { padding-top: 2px; font-size: 11px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #7f8ca6; }
+.case dd { margin: 0; font-size: 15px; line-height: 1.55; color: #c9d2e3; }
+.plate-copy { display: flex; flex-direction: column; flex: 1; }
+.plate-copy .plate-links { margin-top: auto; padding-top: 18px; }
+@media (max-width: 520px) { .case div { grid-template-columns: minmax(0, 1fr); } }

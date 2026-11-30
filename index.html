@@ -77,17 +77,20 @@
     <div class="wrap hero-inner">
       <p class="kicker">Infinity Tech Inc. · Greater Toronto Area, Canada</p>
       <h1><span class="w" style="--i:0"><span>Every</span></span> <span class="w" style="--i:1"><span>business</span></span> <span class="w" style="--i:2"><span>has</span></span> <span class="w" style="--i:3"><span>a</span></span> <span class="w" style="--i:4"><span><em>story.</em></span></span></h1>
-      <p class="lead">We help you tell yours — with data you can trust, and apps people love to use.</p>
+      <p class="lead">We help you tell yours, with data you can trust and apps people love to use.</p>
       <div class="cta-row">
         <a class="btn btn-primary" href="#contact">Start a conversation<svg class="arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-        <a class="btn btn-glass" href="#what">See what we do</a>
+        <a class="btn btn-glass" href="#loop">See what we do</a>
       </div>
+      <ul class="hero-caps" aria-label="What we do">
+        <li><a href="#data">Data platforms</a></li><li><a href="#data">Cloud engineering</a></li><li><a href="#apps">Native iOS apps</a></li>
+      </ul>
     </div>
     <div class="net-caption">
       <div class="wrap">
         <p class="kicker">From story to system</p>
         <p class="net-title">Every story runs on data.</p>
-        <p class="net-sub">We connect your source systems, shape the data into something you can trust, and deliver it to the dashboards, AI and apps people use.</p>
+        <p class="net-sub">We connect your systems, shape the data, and deliver it to the dashboards, AI and apps people use.</p>
       </div>
     </div>
     <span class="scroll-cue" aria-hidden="true">Scroll</span>
@@ -101,33 +104,51 @@
     <div class="sig-copy">
       <p class="kicker reveal">Behind the name</p>
       <h2 id="sig-h" class="reveal" style="--d:.06s">One continuous loop.</h2>
-      <p class="sig-lead reveal" style="--d:.12s">Data shapes the products people use, and those products create the next data. We build both halves, so the loop holds.</p>
+      <p class="sig-lead" data-words>Data shapes the products people use, and those products create the next data. We build both halves.</p>
     </div>
     <div class="sig-stage">
-      <span class="sig-floor" aria-hidden="true"></span>
       <div class="sig-art">
-        <img class="sig-poster" src="img/sculpture.webp" alt="A sculpture of the Infinity Tech loop: a figure-eight of sapphire glass around a metal core, with a small point of light on each loop" width="1600" height="1000" loading="lazy" decoding="async">
+        <span class="sig-floor" aria-hidden="true"></span>
+        <!-- Shown inside each loop when it is pointed at; both sit behind the glass -->
+        <span class="sig-viz sig-viz-a" aria-hidden="true" data-sig-viz>
+          <svg viewBox="0 0 120 100" focusable="false">
+            <defs><linearGradient id="sv-bar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a8e6ff"/><stop offset="1" stop-color="#2d7dff" stop-opacity=".22"/></linearGradient></defs>
+            <g class="sv-dots"><circle cx="17" cy="20" r=".9"/><circle cx="28" cy="12" r=".9"/><circle cx="39" cy="24" r=".9"/><circle cx="50" cy="10" r=".9"/><circle cx="17" cy="34" r=".9"/><circle cx="61" cy="16" r=".9"/><circle cx="39" cy="38" r=".9"/><circle cx="28" cy="28" r=".9"/></g>
+            <g class="sv-bars" fill="url(#sv-bar)">
+              <rect style="--i:0" x="14" y="64" width="6" height="24" rx="1.5"/><rect style="--i:1" x="25" y="52" width="6" height="36" rx="1.5"/><rect style="--i:2" x="36" y="58" width="6" height="30" rx="1.5"/>
+              <rect style="--i:3" x="47" y="42" width="6" height="46" rx="1.5"/><rect style="--i:4" x="58" y="50" width="6" height="38" rx="1.5"/><rect style="--i:5" x="69" y="34" width="6" height="54" rx="1.5"/>
+              <rect style="--i:6" x="80" y="44" width="6" height="44" rx="1.5"/><rect style="--i:7" x="91" y="28" width="6" height="60" rx="1.5"/><rect style="--i:8" x="102" y="38" width="6" height="50" rx="1.5"/>
+            </g>
+            <path class="sv-base" d="M10 89H112"/>
+            <path class="sv-line" pathLength="1" d="M12 56C24 46 30 52 40 44S58 26 70 24s20 4 26-6 10-6 14-8"/>
+            <path class="sv-flow" pathLength="1" d="M12 56C24 46 30 52 40 44S58 26 70 24s20 4 26-6 10-6 14-8"/>
+          </svg>
+        </span>
+        <span class="sig-viz sig-viz-b" aria-hidden="true" data-sig-viz><span class="sig-phone"><img src="img/shots/pp-1-day.webp" alt="" width="598" height="1300" loading="lazy" decoding="async"></span></span>
+        <img class="sig-poster" src="img/sculpture.webp" alt="A sculpture of the Infinity Tech loop: a figure-eight band of sapphire glass, with a point of light on each loop" width="1600" height="800" loading="lazy" decoding="async">
         <canvas class="sig-canvas" aria-hidden="true"></canvas>
-        <svg class="sig-flow" viewBox="0 0 220 96" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-          <path d="M0 8C80 8 130 48 220 48"/><path d="M0 34C90 34 140 48 220 48"/><path d="M0 62C90 62 140 48 220 48"/><path d="M0 88C80 88 130 48 220 48"/>
-          <path class="dash" d="M0 8C80 8 130 48 220 48"/><path class="dash" style="animation-delay:-.7s" d="M0 34C90 34 140 48 220 48"/><path class="dash" style="animation-delay:-1.4s" d="M0 62C90 62 140 48 220 48"/><path class="dash" style="animation-delay:-2s" d="M0 88C80 88 130 48 220 48"/>
-          <circle cx="2" cy="8" r="2"/><circle cx="2" cy="34" r="2"/><circle cx="2" cy="62" r="2"/><circle cx="2" cy="88" r="2"/>
-        </svg>
-        <span class="sig-app" aria-hidden="true"><img src="img/shots/pp-1-day.webp" alt="" width="598" height="1300" loading="lazy" decoding="async"></span>
+        <i class="sig-node sig-node-a" aria-hidden="true" data-sig-node></i>
+        <i class="sig-node sig-node-b" aria-hidden="true" data-sig-node></i>
         <a class="sig-hit sig-hit-a" href="#data" tabindex="-1" aria-hidden="true" data-sig-hit></a>
         <a class="sig-hit sig-hit-b" href="#apps" tabindex="-1" aria-hidden="true" data-sig-hit></a>
       </div>
       <div class="sig-tags">
-        <a class="sig-tag sig-tag-a" href="#data" data-sig-tag><i aria-hidden="true"></i><span class="sig-tag-text"><span class="sig-tag-title"><b>01</b> Data platforms</span><span class="sig-tag-desc">Pipelines, warehouses and governance, end to end.</span></span></a>
-        <a class="sig-tag sig-tag-b" href="#apps" data-sig-tag><i aria-hidden="true"></i><span class="sig-tag-text"><span class="sig-tag-title"><b>02</b> iOS applications</span><span class="sig-tag-desc">Native iPhone and iPad apps, designed and built in SwiftUI.</span></span></a>
+        <a class="sig-tag sig-tag-a" href="#data" data-sig-tag>
+          <svg class="sig-wire" viewBox="0 0 112 64" aria-hidden="true" focusable="false"><path d="M108.6 56.8 88 13Q83 2 71 2H0"/></svg>
+          <span class="sig-tag-body">
+            <span class="sig-tag-ico" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M12 3 3 8l9 5 9-5-9-5Z"/><path d="m3 12 9 5 9-5"/><path d="m3 16 9 5 9-5"/></svg></span>
+            <span class="sig-tag-text"><span class="sig-tag-title"><b>01</b> Data platforms</span><span class="sig-tag-desc">Pipelines, warehouses and governance, end to end.</span></span>
+          </span>
+        </a>
+        <a class="sig-tag sig-tag-b" href="#apps" data-sig-tag>
+          <svg class="sig-wire" viewBox="0 0 112 30" aria-hidden="true" focusable="false"><path d="M6.9 4.1 42 24.8Q50 29.5 59 29.5H112"/></svg>
+          <span class="sig-tag-body">
+            <span class="sig-tag-ico" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><rect x="7" y="2.5" width="10" height="19" rx="2.6"/><path d="M11 18.5h2"/></svg></span>
+            <span class="sig-tag-text"><span class="sig-tag-title"><b>02</b> iOS applications</span><span class="sig-tag-desc">Native iPhone and iPad apps, designed and built in SwiftUI.</span></span>
+          </span>
+        </a>
       </div>
     </div>
-  </div>
-</section>
-
-<section class="statement" id="what">
-  <div class="wrap">
-    <p data-words>Infinity Tech is a Canadian technology company. We build the <span class="grad">data platforms</span> that keep businesses informed, and the <span class="grad">iOS apps</span> that people carry with them every day.</p>
   </div>
 </section>
 
@@ -226,40 +247,48 @@
         <span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 6h6v4H3zM15 14h6v4h-6zM9 8h3a3 3 0 0 1 3 3v5"/><path d="M13 14l2 2 2-2"/></svg></span>
         <h3>Data pipelines</h3>
         <p>Batch and streaming ETL/ELT that brings data from databases, APIs, files and SaaS tools together — scheduled, monitored and recoverable.</p>
+        <p class="card-get"><b>You get</b>Orchestrated jobs with alerting, retries and a runbook.</p>
         <div class="card-viz" aria-hidden="true"><svg viewBox="0 0 240 150" focusable="false"><path class="vz-line" d="M44 30C74 30 74 75 100 75"/><path class="vz-line" d="M44 75H100"/><path class="vz-line" d="M44 120C74 120 74 75 100 75"/><path class="vz-line" d="M150 75H186"/><path class="vz-dot" d="M44 30C74 30 74 75 100 75"/><path class="vz-dot" style="animation-delay:-1.1s" d="M44 75H100"/><path class="vz-dot" style="animation-delay:-2.1s" d="M44 120C74 120 74 75 100 75"/><path class="vz-dot" style="animation-delay:-.6s" d="M150 75H186"/><rect class="vz-node" x="14" y="18" width="30" height="24" rx="7"/><rect class="vz-node" x="14" y="63" width="30" height="24" rx="7"/><rect class="vz-node" x="14" y="108" width="30" height="24" rx="7"/><rect class="vz-core" x="100" y="59" width="50" height="32" rx="10"/><g class="vz-db"><path d="M186 58v34c0 3.9 9 7 20 7s20-3.1 20-7V58"/><ellipse cx="206" cy="58" rx="20" ry="7"/><path fill="none" d="M186 75c0 3.9 9 7 20 7s20-3.1 20-7"/></g></svg></div>
-        <div class="card-more"><span>Kafka</span><span>Airflow</span><span>Spark</span><a href="#contact" data-topic="data pipelines">Discuss this<svg class="arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
+        <div class="card-more"><span>Kafka</span><span>Airflow</span><span>Spark</span><a href="#contact" data-topic="data pipelines">Discuss a pipeline<svg class="arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
       </article>
       <article class="card reveal" style="--d:.08s">
         <span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="5.5" rx="7" ry="2.5"/><path d="M5 5.5v6c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5v-6M5 11.5v6c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5v-6"/></svg></span>
         <h3>Warehouses &amp; lakehouses</h3>
         <p>Well-modelled platforms on Snowflake, Databricks, BigQuery or Microsoft Fabric — fast to query and easy to understand.</p>
+        <p class="card-get"><b>You get</b>A documented model: staging, core and marts.</p>
         <div class="card-viz" aria-hidden="true"><svg viewBox="0 0 120 64" focusable="false"><path class="vz-slab s3" d="M60 30l40 11-40 11-40-11z"/><path class="vz-slab s2" d="M60 20l40 11-40 11-40-11z"/><path class="vz-slab s1" d="M60 10l40 11-40 11-40-11z"/></svg></div>
-        <div class="card-more"><span>Snowflake</span><span>Databricks</span><span>dbt</span><a href="#contact" data-topic="a warehouse or lakehouse">Discuss this<svg class="arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
+        <div class="card-more"><span>Snowflake</span><span>Databricks</span><span>dbt</span><a href="#contact" data-topic="a warehouse or lakehouse">Plan a warehouse<svg class="arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
       </article>
       <article class="card reveal" style="--d:.16s">
         <span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 18a4 4 0 0 1-.6-7.95A6 6 0 0 1 18 9a4.5 4.5 0 0 1-.5 9z"/></svg></span>
         <h3>Cloud data platforms</h3>
         <p>Secure foundations on Azure, AWS and Google Cloud, built with infrastructure as code and sized to keep costs in check.</p>
-        <div class="card-more"><span>Azure</span><span>AWS</span><span>Terraform</span><a href="#contact" data-topic="a cloud data platform">Discuss this<svg class="arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
+        <p class="card-get"><b>You get</b>Infrastructure as code, with cost and access guardrails.</p>
+        <div class="card-more"><span>Azure</span><span>AWS</span><span>Terraform</span><a href="#contact" data-topic="a cloud data platform">Review a cloud setup<svg class="arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
       </article>
       <article class="card card-wide reveal">
         <span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span>
         <h3>Analytics engineering</h3>
         <p>Clean, tested and documented models behind Power BI and Tableau, so every team works from the same numbers.</p>
+        <p class="card-get"><b>You get</b>Tested models and one metrics layer for every BI tool.</p>
         <div class="card-viz" aria-hidden="true"><svg viewBox="0 0 240 150" focusable="false"><rect class="vz-frame" x="8" y="8" width="224" height="134" rx="12"/><path class="vz-grid" d="M24 118h192M24 92h192M24 66h192"/><g class="vz-bars"><rect x="36" y="84" width="18" height="34" rx="3"/><rect x="66" y="70" width="18" height="48" rx="3"/><rect x="96" y="92" width="18" height="26" rx="3"/><rect x="126" y="58" width="18" height="60" rx="3"/><rect x="156" y="76" width="18" height="42" rx="3"/></g><path class="vz-spark" d="M24 48C50 36 62 54 90 44S134 24 160 36s38-6 54-16"/><circle class="vz-pt" cx="214" cy="20" r="3.5"/></svg></div>
-        <div class="card-more"><span>dbt</span><span>Power BI</span><span>Tableau</span><a href="#contact" data-topic="analytics engineering">Discuss this<svg class="arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
+        <div class="card-more"><span>dbt</span><span>Power BI</span><span>Tableau</span><a href="#contact" data-topic="analytics engineering">Talk analytics<svg class="arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
       </article>
       <article class="card card-half reveal" style="--d:.08s">
         <span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg></span>
         <h3>Data quality &amp; governance</h3>
         <p>Automated tests, lineage and access controls that catch problems early and keep sensitive data protected.</p>
-        <div class="card-more"><span>Tests</span><span>Lineage</span><span>Access control</span><a href="#contact" data-topic="data quality and governance">Discuss this<svg class="arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
+        <p class="card-get"><b>You get</b>Checks in the pipeline, lineage, and alerts when data drifts.</p>
+        <div class="card-viz viz-checks" aria-hidden="true"><span>not_null</span><span>unique</span><span class="bad">freshness</span></div>
+        <div class="card-more"><span>Tests</span><span>Lineage</span><span>Access control</span><a href="#contact" data-topic="data quality and governance">Discuss data quality<svg class="arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
       </article>
       <article class="card card-half reveal" style="--d:.16s">
         <span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 7h10M4 12h16M4 17h7"/><circle cx="18" cy="7" r="2"/><circle cx="15" cy="17" r="2"/></svg></span>
         <h3>Migration &amp; modernization</h3>
         <p>Moving legacy databases and on-premises ETL to the cloud step by step, with validation at every stage.</p>
-        <div class="card-more"><span>CDC</span><span>Validation</span><span>Cut-over plan</span><a href="#contact" data-topic="a migration or modernization">Discuss this<svg class="arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
+        <p class="card-get"><b>You get</b>A staged cut-over plan, reconciled at every step.</p>
+        <div class="card-viz" aria-hidden="true"><svg viewBox="0 0 220 104" focusable="false"><path class="vz-line" d="M30 44H190"/><path class="vz-prog" d="M30 44H190"/><circle class="vz-stage s1" cx="30" cy="44" r="9"/><circle class="vz-stage s2" cx="110" cy="44" r="9"/><circle class="vz-stage s3" cx="190" cy="44" r="9"/><text class="vz-label" x="30" y="76">Legacy</text><text class="vz-label" x="110" y="76">Validate</text><text class="vz-label" x="190" y="76">Cloud</text></svg></div>
+        <div class="card-more"><span>CDC</span><span>Validation</span><span>Cut-over plan</span><a href="#contact" data-topic="a migration or modernization">Plan a migration<svg class="arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
       </article>
     </div>
   </div>
@@ -279,6 +308,10 @@
         <a class="btn btn-primary" href="apps.html">Explore our apps<svg class="arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
       </div>
     </div>
+    <div class="plates-head reveal">
+      <h3>Case studies</h3>
+      <p>Two products of our own, designed and engineered end to end.</p>
+    </div>
     <div class="plates">
       <article class="plate reveal">
         <div class="plate-shots" aria-hidden="true">
@@ -289,6 +322,11 @@
           <span class="badge">Coming soon to the App Store</span>
           <h3>Pages &amp; Places</h3>
           <p>A travel journal with handwriting, photos, trips and passport stamps.</p>
+          <dl class="case">
+            <div><dt>The brief</dt><dd>A travel journal that feels like paper, and stays private.</dd></div>
+            <div><dt>What we built</dt><dd>Handwriting and typing on one page, trips with a map and passport stamps, voice notes, and a rental-car video record. It syncs through the owner’s private iCloud and locks with Face ID.</dd></div>
+            <div><dt>Built with</dt><dd>SwiftUI, PencilKit, MapKit, CloudKit and StoreKit, for iPhone, iPad and iPhone Duo.</dd></div>
+          </dl>
           <div class="plate-links"><a href="apps.html#try-pages-and-places">Try the interactive demo<svg class="arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><a href="apps.html#pages-and-places">About the app</a></div>
         </div>
       </article>
@@ -301,6 +339,11 @@
           <span class="badge live">On the App Store</span>
           <h3>Bodhi Path</h3>
           <p>Animated stories and a daily journal for families.</p>
+          <dl class="case">
+            <div><dt>The brief</dt><dd>Buddhist wisdom for families: stories for children, and a daily practice for adults.</dd></div>
+            <div><dt>What we built</dt><dd>30 illustrated stories with read-aloud narration, gentle quizzes, a colouring book, and a daily verse with a private journal.</dd></div>
+            <div><dt>Built with</dt><dd>SwiftUI, taken from first sketch to App Store release.</dd></div>
+          </dl>
           <div class="plate-links"><a href="apps.html#try-bodhi-path">Try the interactive demo<svg class="arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><a href="https://apps.apple.com/app/id6833278839">View on the App Store</a></div>
         </div>
       </article>
@@ -375,18 +418,24 @@
         <label class="fld">Your name<input name="name" autocomplete="name" required></label>
         <label><span>Company <span class="opt">(optional)</span></span><input name="company" autocomplete="organization"></label>
       </div>
-      <div class="row2">
-        <label>Budget
-          <select name="budget"><option>Not sure yet</option><option>Under CA$10k</option><option>CA$10k – 50k</option><option>CA$50k – 150k</option><option>Over CA$150k</option></select>
-        </label>
-        <label>Timeline
-          <select name="timeline"><option>Flexible</option><option>Within a month</option><option>1 – 3 months</option><option>3 – 6 months</option><option>6+ months</option></select>
-        </label>
-      </div>
+      <details class="more-fields">
+        <summary>Add a budget and timeline <span class="opt">(optional)</span></summary>
+        <div class="row2">
+          <label>Budget
+            <select name="budget"><option>Not sure yet</option><option>Under CA$10k</option><option>CA$10k – 50k</option><option>CA$50k – 150k</option><option>Over CA$150k</option></select>
+          </label>
+          <label>Timeline
+            <select name="timeline"><option>Flexible</option><option>Within a month</option><option>1 – 3 months</option><option>3 – 6 months</option><option>6+ months</option></select>
+          </label>
+        </div>
+      </details>
       <label class="fld">Tell us a little about it<textarea name="message" rows="4" required placeholder="What are you working on, and what would success look like?"></textarea></label>
-      <button class="btn btn-primary" type="submit"><span class="btn-label">Write the email<svg class="arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><span class="btn-done" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Email ready</span></button>
+      <div class="form-actions">
+        <button class="btn btn-primary" type="submit"><span class="btn-label">Write the email<svg class="arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><span class="btn-done" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Email ready</span></button>
+        <button class="btn-copy" type="button" data-copy>Copy the message instead</button>
+      </div>
       <p class="form-status" role="status" aria-live="polite"></p>
-      <p class="form-note">Opens your email app with everything filled in. Nothing is sent or stored by this website.</p>
+      <p class="form-note">“Write the email” opens your email app with everything filled in. No email app? Copy the message and send it to contact@infinitytech.ca. Nothing is sent or stored by this website.</p>
     </form>
   </div>
 </section>
