@@ -10,33 +10,66 @@
   var $ = function (s, el) { return (el || document).querySelector(s); };
   var $$ = function (s, el) { return Array.prototype.slice.call((el || document).querySelectorAll(s)); };
 
-  /* ---------- Logo intro (home, once per visit) ---------- */
+  /* ---------- Logo intro (home, once per visit) ----------
+     Samples the logo's pixels and flies a particle to each one. Click to skip. */
   var introScreen = $('.intro-screen');
   if (introScreen && root.classList.contains('intro')) {
+    var introDone = false;
     var finish = function () {
+      if (introDone) return; introDone = true;
       try { sessionStorage.setItem('it-intro', '1'); } catch (e) {}
       introScreen.classList.add('out');
-      setTimeout(function () { root.classList.remove('intro'); introScreen.remove(); }, 750);
+      setTimeout(function () { root.classList.remove('intro'); if (introScreen.parentNode) introScreen.parentNode.removeChild(introScreen); }, 820);
     };
-    fetch('img/logo-on-dark.svg').then(function (r) { return r.text(); }).then(function (svgText) {
-      var holder = $('.intro-logo', introScreen);
-      holder.innerHTML = svgText;
-      var svg = $('svg', holder);
-      $$('path', svg).forEach(function (p) {
-        var fill = p.getAttribute('fill') || '';
-        if (fill.indexOf('url(') === 0) {
-          var len = p.getTotalLength ? p.getTotalLength() : 600;
-          p.classList.add('ink');
-          p.style.setProperty('--len', Math.ceil(len));
-        } else {
-          p.classList.add('word');
+    introScreen.addEventListener('click', finish);
+    var canvas = $('canvas', introScreen), logoBox = $('.intro-logo', introScreen), tag = $('.intro-tag', introScreen), logoImg = $('img', logoBox);
+    var reveal = function () {
+      logoBox.classList.add('show'); if (tag) tag.classList.add('show');
+      canvas.style.transition = 'opacity .8s ease'; canvas.style.opacity = '0';
+      setTimeout(finish, 1500);
+    };
+    var runIntro = function () {
+      var pts = [], W = window.innerWidth, H = window.innerHeight, dpr = Math.min(window.devicePixelRatio || 1, 2), ctx, step = 4;
+      try {
+        var r = logoImg.getBoundingClientRect();
+        if (r.width < 4 || r.height < 4) throw new Error('logo not laid out');
+        canvas.width = W * dpr; canvas.height = H * dpr;
+        ctx = canvas.getContext('2d'); ctx.scale(dpr, dpr);
+        var off = document.createElement('canvas'); off.width = Math.round(r.width); off.height = Math.round(r.height);
+        var o = off.getContext('2d'); o.drawImage(logoImg, 0, 0, off.width, off.height);
+        var data = o.getImageData(0, 0, off.width, off.height).data;
+        step = Math.max(3, Math.round(r.width / 150));
+        for (var y = 0; y < off.height; y += step) for (var x = 0; x < off.width; x += step) {
+          var i = (y * off.width + x) * 4;
+          if (data[i + 3] > 140) pts.push({ tx: r.left + x, ty: r.top + y, c: 'rgb(' + data[i] + ',' + data[i + 1] + ',' + data[i + 2] + ')' });
         }
+      } catch (e) { pts = []; }
+      if (pts.length < 50) { reveal(); return; }   // couldn't sample the logo (some browsers): simple fade-in instead
+      pts.forEach(function (p) {
+        var a = Math.random() * Math.PI * 2, d = Math.max(W, H) * (0.45 + Math.random() * 0.5);
+        p.x = W / 2 + Math.cos(a) * d; p.y = H / 2 + Math.sin(a) * d;
+        p.delay = Math.random() * 0.55; p.s = step * 0.62;
       });
-      $$('g', svg).forEach(function (g) { g.classList.add('word'); });
-      $$('rect', svg).forEach(function (r, i) { r.classList.add('pix'); r.style.setProperty('--delay', (0.85 + i * 0.12) + 's'); });
-      holder.classList.add('go');
-      setTimeout(finish, 2300);
-    }).catch(finish);
+      var t0 = performance.now(), DUR = 1.5;
+      (function frame(now) {
+        if (introDone) return;
+        var t = (now - t0) / 1000;
+        ctx.clearRect(0, 0, W, H);
+        for (var k = 0; k < pts.length; k++) {
+          var p = pts[k];
+          var q = Math.min(Math.max((t - p.delay) / DUR, 0), 1), e = 1 - Math.pow(1 - q, 3);
+          ctx.globalAlpha = 0.25 + 0.75 * e;
+          ctx.fillStyle = q < 1 ? '#5fd4ff' : p.c;
+          ctx.fillRect(p.x + (p.tx - p.x) * e, p.y + (p.ty - p.y) * e, p.s, p.s);
+        }
+        ctx.globalAlpha = 1;
+        if (t > DUR + 0.6) { reveal(); return; }
+        requestAnimationFrame(frame);
+      })(t0);
+    };
+    if (logoImg.complete && logoImg.naturalWidth) runIntro();
+    else { logoImg.addEventListener('load', runIntro); logoImg.addEventListener('error', finish); }
+    setTimeout(finish, 6000);
   }
 
   /* ---------- Statement words ---------- */

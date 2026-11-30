@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="46.5 57.5 137.0 157.0" role="img" aria-label="Infinity Tech">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="46.5 57.5 137.0 157.0" width="137.0" height="157.0" role="img" aria-label="Infinity Tech">
 <defs>
   <linearGradient id="g-front" gradientUnits="userSpaceOnUse" x1="62" y1="95" x2="122" y2="205"><stop offset="0" stop-color="#22c1f5"/><stop offset=".45" stop-color="#1a8ee0"/><stop offset="1" stop-color="#14327f"/></linearGradient>
   <linearGradient id="g-back" gradientUnits="userSpaceOnUse" x1="100" y1="80" x2="175" y2="150"><stop offset="0" stop-color="#1b4fa8"/><stop offset="1" stop-color="#0d1f5c"/></linearGradient>
