@@ -22,7 +22,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="preload" as="image" href="img/hero-sapphire.webp" type="image/webp" fetchpriority="high">
-<link rel="stylesheet" href="style.css?v=20261201h">
+<link rel="stylesheet" href="style.css?v=20261201i">
 <script>
   // Motion flags, set before first paint so nothing flashes or shifts:
   //   intro   – play the logo opening (once per visit)
@@ -125,7 +125,7 @@
           </svg>
         </span>
         <span class="sig-viz sig-viz-b" aria-hidden="true" data-sig-viz><span class="sig-phone"><img src="img/shots/pp-1-day.webp" alt="" width="598" height="1300" loading="lazy" decoding="async"></span></span>
-        <img class="sig-poster" src="img/sculpture.webp?v=20261201h" srcset="img/sculpture-640.webp?v=20261201h 640w, img/sculpture-960.webp?v=20261201h 960w, img/sculpture.webp?v=20261201h 1280w" sizes="(max-width: 700px) calc(82vw - 30px), (max-width: 1099px) calc(55vw - 31px), 534px" alt="A sculpture of the Infinity Tech loop: a figure-eight band of sapphire glass, with a point of light on each loop" width="1280" height="838" loading="lazy" decoding="async">
+        <img class="sig-poster" src="img/sculpture.webp?v=20261201i" srcset="img/sculpture-640.webp?v=20261201i 640w, img/sculpture-960.webp?v=20261201i 960w, img/sculpture.webp?v=20261201i 1280w" sizes="(max-width: 700px) calc(82vw - 30px), (max-width: 1099px) calc(55vw - 31px), 534px" alt="A sculpture of the Infinity Tech loop: a figure-eight band of sapphire glass, with a point of light on each loop" width="1280" height="838" loading="lazy" decoding="async">
         <canvas class="sig-canvas" aria-hidden="true"></canvas>
         <i class="sig-node sig-node-a" aria-hidden="true" data-sig-node></i>
         <i class="sig-node sig-node-b" aria-hidden="true" data-sig-node></i>
@@ -157,7 +157,7 @@
     <div class="pillar pillar-data reveal">
       <span class="eyebrow">Data engineering</span>
       <h3>Reliable data, from source to dashboard.</h3>
-      <p>Pipelines, warehouses and cloud data platforms that teams can depend on — designed, built and run by us.</p>
+      <p>From legacy databases to Snowflake, Databricks and Microsoft Fabric: pipelines and platforms that teams can depend on, designed, built and run by us.</p>
       <a class="more" href="#data">Explore data services <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
       <div class="pillar-art flow" data-flow>
         <p class="flow-hint">Tap a source to follow its data</p>
@@ -219,6 +219,7 @@
     <div class="head center reveal">
       <span class="eyebrow">Clients served</span>
       <h2 id="clients-h">Data engineering for organizations people rely on every day</h2>
+      <p>Engagements delivered directly or through partner firms.</p>
     </div>
     <ul class="client-wall">
       <li class="reveal">Air Canada</li>
@@ -231,7 +232,7 @@
       <li class="reveal" style="--d:.35s">Bombardier</li>
       <li class="reveal" style="--d:.4s">Apple</li>
     </ul>
-    <p class="clients-note">Engagements delivered directly or through partner firms. Company names are shown for identification only; all trademarks belong to their respective owners.</p>
+    <p class="clients-note">Company names are shown for identification only; all trademarks belong to their respective owners.</p>
   </div>
 </section>
 
@@ -240,7 +241,29 @@
     <div class="head reveal">
       <span class="eyebrow">Data engineering</span>
       <h2>Professional data engineering solutions</h2>
-      <p>End-to-end services, from the first source system to the final dashboard.</p>
+      <p>Follow one batch of orders from a legacy database to a dashboard, then see the services behind each step.</p>
+    </div>
+    <div class="walk reveal" data-walk role="group" aria-labelledby="walk-h">
+      <div class="walk-top">
+        <div>
+          <p class="walk-kicker">Interactive walkthrough</p>
+          <h3 id="walk-h">From legacy systems to intelligent data platforms</h3>
+          <p class="walk-lead">Choose a source and a platform and run the pipeline. Then send a bad record through, and watch the checks catch it before it reaches a dashboard.</p>
+        </div>
+        <p class="walk-flag">Illustrative demonstration. Sample data, not a client system.</p>
+      </div>
+      <ol class="walk-static">
+        <li><b>Source systems</b><span>Oracle, SQL Server or PostgreSQL, read through change data capture.</span></li>
+        <li><b>Ingestion and orchestration</b><span>Every change landed as it is, on a schedule that retries and alerts.</span></li>
+        <li><b>Transformation</b><span>dbt or Spark models that clean, type and de-duplicate.</span></li>
+        <li><b>Data platform</b><span>Snowflake, Databricks or Microsoft Fabric, modelled as facts and dimensions.</span></li>
+        <li><b>Quality and governance</b><span>Tests and reconciliation before anything is published, with sensitive columns masked.</span></li>
+        <li><b>Analytics</b><span>Dashboards, reports and AI features reading one published model.</span></li>
+      </ol>
+    </div>
+    <div class="svc-head reveal">
+      <h3>Services</h3>
+      <p>Six services, each with a defined deliverable.</p>
     </div>
     <div class="cards">
       <article class="card card-wide reveal">
@@ -523,7 +546,8 @@
   </div>
 </footer>
 
-<script src="site.js?v=20261201h"></script>
-<script src="sculpture.js?v=20261201h" defer></script>
+<script src="site.js?v=20261201i"></script>
+<script src="sculpture.js?v=20261201i" defer></script>
+<script src="walkthrough.js?v=20261201i" defer></script>
 </body>
 </html>
