@@ -79,7 +79,7 @@ p { margin: 0; }
 .top.solid .menu-btn, .top.light-page .menu-btn { color: var(--ink); }
 .menu-btn svg { width: 26px; height: 26px; }
 
-/* ---------- Photo hero (home) ---------- */
+/* ---------- Hero (home): a close view of the glass sculpture ---------- */
 .hero { position: relative; color: #fff; }
 /* The stage is one screen tall. On roomy screens (html.pin) the hero is two screens
    tall and the stage sticks, so scrolling can turn the network into a pipeline. */
@@ -89,29 +89,32 @@ html.pin .hero-stage { position: sticky; top: 0; }
 .hero-media {
   position: fixed; inset: 0; z-index: -2; overflow: hidden; background: var(--navy-950);
 }
+.hero-media picture { display: contents; }
 .hero-media img {
-  width: 100%; height: 100%; object-fit: cover; object-position: 50% 55%;
+  width: 100%; height: 100%; object-fit: cover; object-position: 18% 42%;
   transform: translate3d(var(--mx, 0px), var(--my, 0px), 0) scale(var(--zoom, 1.06)); transform-origin: 50% 58%;
   transition: transform .5s cubic-bezier(.2, .7, .2, 1);
-  will-change: transform; filter: saturate(1.08);
-  animation: lights-on 1.8s ease-out .25s both;
+  will-change: transform;
+  animation: hero-rise 1.6s ease-out .25s both;
 }
 html.intro .hero-media img { animation-delay: 3.5s; }   /* after the logo intro clears */
-/* The room "switches on": dark, a couple of neon-like flickers, then steady. */
-@keyframes lights-on {
-  0%   { filter: brightness(.18) saturate(1.08); }
-  32%  { filter: brightness(.18) saturate(1.08); }
-  36%  { filter: brightness(1.12) saturate(1.2); }
-  40%  { filter: brightness(.35) saturate(1.08); }
-  46%  { filter: brightness(1.05) saturate(1.15); }
-  50%  { filter: brightness(.6) saturate(1.08); }
-  62%  { filter: brightness(1) saturate(1.08); }
-  100% { filter: brightness(1) saturate(1.08); }
+/* The loop lies exactly over the still picture and moves with it. It shows only where the glass is: the dark side the
+   words are on stays the still picture, which is smoother than any video. */
+.hero-media video {
+  display: none; position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 18% 42%;
+  transform: translate3d(var(--mx, 0px), var(--my, 0px), 0) scale(var(--zoom, 1.06)); transform-origin: 50% 58%;
+  transition: transform .5s cubic-bezier(.2, .7, .2, 1), opacity 1.4s ease; will-change: transform, opacity; opacity: 0; pointer-events: none;
+  -webkit-mask-image: linear-gradient(90deg, transparent 30%, #000 46%); mask-image: linear-gradient(90deg, transparent 30%, #000 46%);
 }
+@media (min-width: 961px) and (min-aspect-ratio: 1001/1000) { .hero-media video { display: block; } }
+.hero-media video.on { opacity: 1; }
+/* The glass comes up out of the dark. */
+@keyframes hero-rise { from { opacity: 0; } to { opacity: 1; } }
 .hero-media::after {
   content: ""; position: absolute; inset: 0;
   background:
-    linear-gradient(180deg, rgba(7, 11, 24, .55) 0%, rgba(7, 11, 24, .15) 30%, rgba(7, 11, 24, .25) 60%, rgba(7, 11, 24, .92) 100%),
+    linear-gradient(90deg, rgba(4, 7, 13, .5) 0%, rgba(4, 7, 13, .22) 38%, rgba(4, 7, 13, 0) 58%),   /* a little darker on the side the words are on */
+    linear-gradient(180deg, rgba(4, 7, 13, .45) 0%, rgba(4, 7, 13, 0) 20%, rgba(4, 7, 13, 0) 68%, rgba(4, 7, 13, .8) 100%),
     rgba(7, 11, 24, var(--shade, 0));
 }
 .hero-inner {
@@ -333,6 +336,7 @@ html.intro .hero-media img { animation-delay: 3.5s; }   /* after the logo intro 
   .reveal { opacity: 1; transform: none; transition: none; }
   .scroll-cue::after, .flow .dots { animation: none; display: none; }
   .hero-media img, .hero-inner, .phones img, .fan img, .photo-cta .bg img { transform: none !important; opacity: 1 !important; }
+  .hero-media video { display: none !important; }
 }
 
 /* ---------- Logo intro (home, once per visit) ----------
@@ -513,15 +517,14 @@ html.intro .intro-screen.out { animation: intro-out .8s ease forwards; pointer-e
   .top-row { height: 70px; }
   .brand, .brand img { height: 38px; }
   .nav { top: 70px; }
-  .hero-stage { min-height: 640px; align-items: flex-start; }
-  .hero-inner { padding-top: 118px; padding-bottom: 0; }
-  /* On phones the photo sits in the lower part of the screen, so the neon sign
-     glows below the headline instead of behind it. */
+  .hero-stage { min-height: 640px; align-items: flex-end; }
+  .hero-inner { padding-top: 0; padding-bottom: 28px; }
+  /* On phones the glass fills the upper part of the screen (its own upright picture) and the words stand under it. */
   .hero-media img {
-    position: absolute; left: 0; bottom: 0; height: 58%;
-    -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 22%); mask-image: linear-gradient(180deg, transparent 0%, #000 22%);
+    position: absolute; left: 0; top: 0; height: 58%; object-position: 50% 30%;
+    -webkit-mask-image: linear-gradient(180deg, #000 76%, transparent 100%); mask-image: linear-gradient(180deg, #000 76%, transparent 100%);
   }
-  .hero-media::after { background: linear-gradient(180deg, rgba(7, 11, 24, .2) 0%, rgba(7, 11, 24, 0) 55%, rgba(7, 11, 24, .7) 100%), rgba(7, 11, 24, var(--shade, 0)); }
+  .hero-media::after { background: linear-gradient(180deg, rgba(4, 7, 13, .5) 0%, rgba(4, 7, 13, 0) 15%, rgba(4, 7, 13, 0) 30%, rgba(4, 7, 13, .8) 52%, rgba(4, 7, 13, .9) 100%), rgba(7, 11, 24, var(--shade, 0)); }
   .hero .lead { margin-top: 18px; }
   .hero .cta-row { margin-top: 26px; gap: 10px; }
   .hero .cta-row .btn, .page-hero .cta-row .btn { flex: 1 1 100%; }
@@ -568,20 +571,26 @@ html.intro .intro-screen.out { animation: intro-out .8s ease forwards; pointer-e
 :focus-visible { outline: 2px solid #5cd0f7; outline-offset: 3px; }
 
 /* ---------- Hero composition (tablet and up) ----------
-   Three bands: the network in the dark upper window, the neon sign in the
-   middle, the headline underneath — nothing overlaps the sign. */
+   The words on the left, the glass on the right. On upright screens (a tablet held upright) the upright picture is used:
+   the glass above, the words under it. */
 @media (min-width: 641px) {
-  .hero-media img { object-position: 50% 100%; }
+  .hero-media img { object-position: 18% 42%; }
   .hero-stage .hero-inner { padding-bottom: clamp(36px, 6.5vh, 72px); }
-  .hero-stage h1 { max-width: none; font-size: clamp(40px, 5.6vw, 92px); text-wrap: balance; }
+  .hero-stage h1 { max-width: 8.2em; font-size: clamp(40px, 5.6vw, 92px); text-wrap: balance; }   /* two lines, so the words keep to their side of the glass */
   .hero-stage .kicker { margin-bottom: 16px; }
-  .hero-stage .lead { margin-top: 18px; max-width: 760px; }
+  .hero-stage .lead { margin-top: 18px; max-width: min(540px, 46vw); }
   .hero-stage .cta-row { margin-top: 28px; }
 }
-/* On screens close to the photograph's own 4:3 shape (an iPad held sideways) the whole picture fits, which put the
-   neon sign behind the top of the headline. There the picture is a little taller and lifted, so the sign sits above the text. */
-@media (min-width: 641px) and (min-aspect-ratio: 11/10) and (max-aspect-ratio: 3/2) {
-  .hero-media img { height: 124%; margin-top: -24vh; }
+@media (min-width: 641px) and (max-aspect-ratio: 1/1) {
+  .hero-media img { object-position: 50% 12%; }
+  .hero-media::after { background: linear-gradient(180deg, rgba(4, 7, 13, .45) 0%, rgba(4, 7, 13, 0) 14%, rgba(4, 7, 13, 0) 40%, rgba(4, 7, 13, .78) 62%, rgba(4, 7, 13, .9) 100%), rgba(7, 11, 24, var(--shade, 0)); }
+  .hero-stage .lead { max-width: 560px; }
+}
+/* Short phones: the words reach up into the picture, so it is smaller and calmer behind them. */
+@media (max-width: 640px) and (max-height: 740px) {
+  .hero-stage .kicker { display: none; }
+  .hero-media img { height: 46%; }
+  .hero-media::after { background: linear-gradient(180deg, rgba(4, 7, 13, .5) 0%, rgba(4, 7, 13, .2) 12%, rgba(4, 7, 13, .62) 26%, rgba(4, 7, 13, .9) 46%), rgba(7, 11, 24, var(--shade, 0)); }
 }
 .hero-stage.txt-off .hero-inner { visibility: hidden; }
 
@@ -600,8 +609,9 @@ html.hero-go .hero-stage .kicker, html.hero-go .hero-stage .lead, html.hero-go .
 
 /* ---------- Hero network ---------- */
 .net { position: absolute; inset: 0; pointer-events: none; }
-html.anim .net { opacity: 0; transition: opacity 1.6s ease .7s; }
-html.hero-go .net { opacity: 1; }
+/* The network is not part of the first screen any more (it crossed the glass): it comes in as the page begins to scroll,
+   when the picture settles to navy and the network turns into the pipeline. --net is set by site.js. */
+.net { opacity: var(--net, 0); }
 .net-inner {
   position: absolute; inset: 0; opacity: var(--net, .75);
   transform: translate3d(calc(var(--px, 0) * 14px), calc(var(--py, 0) * 9px), 0);
@@ -1194,7 +1204,8 @@ html.pin .hero { height: 164vh; }
 .hero-caps a:hover { color: #fff; }
 html.anim .hero-caps { opacity: 0; transform: translate3d(0, 14px, 0); transition: opacity .9s var(--ease) .8s, transform .9s var(--ease) .8s; }
 html.hero-go .hero-caps { opacity: 1; transform: none; }
-@media (min-width: 641px) { .hero-inner { padding-bottom: 8.5vh; } .hero .lead { max-width: 800px; } }
+@media (min-width: 641px) { .hero-inner { padding-bottom: 8.5vh; } .hero .lead { max-width: min(540px, 46vw); } }
+@media (min-width: 641px) and (max-aspect-ratio: 1/1) { .hero .lead { max-width: 560px; } }
 @media (max-width: 640px) { .hero-caps { font-size: 12.5px; margin-top: 18px; } .hero-caps li + li::before { margin: 0 10px; } }
 /* Phones: when the row wraps, a divider must not start the second line. Dividers sit in the gap before each item, and one
    that would start a line falls outside the row, where it is not shown. The padding keeps the focus ring visible. */

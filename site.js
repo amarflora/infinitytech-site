@@ -280,6 +280,7 @@
         heroInner.style.setProperty('--lift', (-70 * smooth(0.02, 0.3, P)).toFixed(1) + 'px');
         stage.classList.toggle('txt-off', fade < 0.02);
         stage.style.setProperty('--lab', smooth(0.5, 0.72, P).toFixed(3));
+        stage.style.setProperty('--net', smooth(0.1, 0.34, P).toFixed(3));   // the network comes in as the scroll begins; the first screen is the glass alone
         if (NET) NET.render(easeIO(clamp((P - 0.12) / 0.5, 0, 1)));
       } else {
         var p = clamp(y / Math.max(1, M.heroH), 0, 1);
@@ -340,6 +341,30 @@
       if (!ptr.raf) ptr.raf = requestAnimationFrame(applyPointer);
     }, { passive: true });
     stage.addEventListener('pointerleave', function () { ptr.x = -1; if (!ptr.raf) ptr.raf = requestAnimationFrame(applyPointer); });
+  }
+
+  /* ---------- Hero loop ----------
+     A short silent video of the sculpture (a slow camera drift and a gentle swell of the light inside it) laid over the
+     still picture. The still is what paints first: the video gets its source only after the page has loaded, only on
+     roomy landscape screens, and never with reduced motion or data saver. It rests while the hero is off screen or the
+     tab is hidden, and if it cannot play the still simply stays. */
+  var loop = $('.hero-media video');
+  if (loop && hero && !calm && loop.canPlayType && window.matchMedia('(min-width: 961px) and (min-aspect-ratio: 1001/1000)').matches) {
+    var loopOn = false, heroSeen = true;
+    var loopPlay = function () { if (!loopOn || !heroSeen || document.hidden) return; var p = loop.play(); if (p && p.catch) p.catch(function () {}); };
+    var loopStart = function () {
+      var src = loop.getAttribute('data-src');
+      if (!src || !loop.canPlayType('video/mp4')) return;
+      loop.addEventListener('canplaythrough', function ready() {
+        loop.removeEventListener('canplaythrough', ready);
+        var p = loop.play();
+        if (p && p.then) p.then(function () { loopOn = true; loop.classList.add('on'); }).catch(function () {}); else { loopOn = true; loop.classList.add('on'); }
+      });
+      loop.src = src; loop.load();
+    };
+    if (document.readyState === 'complete') setTimeout(loopStart, 700); else window.addEventListener('load', function () { setTimeout(loopStart, 700); });
+    if ('IntersectionObserver' in window) new IntersectionObserver(function (entries) { heroSeen = entries[0].isIntersecting; if (heroSeen) loopPlay(); else if (loopOn) loop.pause(); }).observe(hero);
+    document.addEventListener('visibilitychange', function () { if (document.hidden) { if (loopOn) loop.pause(); } else loopPlay(); });
   }
 
   /* ---------- Things that rest while off screen ---------- */
