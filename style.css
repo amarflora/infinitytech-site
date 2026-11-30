@@ -813,6 +813,7 @@ html.lite .sheet { transform: none; }
 .sig-art { position: relative; aspect-ratio: 2 / 1; margin: 0 -38%; }   /* phones: drawn wider than the column so the glass is a good size; its empty sides run off the screen */
 .sig-poster, .sig-canvas { position: absolute; z-index: 1; inset: 0; width: 100%; height: 100%; }
 .sig-poster { object-fit: contain; transition: opacity .9s ease; }
+.sig-poster { left: 25.312%; top: 19.625%; right: auto; bottom: auto; width: 46.688%; height: 61.125%; }   /* the still picture is cropped to the glass; this sets it back where the glass sits in the frame (written by the poster script) */
 .sig-canvas { opacity: 0; transition: opacity .9s ease; }
 .sig-live .sig-canvas { opacity: 1; }
 .sig-live .sig-poster { opacity: 0; }
@@ -1247,3 +1248,8 @@ html.hero-go .hero-caps { opacity: 1; transform: none; }
 .plate-copy { display: flex; flex-direction: column; flex: 1; }
 .plate-copy .plate-links { margin-top: auto; padding-top: 18px; }
 @media (max-width: 520px) { .case div { grid-template-columns: minmax(0, 1fr); } }
+
+/* ---------- Contact: sending directly (only when the form has an endpoint) ---------- */
+.enquiry [hidden] { display: none !important; }      /* the email field, the second note and the fallback button wait for their moment */
+.enquiry.is-sending .btn-primary { opacity: .72; cursor: progress; }
+.enquiry .form-note a { color: #8fdcfa; text-decoration: underline; text-underline-offset: 3px; }

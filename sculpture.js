@@ -84,7 +84,7 @@
   var LOOPS = [middle(1, 12), middle(12, 23)];   // the middle of each opening
 
   function build(SUB, NR) {
-    var NS = NC * SUB, STR = 9, data = new Float32Array((NS + 1) * (NR + 1) * STR), idx = new Uint16Array(NS * NR * 6), o = 0, i, j, k;
+    var NS = NC * SUB, STR = 12, data = new Float32Array((NS + 1) * (NR + 1) * STR), idx = new Uint16Array(NS * NR * 6), o = 0, i, j, k;
     var M = 264, cs = [];
     for (k = 0; k < M; k++) cs.push(at(k / M * NC).p);
     for (i = 0; i <= NS; i++) {                                                     // the first ring is repeated at the end, so nothing jumps where the loop closes
@@ -100,10 +100,11 @@
           var dk = Math.abs(k / M - (i % NS) / NS); dk = Math.min(dk, 1 - dk);
           if (dk < 0.12) continue;
           var qx = cs[k][0] - px, qy = cs[k][1] - py, qz = cs[k][2] - pz, d = Math.sqrt(qx * qx + qy * qy + qz * qz);
-          if (d < 0.42) { var fc = (nx * qx + ny * qy + nz * qz) / d; if (fc > 0) { var w = 1 - d / 0.42; occ = Math.max(occ, w * w * fc); } }
+          if (d < 0.5) { var fc = (nx * qx + ny * qy + nz * qz) / d; if (fc > 0) { var w = 1 - d / 0.5; occ = Math.max(occ, Math.pow(w, 1.1) * fc); } }
         }
         data[o++] = px; data[o++] = py; data[o++] = pz; data[o++] = nx; data[o++] = ny; data[o++] = nz;
-        data[o++] = i / NS; data[o++] = 1 - 0.6 * occ; data[o++] = Math.abs(qa);   // how far towards the border of the band (0 mid-face, 1 at the edge)
+        data[o++] = i / NS; data[o++] = 1 - 0.92 * occ; data[o++] = Math.abs(qa);   // how far towards the border of the band (0 mid-face, 1 at the edge)
+        data[o++] = fr.F[0]; data[o++] = fr.F[1]; data[o++] = fr.F[2];              // which way the band's broad face looks here
       }
     }
     o = 0;
@@ -118,24 +119,26 @@
     return { data: data, idx: idx, stride: STR, order: [[first, NS - first], [0, first]], per: per };
   }
 
-  /* ---------- The studio: darkness, and five lights whose reflections run along the glass ---------- */
+  /* ---------- The studio: darkness, one large soft key light, a fine strip for the bevels, and low lights behind for the rim ---------- */
   function basis(c, roll) {
     c = norm(c);
     var ax = norm(cross(Math.abs(c[1]) > 0.95 ? [1, 0, 0] : [0, 1, 0], c)), ay = cross(c, ax), cr = Math.cos(roll || 0), sr = Math.sin(roll || 0);
     return [c, [ax[0] * cr + ay[0] * sr, ax[1] * cr + ay[1] * sr, ax[2] * cr + ay[2] * sr], [-ax[0] * sr + ay[0] * cr, -ax[1] * sr + ay[1] * cr, -ax[2] * sr + ay[2] * cr]];
   }
+  var KEY = [-0.7, 0.45, 0.56];
   var CARDS = [
-    { b: basis([-0.2, 0.86, 0.47], 0.1), h: [1.3, 0.05], col: [0.86, 0.95, 1.0], gain: 1.7, soft: 0.04 },   // a long strip overhead: the fine bright lines along the bevels
-    { b: basis([-0.7, 0.45, 0.56], 0), h: [0.34, 0.5], col: [0.2, 0.55, 1.0], gain: 1.5, soft: 0.3 },       // a soft blue box, upper left
-    { b: basis([0.62, 0.6, 0.5], -0.2), h: [0.4, 0.2], col: [0.7, 0.86, 1.0], gain: 1.1, soft: 0.2 },       // a cool soft box, upper right
-    { b: basis([0.74, -0.42, 0.52], 0), h: [0.36, 0.36], col: [0.08, 0.3, 1.0], gain: 1.0, soft: 0.3 },     // a low blue fill, lower right
-    { b: basis([0.0, -0.92, 0.38], 0), h: [0.9, 0.2], col: [0.06, 0.3, 1.0], gain: 0.7, soft: 0.3 }          // light coming back up off the floor
+    { b: basis([-0.2, 0.86, 0.47], 0.1), h: [1.3, 0.045], col: [0.86, 0.94, 1.0], gain: 1.8, soft: 0.035 },  // a long fine strip overhead: the silver-blue lines along the bevels
+    { b: basis(KEY, 0), h: [0.34, 0.5], col: [0.12, 0.38, 1.0], gain: 1.5, soft: 0.3 * 1.0 },                       // the key: a large soft blue box, upper left
+    { b: basis([0.62, 0.6, 0.5], -0.2), h: [0.4, 0.2], col: [0.7, 0.86, 1.0], gain: 0.5, soft: 0.2 * 1.0 },        // a cool soft box, upper right
+    { b: basis([0.74, -0.42, 0.52], 0), h: [0.36, 0.36], col: [0.05,0.22,1.0], gain: 0.8, soft: 0.3 * 1.0 },      // a low blue fill, lower right
+    { b: basis([0.0, -0.92, 0.38], 0), h: [0.9, 0.2], col: [0.04,0.22,1.0], gain: 0.65, soft: 0.3 * 1.0 },         // light coming back up off the floor
+    { b: basis([0.9, 0.1, -0.42], 0), h: [0.22, 0.7], col: [0.2, 0.72, 1.0], gain: 0.7, soft: 0.2 * 1.0 }          // behind, to the right: a restrained cyan rim
   ];
 
-  var VERT = 'attribute vec3 aPos;attribute vec3 aNor;attribute vec3 aDat;' +
-    'uniform mat4 uVP;uniform mat3 uRot;uniform vec3 uOff;' +
-    'varying vec3 vPos;varying vec3 vNor;varying vec3 vDat;' +
-    'void main(){vec3 p=uRot*aPos+uOff;vPos=p;vNor=uRot*aNor;vDat=aDat;gl_Position=uVP*vec4(p,1.0);}';
+  var VERT = 'attribute vec3 aPos;attribute vec3 aNor;attribute vec3 aDat;attribute vec3 aFace;' +
+    'uniform mat4 uVP;uniform mat3 uRot;uniform vec3 uOff;uniform vec4 uCrop;' +
+    'varying vec3 vPos;varying vec3 vNor;varying vec3 vDat;varying vec3 vFace;' +
+    'void main(){vec3 p=uRot*aPos+uOff;vPos=p;vNor=uRot*aNor;vFace=uRot*aFace;vDat=aDat;vec4 q=uVP*vec4(p,1.0);q.xy=q.xy*uCrop.xy+uCrop.zw*q.w;gl_Position=q;}';
 
   function fragSource() {
     var cards = CARDS.map(function (c) {
@@ -143,26 +146,29 @@
     }).join('');
     return 'precision highp float;' +
       'uniform float uTime;uniform float uLife;uniform float uPass;uniform vec2 uAct;' +
-      'varying vec3 vPos;varying vec3 vNor;varying vec3 vDat;' +
-      'const vec3 DEEP=vec3(0.0016,0.011,0.075);const vec3 MID=vec3(0.008,0.075,0.56);const vec3 BRIGHT=vec3(0.09,0.36,1.0);const vec3 FOCUS=' + v3(norm([0.5, -0.5, 0.7])) + ';' +
+      'varying vec3 vPos;varying vec3 vNor;varying vec3 vDat;varying vec3 vFace;' +
+      'const vec3 DEEP=vec3(0.0016,0.011,0.075);const vec3 MID=vec3(0.008,0.075,0.56);const vec3 BRIGHT=vec3(0.055,0.26,1.0);const vec3 CYAN=vec3(0.08,0.42,1.0);' +
+      'const vec3 FOCUS=' + v3(norm([0.5, -0.5, 0.7])) + ';const vec3 KEYD=' + v3(norm(KEY)) + ';' +
       'float card(vec3 d,vec3 c,vec3 ax,vec3 ay,vec2 h,float s){float dc=dot(d,c);vec2 p=vec2(dot(d,ax),dot(d,ay))/max(dc,0.001);vec2 e=smoothstep(h+s,h-s,abs(p));return e.x*e.y*step(0.0,dc);}' +
-      'vec3 env(vec3 d,float s){vec3 c=vec3(0.0,0.005,0.016);' + cards + 'return c;}' +
+      'vec3 env(vec3 d,float s){vec3 c=vec3(0.0,0.004,0.013);' + cards + 'return c;}' +
       'vec3 aces(vec3 x){return clamp((x*(2.51*x+0.03))/(x*(2.43*x+0.59)+0.14),0.0,1.0);}' +
       'void main(){' +
-      'vec3 N=normalize(vNor);vec3 V=normalize(-vPos);float u=vDat.x;' +
+      'vec3 N=normalize(vNor);vec3 V=normalize(-vPos);vec3 Fc=normalize(vFace);float u=vDat.x;float ao=vDat.y;float xb=vDat.z;' +
       'float wL=smoothstep(0.085,0.135,u)*(1.0-smoothstep(0.5,0.55,u));float wR=1.0-smoothstep(0.04,0.09,u)*(1.0-smoothstep(0.545,0.595,u));' +   // which loop this point belongs to
       'float on=wL*uAct.x+wR*uAct.y;' +
-      /* long, soft highlights travelling round the loop */
-      'float pl=0.0;for(int i=0;i<3;i++){float x=fract(u-uTime*0.03+float(i)*0.3333)-0.5;pl+=exp(-x*x*105.0);}' +
-      'float life=0.78+0.22*sin(u*12.566+0.9)+(0.05*sin(uTime*0.4+u*12.566)+pl*0.36)*uLife+on*0.38;' +
-      'float ndv=abs(dot(N,V));float edge=pow(1.0-ndv,2.2);float xb=vDat.z;vec3 c;float a;' +                                                    // edge: where the glass is seen side-on
+      'float px=fract(u-uTime*0.045)-0.5;float pl=exp(-px*px*70.0);' +                                                                       // one soft pulse of light travelling round the loop
+      'float life=0.8+0.2*sin(u*12.566+0.9)+(0.04*sin(uTime*0.4+u*12.566)+pl*0.3)*uLife+on*0.3;' +
+      'float ndv=abs(dot(N,V));float ndf=abs(dot(Fc,V));float edge=pow(1.0-ndv,2.2);vec3 c;float a;' +                                         // edge: where the glass is seen side-on
       'float line=smoothstep(0.72,0.85,xb)*(1.0-smoothstep(0.87,0.96,xb));float wall=smoothstep(0.9,0.97,xb);' +                              // line: the bevel between a face and a side of the band; wall: the narrow side itself
+      'float path=mix(1.0/max(ndf,0.3),2.4,wall);float thick=smoothstep(1.0,3.0,path);' +                                                      // how much glass the eye looks through: the thin way through a face, the long way through a side
+      'float lit=mix(0.3,1.0+0.2,smoothstep(-0.25,0.85,dot(N,KEYD)));' +                                                                 // lit by the key on one side, left in shadow on the other
       'if(uPass<0.5){vec3 R=reflect(-V,-N);' +                                                                                                // the far surface, seen through the band
-      'c=(env(R,0.1)*vec3(0.15,0.45,1.0)*0.3+mix(DEEP,MID,0.2+0.7*edge)*0.8*life+BRIGHT*line*0.35*life)*vDat.y;a=0.5;}' +
-      'else{vec3 R=reflect(-V,N);float fr=0.04+0.96*pow(1.0-ndv,5.0);' +                                                                       // the near surface: clear across the face, a line of light along each bevel, sharp reflections
+      'c=(env(R,0.1)*vec3(0.15,0.45,1.0)*0.3+mix(DEEP,MID,0.2+0.7*edge)*0.8*life*mix(1.0,0.62,thick)+BRIGHT*line*0.4*life)*ao;a=0.54+0.2*thick;}' +
+      'else{vec3 R=reflect(-V,N);float fr=0.04+0.96*pow(1.0-ndv,5.0);' +                                                                       // the near surface: clear across the face, deeper where the glass is thick, sharp reflections
       'vec3 spec=env(R,0.02)*(fr*0.9+0.05);float foc=pow(max(dot(N,FOCUS),0.0),10.0);float rim=pow(1.0-ndv,3.0);' +
-      'vec3 body=mix(DEEP,MID,0.1+0.38*edge+0.3*wall+0.25*line)+BRIGHT*(foc*0.4+rim*0.3+line*0.5+wall*0.1)*life+vec3(0.6,0.82,1.0)*(pow(1.0-ndv,6.0)*0.3+line*0.12);' +
-      'c=body*vDat.y+spec;a=clamp(0.32+0.45*edge+0.35*line+0.3*wall+foc*0.2+dot(spec,vec3(0.33)),0.0,1.0);}' +
+      'vec3 Nb=normalize(N-2.0*dot(N,Fc)*Fc);vec3 spec2=env(reflect(-V,Nb),0.06)*vec3(0.08,0.26,1.0)*(1.0-fr)*0.06;' +                     // the same lights met again on the far face of the glass
+      'vec3 body=mix(DEEP,MID,0.1+0.38*edge+0.2*wall+0.25*line)*lit*mix(1.0,0.62,thick)+BRIGHT*(foc*0.5+line*0.55+wall*0.08)*life*lit+CYAN*rim*0.2*life+vec3(0.6,0.82,1.0)*(pow(1.0-ndv,6.0)*0.36+line*0.36*lit);' +
+      'c=(body+spec2)*ao+spec*mix(1.0,ao,0.9);a=clamp(0.44+0.3*thick+0.45*edge+0.3*line+foc*0.2+dot(spec,vec3(0.33)),0.0,1.0);}' +
       'gl_FragColor=vec4(pow(aces(c),vec3(0.4545)),a);}';
   }
 
@@ -175,7 +181,7 @@
   var POSE = { rx: -0.34, ry: 0.2, rz: 0.46, dist: 6.9, fov: 0.3655 }, FRAME = 2;   // the resting view: a little from above, turned slightly, the loops lying left and right
 
   /* ---------- Renderer ---------- */
-  function Renderer(cv) {
+  function Renderer(cv, fine) {
     var gl = cv.getContext('webgl', { alpha: true, antialias: true, depth: false, premultipliedAlpha: true, powerPreference: 'default' }) || cv.getContext('experimental-webgl', { alpha: true, antialias: true });
     if (!gl) return null;
     function sh(type, src) { var s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s) || 'shader'); return s; }
@@ -183,21 +189,26 @@
     gl.attachShader(prog, sh(gl.VERTEX_SHADER, VERT)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, fragSource())); gl.linkProgram(prog);
     if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog) || 'link');
     gl.useProgram(prog);
-    var mesh = build(phone ? 9 : 14, phone ? 22 : 34), vb = gl.createBuffer(), ib = gl.createBuffer(), bytes = mesh.stride * 4;
+    var mesh = fine ? build(22, 52) : build(phone ? 9 : 14, phone ? 22 : 34), vb = gl.createBuffer(), ib = gl.createBuffer(), bytes = mesh.stride * 4;
     gl.bindBuffer(gl.ARRAY_BUFFER, vb); gl.bufferData(gl.ARRAY_BUFFER, mesh.data, gl.STATIC_DRAW);
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, mesh.idx, gl.STATIC_DRAW);
-    [['aPos', 3, 0], ['aNor', 3, 3], ['aDat', 3, 6]].forEach(function (a) {
+    [['aPos', 3, 0], ['aNor', 3, 3], ['aDat', 3, 6], ['aFace', 3, 9]].forEach(function (a) {
       var loc = gl.getAttribLocation(prog, a[0]); if (loc < 0) return;
       gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, a[1], gl.FLOAT, false, bytes, a[2] * 4);
     });
-    var U = {}; ['uVP', 'uRot', 'uOff', 'uTime', 'uLife', 'uPass', 'uAct'].forEach(function (n) { U[n] = gl.getUniformLocation(prog, n); });
-    gl.disable(gl.DEPTH_TEST); gl.enable(gl.CULL_FACE); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.clearColor(0, 0, 0, 0);
+    var U = {}; ['uVP', 'uRot', 'uOff', 'uTime', 'uLife', 'uPass', 'uAct', 'uCrop'].forEach(function (n) { U[n] = gl.getUniformLocation(prog, n); });
+    gl.disable(gl.DEPTH_TEST); gl.enable(gl.CULL_FACE); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.clearColor(0, 0, 0, 0); gl.uniform4f(U.uCrop, 1, 1, 0, 0);
     var vp = null, asp = 1, tanF = Math.tan(POSE.fov / 2);   // the picture is composed for a frame FRAME wide; in a narrower box it is fitted by width, exactly as the still picture is
     function part(ranges) { for (var i = 0; i < ranges.length; i++) gl.drawElements(gl.TRIANGLES, ranges[i][1] * mesh.per, gl.UNSIGNED_SHORT, ranges[i][0] * mesh.per * 2); }
     return {
-      size: function (w, h) {
+      size: function (w, h, crop) {            // crop: [x0, y0, x1, y1] as fractions of the frame, to render just that part of it
         if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
-        gl.viewport(0, 0, w, h); asp = w / h; tanF = Math.tan(POSE.fov / 2) * Math.max(1, FRAME / asp); vp = new Float32Array(persp(2 * Math.atan(tanF), asp, 1, 30));
+        gl.viewport(0, 0, w, h);
+        if (crop) {
+          var sx = 1 / (crop[2] - crop[0]), sy = 1 / (crop[3] - crop[1]);
+          asp = FRAME; gl.uniform4f(U.uCrop, sx, sy, -(crop[0] + crop[2] - 1) * sx, (crop[1] + crop[3] - 1) * sy);
+        } else { asp = w / h; gl.uniform4f(U.uCrop, 1, 1, 0, 0); }
+        tanF = Math.tan(POSE.fov / 2) * Math.max(1, FRAME / asp); vp = new Float32Array(persp(2 * Math.atan(tanF), asp, 1, 30));
       },
       draw: function (rx, ry, rz, ox, oy, time, life, aL, aR) {
         var R = rot(rx, ry, rz);
@@ -226,10 +237,10 @@
   }
 
   /* ---------- A still picture of the resting pose (used to make the poster; also handy for checking) ---------- */
-  host.sigSnapshot = function (w, h, type, aL, aR) {
-    var cv = document.createElement('canvas'), r = Renderer(cv); if (!r) return null;
-    r.size(w, h); var R = r.draw(POSE.rx, POSE.ry, POSE.rz, 0, 0, 0, 0, aL || 0, aR || 0);
-    return { url: cv.toDataURL(type || 'image/png', 0.92), tags: ANCHORS.map(function (a) { return r.project(R, a, 0, 0); }), loops: LOOPS.map(function (a) { return r.project(R, a, 0, 0); }) };
+  host.sigSnapshot = function (w, h, type, aL, aR, crop, quality) {
+    var cv = document.createElement('canvas'), r = Renderer(cv, true); if (!r) return null;
+    r.size(w, h, crop); var R = r.draw(POSE.rx, POSE.ry, POSE.rz, 0, 0, 0, 0, aL || 0, aR || 0);
+    return { canvas: cv, url: cv.toDataURL(type || 'image/png', quality || 0.92), tags: ANCHORS.map(function (a) { return r.project(R, a, 0, 0); }), loops: LOOPS.map(function (a) { return r.project(R, a, 0, 0); }) };
   };
 
   if (reduce || lite || phone || !canvas) return;           // the still picture stays

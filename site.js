@@ -455,21 +455,41 @@
     revealEls.forEach(function (el) { el.classList.add('in'); settle(el); });
   }
 
-  /* ---------- Enquiry form: opens the visitor's own email app ---------- */
+  /* ---------- Enquiry form ----------
+     Two ways of working, chosen by the form's data-endpoint attribute:
+     - empty (the default): the form writes an email in the visitor's own email app, or copies the text. Nothing is sent from here.
+     - an https address of a form service or our own endpoint: the form sends the message there, and only says "sent" when
+       that address answers that it has it. If the send fails, the email-app and copy routes are offered instead.
+     The address is public by nature; never put a key, token or password in the page. */
   $$('[data-enquiry]').forEach(function (form) {
     var f = form.elements;
     var status = $('.form-status', form), submit = $('button[type="submit"]', form);
+    var endpoint = (form.getAttribute('data-endpoint') || '').trim();
+    var direct = /^https:\/\/[^\s]+$/.test(endpoint) || /^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?\//.test(endpoint);   // the second form is for testing on this computer only
+    var mailBtn = $('[data-mailto]', form);
+    var WAIT = +form.getAttribute('data-wait') || 75000;   // how long to wait for the service's answer, in ms (it can be slow: 0.1 s to over a minute was measured)
+    var emailOK = function (v) { return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()); };
     var say = function (text, warn) {
       if (!status) return;
       status.textContent = text; status.classList.toggle('warn', !!warn);
       requestAnimationFrame(function () { status.classList.add('show'); });
     };
-    var need = { name: 2, message: 10 };
+    var words = function (el, text) {                 // changes the wording of a button part, keeping its icon
+      if (!el) return;
+      for (var i = 0; i < el.childNodes.length; i++) if (el.childNodes[i].nodeType === 3 && el.childNodes[i].nodeValue.trim()) { el.childNodes[i].nodeValue = text; return; }
+    };
+    if (direct) {
+      $$('[data-direct]', form).forEach(function (el) { el.hidden = false; });
+      $$('[data-mail-only]', form).forEach(function (el) { el.hidden = true; });
+      if (f.email) f.email.required = true;
+      words($('.btn-label', submit), 'Send message'); words($('.btn-done', submit), 'Sent');
+    }
+    var need = { name: 2, email: 5, message: 10 };
     Object.keys(need).forEach(function (n) {
       var field = f[n]; if (!field) return;
       field.addEventListener('input', function () {
         field.classList.remove('invalid');
-        var label = field.closest('.fld'); if (label) label.classList.toggle('ok', field.value.trim().length >= need[n]);
+        var label = field.closest('.fld'); if (label) label.classList.toggle('ok', n === 'email' ? emailOK(field.value) : field.value.trim().length >= need[n]);
       });
     });
     // "Discuss" on a service card brings the topic along.
@@ -481,19 +501,19 @@
         setTimeout(function () { if (f.name) f.name.focus({ preventScroll: true }); }, 900);
       });
     });
-    var compose = function () {                      // checks the two fields that matter, then builds the message
-      var first = null;
-      ['name', 'message'].forEach(function (n) {
-        var bad = !f[n].value.trim();
+    var compose = function (withEmail) {             // checks the fields that matter, then builds the message
+      var first = null, list = withEmail && f.email ? ['name', 'email', 'message'] : ['name', 'message'];
+      list.forEach(function (n) {
+        var bad = n === 'email' ? !emailOK(f[n].value) : !f[n].value.trim();
         f[n].classList.toggle('invalid', bad);
         if (bad) {
           if (!first) first = f[n];
           f[n].classList.remove('shake'); void f[n].offsetWidth; f[n].classList.add('shake');   // restart the nudge
         }
       });
-      if (first) { first.focus(); say('Please add your name and a short message.', true); return null; }
+      if (first) { first.focus(); say(withEmail ? 'Please add your name, an email address we can reply to, and a short message.' : 'Please add your name and a short message.', true); return null; }
       var kind = (form.querySelector('input[name="kind"]:checked') || {}).value || 'Enquiry';
-      var name = f.name.value.trim(), company = f.company.value.trim();
+      var name = f.name.value.trim(), company = f.company.value.trim(), email = withEmail && f.email ? f.email.value.trim() : '';
       var subject = kind + ' — ' + name + (company ? ' (' + company + ')' : '');
       var body = [
         f.message.value.trim(),
@@ -501,31 +521,74 @@
         '—',
         'Type: ' + kind,
         'Name: ' + name,
+        email ? 'Email: ' + email : null,
         company ? 'Company: ' + company : null,
         'Budget: ' + f.budget.value,
         'Timeline: ' + f.timeline.value
       ].filter(function (l) { return l !== null; }).join('\n');
-      return { subject: subject, body: body, url: 'mailto:contact@infinitytech.ca?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body) };
+      return { kind: kind, name: name, company: company, email: email, subject: subject, body: body, url: 'mailto:contact@infinitytech.ca?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body) };
     };
-    form.addEventListener('submit', function (e) {
-      e.preventDefault();
-      var msg = compose(); if (!msg) return;
-      if (submit) { submit.classList.add('is-done'); setTimeout(function () { submit.classList.remove('is-done'); }, 6000); }
+    var done = function () { if (submit) { submit.classList.add('is-done'); setTimeout(function () { submit.classList.remove('is-done'); }, 6000); } };
+    var openMail = function (msg) {                  // the visitor's own email app, with everything filled in
       say('Your email app should open with everything filled in — press Send there to reach us. Nothing was sent by this website.');
       form.dispatchEvent(new CustomEvent('enquiry:ready', { detail: { url: msg.url } }));
       setTimeout(function () { if (!form.hasAttribute('data-no-mail')) window.location.href = msg.url; }, 450);
+    };
+    var busy = function (on) { form.classList.toggle('is-sending', on); if (submit) { submit.disabled = on; submit.setAttribute('aria-busy', on ? 'true' : 'false'); } };
+    var send = function (msg) {                      // straight to the endpoint; "sent" is only said when its answer confirms it
+      var data = { name: msg.name, email: msg.email };
+      if (msg.company) data.company = msg.company;
+      data.type = msg.kind; data.budget = f.budget.value; data.timeline = f.timeline.value; data.message = f.message.value.trim();
+      data._subject = msg.subject;
+      if (/^https:\/\/formsubmit\.co\//.test(endpoint)) data._template = 'table';
+      var ctl = window.AbortController ? new AbortController() : null, timer = setTimeout(function () { if (ctl) ctl.abort(); }, WAIT);
+      var slow = setTimeout(function () { say('Still sending. This can take up to a minute, so please keep this page open.'); }, Math.min(8000, WAIT / 2));
+      busy(true); say('Sending your message…');
+      fetch(endpoint, { method: 'POST', body: JSON.stringify(data), headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, signal: ctl ? ctl.signal : undefined })
+        .then(function (r) {
+          return r.text().then(function (t) {
+            var a = null; try { a = JSON.parse(t); } catch (err) {}
+            // A 200 alone is not enough: the service has to say yes ("success" or "ok"), or the visitor is told it did not go through.
+            var yes = !!a && (a.success === true || a.success === 'true' || a.ok === true);
+            if (!r.ok || !yes) { var no = new Error('refused'); no.refused = true; throw no; }
+          });
+        })
+        .then(function () {
+          clearTimeout(timer); clearTimeout(slow); busy(false); done();
+          form.reset(); $$('.fld.ok', form).forEach(function (l) { l.classList.remove('ok'); });
+          if (mailBtn) mailBtn.hidden = true;
+          say('Thank you. Your message has been sent, and we usually reply within one business day.');
+          form.dispatchEvent(new CustomEvent('enquiry:sent'));
+        }, function (err) {
+          clearTimeout(timer); clearTimeout(slow); busy(false);
+          if (mailBtn) mailBtn.hidden = false;
+          say(err && err.refused
+            ? 'That did not go through, so nothing was sent. Please try again, or use your email app or the copy button below.'
+            : 'We could not confirm that your message was sent. Please try again, or use your email app or the copy button below.', true);
+          form.dispatchEvent(new CustomEvent('enquiry:failed', { detail: { refused: !!(err && err.refused) } }));
+        });
+    };
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (form.classList.contains('is-sending')) return;
+      var msg = compose(direct); if (!msg) return;
+      if (!direct) { done(); openMail(msg); return; }
+      if (f._gotcha && f._gotcha.value) return;      // a field people cannot see was filled in: not a person
+      if (!window.fetch) { openMail(msg); return; }
+      send(msg);
     });
+    if (mailBtn) mailBtn.addEventListener('click', function () { var msg = compose(direct); if (msg) openMail(msg); });
     /* No email app on this device? The same message, copied, to paste anywhere. */
     var copyBtn = $('[data-copy]', form);
     if (copyBtn) copyBtn.addEventListener('click', function () {
-      var msg = compose(); if (!msg) return;
+      var msg = compose(direct); if (!msg) return;
       var text = 'To: contact@infinitytech.ca\nSubject: ' + msg.subject + '\n\n' + msg.body;
-      var done = function (ok) { say(ok ? 'Copied. Paste it into an email to contact@infinitytech.ca. Nothing was sent by this website.' : 'Could not copy automatically. Please write to contact@infinitytech.ca.', !ok); };
+      var copied = function (ok) { say(ok ? 'Copied. Paste it into an email to contact@infinitytech.ca. Nothing was sent by this website.' : 'Could not copy automatically. Please write to contact@infinitytech.ca.', !ok); };
       var legacy = function () {
         var ta = document.createElement('textarea'); ta.value = text; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;left:-9999px;top:0';
-        document.body.appendChild(ta); ta.select(); var ok = false; try { ok = document.execCommand('copy'); } catch (err) {} ta.remove(); done(ok);
+        document.body.appendChild(ta); ta.select(); var ok = false; try { ok = document.execCommand('copy'); } catch (err) {} ta.remove(); copied(ok);
       };
-      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function () { done(true); }, legacy); else legacy();
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function () { copied(true); }, legacy); else legacy();
     });
   });
 

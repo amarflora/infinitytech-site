@@ -22,7 +22,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="preload" as="image" href="img/hero.webp" type="image/webp" fetchpriority="high">
-<link rel="stylesheet" href="style.css?v=20261130c">
+<link rel="stylesheet" href="style.css?v=20261201a">
 <script>
   // Motion flags, set before first paint so nothing flashes or shifts:
   //   intro   – play the logo opening (once per visit)
@@ -125,7 +125,7 @@
           </svg>
         </span>
         <span class="sig-viz sig-viz-b" aria-hidden="true" data-sig-viz><span class="sig-phone"><img src="img/shots/pp-1-day.webp" alt="" width="598" height="1300" loading="lazy" decoding="async"></span></span>
-        <img class="sig-poster" src="img/sculpture.webp?v=20261130c" alt="A sculpture of the Infinity Tech loop: a figure-eight band of sapphire glass, with a point of light on each loop" width="1600" height="800" loading="lazy" decoding="async">
+        <img class="sig-poster" src="img/sculpture.webp?v=20261201a" srcset="img/sculpture-640.webp?v=20261201a 640w, img/sculpture-960.webp?v=20261201a 960w, img/sculpture.webp?v=20261201a 1280w" sizes="(max-width: 700px) calc(82vw - 30px), (max-width: 1099px) calc(55vw - 31px), 534px" alt="A sculpture of the Infinity Tech loop: a figure-eight band of sapphire glass, with a point of light on each loop" width="1280" height="838" loading="lazy" decoding="async">
         <canvas class="sig-canvas" aria-hidden="true"></canvas>
         <i class="sig-node sig-node-a" aria-hidden="true" data-sig-node></i>
         <i class="sig-node sig-node-b" aria-hidden="true" data-sig-node></i>
@@ -407,7 +407,7 @@
       <p>Tell us about your data or your app idea. We usually reply within one business day.</p>
       <p class="contact-direct">Or write to us directly at <a href="mailto:contact@infinitytech.ca">contact@infinitytech.ca</a></p>
     </div>
-    <form class="enquiry reveal" style="--d:.1s" data-enquiry novalidate>
+    <form class="enquiry reveal" style="--d:.1s" data-enquiry data-endpoint="https://formsubmit.co/ajax/d3c96b093dce6f1a0744aa15de5a9bfd" novalidate>
       <fieldset class="seg">
         <legend>What can we help with?</legend>
         <label><input type="radio" name="kind" value="Data project" checked><span>Data project</span></label>
@@ -418,6 +418,8 @@
         <label class="fld">Your name<input name="name" autocomplete="name" required></label>
         <label><span>Company <span class="opt">(optional)</span></span><input name="company" autocomplete="organization"></label>
       </div>
+      <label class="fld" data-direct hidden>Your email<input type="email" name="email" autocomplete="email" inputmode="email"></label>
+      <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true" hidden>
       <details class="more-fields">
         <summary>Add a budget and timeline <span class="opt">(optional)</span></summary>
         <div class="row2">
@@ -433,9 +435,11 @@
       <div class="form-actions">
         <button class="btn btn-primary" type="submit"><span class="btn-label">Write the email<svg class="arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><span class="btn-done" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Email ready</span></button>
         <button class="btn-copy" type="button" data-copy>Copy the message instead</button>
+        <button class="btn-copy" type="button" data-mailto hidden>Open in my email app</button>
       </div>
       <p class="form-status" role="status" aria-live="polite"></p>
-      <p class="form-note">“Write the email” opens your email app with everything filled in. No email app? Copy the message and send it to contact@infinitytech.ca. Nothing is sent or stored by this website.</p>
+      <p class="form-note" data-mail-only>“Write the email” opens your email app with everything filled in. No email app? Copy the message and send it to contact@infinitytech.ca. Nothing is sent or stored by this website.</p>
+      <p class="form-note" data-direct hidden>“Send message” sends your enquiry straight to our inbox. We use it only to reply; see our <a href="privacy.html">privacy policy</a>. Prefer your own email? Copy the message, or write to contact@infinitytech.ca.</p>
     </form>
   </div>
 </section>
@@ -472,7 +476,7 @@
   </div>
 </footer>
 
-<script src="site.js?v=20261130c"></script>
-<script src="sculpture.js?v=20261130c" defer></script>
+<script src="site.js?v=20261201a"></script>
+<script src="sculpture.js?v=20261201a" defer></script>
 </body>
 </html>
