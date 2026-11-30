@@ -6,7 +6,8 @@ The website of Infinity Tech Inc.: data engineering services and iOS app develop
 - `apps.html` — iOS app development: Pages & Places in depth, Bodhi Path, what we can build
 - `privacy.html` — the website's privacy policy
 - `style.css` — all styling
-- `site.js` — header on scroll, hero zoom/fade, parallax (`data-parallax="speed"`), words lighting up in the statement, reveal-on-scroll (`.reveal`, delay with `style="--d:.1s"`), mobile menu. Honours "reduce motion".
+- `site.js` — logo intro (once per visit; home only), header on scroll, hero zoom/fade + mouse parallax, "lights on" flicker, parallax (`data-parallax="speed"`), words lighting up, interactive pipeline (`[data-flow]`), pinned screenshot story on the apps page (`[data-story]`), cursor light on cards, reveal-on-scroll (`.reveal`, delay with `style="--d:.1s"`), enquiry form that opens the visitor's email app (`[data-enquiry]`, nothing is sent by the site), mobile menu. Honours "reduce motion".
+- Clients served: the list is in `index.html` (`.client-wall`), shown as plain names (no logos) with a note that engagements were direct or through partner firms.
 - `img/logo.svg`, `img/logo-on-dark.svg`, `img/logo-mark.svg`, `img/favicon.svg` — the refined logo (sources in `../infinitytech-brand`)
 - `img/hero.jpg` — hero photo ("What is your story?" neon), also used blurred behind the contact section
 - `img/shots/` — App Store screenshots (`pp-*` Pages & Places, `bp-*` Bodhi Path)

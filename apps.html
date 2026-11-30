@@ -6,6 +6,8 @@
 <title>iOS App Development — Infinity Tech Inc.</title>
 <meta name="description" content="Infinity Tech Inc. designs and builds native apps for iPhone and iPad, including Pages & Places, a travel journal that feels like paper, and Bodhi Path, stories and a journal for families.">
 <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link rel="alternate icon" href="img/favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <link rel="canonical" href="https://infinitytech.ca/apps.html">
 <meta property="og:title" content="iOS App Development — Infinity Tech Inc.">
 <meta property="og:description" content="Native apps for iPhone and iPad, from idea to App Store: Pages & Places and Bodhi Path.">
@@ -73,54 +75,69 @@
       <p class="head" style="font-size:20px;color:var(--muted);margin-bottom:10px">A travel journal that feels like paper. Write by hand or type, pin your photos and videos to the page, keep every trip together — and collect a passport stamp in every new city.</p>
     </div>
 
-    <div class="feature">
-      <div class="feature-media reveal">
-        <img src="img/shots/pp-1-day.jpg" alt="Pages & Places day page with writing, photos and voice notes" loading="lazy">
-        <img src="img/shots/pp-6-writing.jpg" alt="Writing by hand and typing on the same page" loading="lazy">
+    <div class="story" data-story>
+      <div class="story-media" aria-hidden="true">
+        <div class="story-frame">
+          <img class="active" src="img/shots/pp-1-day.jpg" alt="">
+          <img src="img/shots/pp-6-writing.jpg" alt="" loading="lazy">
+          <img src="img/shots/pp-7-recording.jpg" alt="" loading="lazy">
+          <img src="img/shots/pp-2-trip.jpg" alt="" loading="lazy">
+          <img src="img/shots/pp-10-map.jpg" alt="" loading="lazy">
+          <img src="img/shots/pp-3-rental.jpg" alt="" loading="lazy">
+          <img src="img/shots/pp-4-compare.jpg" alt="" loading="lazy">
+          <img src="img/shots/pp-9-passport.jpg" alt="" loading="lazy">
+        </div>
+        <ol class="story-dots"><li class="active"></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li></ol>
       </div>
-      <div class="reveal" style="--d:.1s">
-        <span class="eyebrow">The journal</span>
-        <h3>Pages that feel real</h3>
-        <p>Lined, grid or dotted paper. Handwriting with Apple Pencil and typing on the same page, photos and videos your writing flows around, and voice notes to keep the sounds of the day.</p>
-        <ul class="ticks">
-          <li>Handwriting and typing together</li>
-          <li>Scrapbook photos and videos you can drag, pinch and turn</li>
-          <li>Voice notes on any page</li>
-        </ul>
-      </div>
-    </div>
-
-    <div class="feature flip">
-      <div class="feature-media reveal">
-        <img src="img/shots/pp-2-trip.jpg" alt="A trip with its route on a map, stamps and photos" loading="lazy">
-        <img src="img/shots/pp-10-map.jpg" alt="A world map of every place you've written" loading="lazy">
-      </div>
-      <div class="reveal" style="--d:.1s">
-        <span class="eyebrow">Trips &amp; places</span>
-        <h3>Every trip, kept together</h3>
-        <p>A trip gathers its days, the route on a map, its stamps, photos and videos. Every place you save appears on your own world map.</p>
-        <ul class="ticks">
-          <li>Trip pages with route, photos and days</li>
-          <li>A world map of everywhere you've written</li>
-          <li>Passport stamps for every new city</li>
-        </ul>
-      </div>
-    </div>
-
-    <div class="feature">
-      <div class="feature-media reveal">
-        <img src="img/shots/pp-3-rental.jpg" alt="Filming the rental car at pick-up" loading="lazy">
-        <img src="img/shots/pp-4-compare.jpg" alt="Comparing pick-up and return side by side" loading="lazy">
-      </div>
-      <div class="reveal" style="--d:.1s">
-        <span class="eyebrow">Travel tools</span>
-        <h3>Proof, if anyone says a scratch is new</h3>
-        <p>Film the rental car when you pick it up and when you give it back, each shot with its time and place, then compare the two side by side. Boarding passes and bookings stay with the trip, behind Face ID.</p>
-        <ul class="ticks">
-          <li>Rental car check with side-by-side compare</li>
-          <li>Travel documents behind Face ID</li>
-          <li>Reminders that can ring like an alarm</li>
-        </ul>
+      <div class="story-steps">
+        <article class="story-step active">
+          <img class="story-inline" src="img/shots/pp-1-day.jpg" alt="A day page with writing, photos and voice notes" loading="lazy">
+          <span class="eyebrow">01 · The journal</span>
+          <h3>Pages that feel like paper</h3>
+          <p>Lined, grid or dotted pages. Your photos and videos sit right on the page and your writing flows around them.</p>
+        </article>
+        <article class="story-step">
+          <img class="story-inline" src="img/shots/pp-6-writing.jpg" alt="Handwriting and typing on the same page" loading="lazy">
+          <span class="eyebrow">02 · Writing</span>
+          <h3>Write by hand, or type</h3>
+          <p>Apple Pencil handwriting and typing on the same page — use whichever feels right in the moment.</p>
+        </article>
+        <article class="story-step">
+          <img class="story-inline" src="img/shots/pp-7-recording.jpg" alt="Recording a voice note" loading="lazy">
+          <span class="eyebrow">03 · Voice notes</span>
+          <h3>Keep the sounds of the day</h3>
+          <p>Record a voice note in a tap and keep it on the page — the street musician, the waves, the story told at dinner.</p>
+        </article>
+        <article class="story-step">
+          <img class="story-inline" src="img/shots/pp-2-trip.jpg" alt="A trip with its route, stamps and photos" loading="lazy">
+          <span class="eyebrow">04 · Trips</span>
+          <h3>Every trip, kept together</h3>
+          <p>A trip gathers its days, the route on a map, its stamps, photos and videos — the whole journey in one place.</p>
+        </article>
+        <article class="story-step">
+          <img class="story-inline" src="img/shots/pp-10-map.jpg" alt="A world map of every place written about" loading="lazy">
+          <span class="eyebrow">05 · Your map</span>
+          <h3>Every place you've written</h3>
+          <p>Each day you save a place appears on your own world map, so you can wander back through your travels.</p>
+        </article>
+        <article class="story-step">
+          <img class="story-inline" src="img/shots/pp-3-rental.jpg" alt="Filming the rental car at pick-up" loading="lazy">
+          <span class="eyebrow">06 · Rental car</span>
+          <h3>Film the car at pick-up</h3>
+          <p>Video and photos of the rental car when you collect it, each with its time and place.</p>
+        </article>
+        <article class="story-step">
+          <img class="story-inline" src="img/shots/pp-4-compare.jpg" alt="Pick-up and return compared side by side" loading="lazy">
+          <span class="eyebrow">07 · Compare</span>
+          <h3>Proof, if anyone says a scratch is new</h3>
+          <p>Film it again at return and compare the two side by side. Boarding passes and bookings stay with the trip, behind Face ID.</p>
+        </article>
+        <article class="story-step">
+          <img class="story-inline" src="img/shots/pp-9-passport.jpg" alt="Passport stamps collected by country" loading="lazy">
+          <span class="eyebrow">08 · Passport</span>
+          <h3>A stamp in every new city</h3>
+          <p>The first day you write in a new city earns a passport stamp, collected country by country in My passport.</p>
+        </article>
       </div>
     </div>
 
@@ -194,14 +211,36 @@
 
 <section class="photo-cta" id="contact">
   <div class="bg" aria-hidden="true"><img src="img/hero.jpg" alt="" loading="lazy" data-parallax="0.12"></div>
-  <div class="wrap reveal">
-    <span class="eyebrow" style="color:#8fdcfa">Have an app idea?</span>
-    <h2>Let's build it together.</h2>
-    <p>Tell us what you have in mind. We usually reply within one business day.</p>
-    <div class="cta-row">
-      <a class="btn btn-primary" href="mailto:contact@infinitytech.ca?subject=App%20idea">contact@infinitytech.ca</a>
-      <a class="btn btn-glass" href="./">Back to home</a>
+  <div class="wrap contact-grid">
+    <div class="contact-copy reveal">
+      <span class="eyebrow" style="color:#8fdcfa">Have an app idea?</span>
+      <h2>Let's build it together.</h2>
+      <p>Tell us what you have in mind. We usually reply within one business day.</p>
+      <p class="contact-direct">Or write to us directly at <a href="mailto:contact@infinitytech.ca">contact@infinitytech.ca</a></p>
     </div>
+    <form class="enquiry reveal" style="--d:.1s" data-enquiry novalidate>
+      <fieldset class="seg">
+        <legend>What can we help with?</legend>
+        <label><input type="radio" name="kind" value="App idea" checked><span>App idea</span></label>
+        <label><input type="radio" name="kind" value="Data project"><span>Data project</span></label>
+        <label><input type="radio" name="kind" value="Something else"><span>Something else</span></label>
+      </fieldset>
+      <div class="row2">
+        <label>Your name<input name="name" autocomplete="name" required></label>
+        <label><span>Company <span class="opt">(optional)</span></span><input name="company" autocomplete="organization"></label>
+      </div>
+      <div class="row2">
+        <label>Budget
+          <select name="budget"><option>Not sure yet</option><option>Under CA$10k</option><option>CA$10k – 50k</option><option>CA$50k – 150k</option><option>Over CA$150k</option></select>
+        </label>
+        <label>Timeline
+          <select name="timeline"><option>Flexible</option><option>Within a month</option><option>1 – 3 months</option><option>3 – 6 months</option><option>6+ months</option></select>
+        </label>
+      </div>
+      <label>Tell us a little about it<textarea name="message" rows="4" required placeholder="What should the app do, and who is it for?"></textarea></label>
+      <button class="btn btn-primary" type="submit">Write the email</button>
+      <p class="form-note">Opens your email app with everything filled in. Nothing is sent or stored by this website.</p>
+    </form>
   </div>
 </section>
 
