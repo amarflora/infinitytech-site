@@ -1,12 +1,19 @@
 // Infinity Tech Inc. — small, dependency-free interactions.
-// Logo intro, header on scroll, hero zoom/fade + mouse parallax, parallax images,
-// words lighting up, interactive pipeline, scrolling app story, cursor light on cards,
-// reveal-on-scroll, enquiry form (opens the visitor's email app) and the mobile menu.
+// Logo intro · hero network that becomes a pipeline on scroll · cursor depth ·
+// sticky nav with active-section indicator · words lighting up · interactive pipeline ·
+// service cards · process steps · sheets · scrolling app story · reveal-on-scroll ·
+// enquiry form (opens the visitor's email app) · mobile menu.
+// One requestAnimationFrame-throttled scroll handler; IntersectionObserver for the rest.
 (function () {
   var root = document.documentElement;
   root.classList.remove('no-js');
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  var lite = root.classList.contains('lite');   // data-saver / low-power: minimal motion (flag set in <head>)
+  var calm = reduce || lite;
+  var clamp = function (v, a, b) { return v < a ? a : v > b ? b : v; };
+  var smooth = function (a, b, v) { var t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+  var easeIO = function (t) { return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; };
   var $ = function (s, el) { return (el || document).querySelector(s); };
   var $$ = function (s, el) { return Array.prototype.slice.call((el || document).querySelectorAll(s)); };
 
@@ -19,6 +26,7 @@
       if (introDone) return; introDone = true;
       try { sessionStorage.setItem('it-intro', '1'); } catch (e) {}
       introScreen.classList.add('out');
+      root.classList.add('hero-go');   // hero text and network make their entrance as the logo clears
       setTimeout(function () { root.classList.remove('intro'); if (introScreen.parentNode) introScreen.parentNode.removeChild(introScreen); }, 820);
     };
     introScreen.addEventListener('click', finish);
@@ -70,6 +78,9 @@
     if (logoImg.complete && logoImg.naturalWidth) runIntro();
     else { logoImg.addEventListener('load', runIntro); logoImg.addEventListener('error', finish); }
     setTimeout(finish, 6000);
+  } else {
+    // No logo opening this time: start the hero entrance straight away.
+    requestAnimationFrame(function () { requestAnimationFrame(function () { root.classList.add('hero-go'); }); });
   }
 
   /* ---------- Statement words ---------- */
@@ -94,62 +105,250 @@
     });
   }
 
-  /* ---------- Scroll-driven effects ---------- */
   var header = $('.top');
   var hero = $('.hero');
+  var stage = $('.hero-stage');
   var heroMedia = $('.hero-media');
   var heroInner = $('.hero-inner');
+
+  /* ---------- Hero network → data pipeline ----------
+     Nodes are plain elements moved with transforms; links are SVG lines.
+     r = resting place [x %, 0..1 down the band above the neon sign]
+     p = place in the pipeline [x %, y % of the stage]                      */
+  var NET = null;
+  var netEl = $('[data-net]');
+  if (netEl && stage) try { NET = (function () {
+    var inner = $('.net-inner', netEl), svg = $('svg', netEl), NS = 'http://www.w3.org/2000/svg';
+    var N = [
+      { t: 'Databases', r: [7, .44], p: [16, 27], lab: 'l' },
+      { t: 'SaaS apps', r: [13, .9], p: [16, 36], lab: 'l' },
+      { t: 'Files', r: [19, .12], p: [16, 45], lab: 'l' },
+      { t: 'Event streams', r: [26, .64], p: [16, 54], lab: 'l' },
+      { t: 'Legacy systems', r: [31, .2], p: [16, 63], lab: 'l' },
+      { t: 'Streaming & batch', r: [39, .52], p: [34, 45], lab: 't', hub: 1 },
+      { t: 'Model · test · document', r: [50, .86], p: [51, 45], lab: 't', hub: 1 },
+      { t: 'Lakehouse', r: [59, .22], p: [68, 38], lab: 't', hub: 1 },
+      { t: 'Warehouse', r: [66, .76], p: [68, 52], lab: 'b', hub: 1 },
+      { t: 'Dashboards', r: [75, .4], p: [85, 30], lab: 'r' },
+      { t: 'AI & ML', r: [82, .06], p: [85, 40], lab: 'r' },
+      { t: 'Mobile apps', r: [88, .8], p: [85, 50], lab: 'r' },
+      { t: 'APIs', r: [94, .36], p: [85, 60], lab: 'r' }
+    ];
+    var G = [[35, .92], [45, .1], [55, .52], [70, .02], [79, .94], [21, .98], [3, .1], [97, .82]];   // extra systems, resting state only
+    var L = [[0, 5], [1, 5], [2, 5], [3, 5], [4, 5], [5, 6], [6, 7], [6, 8], [7, 9], [7, 10], [8, 9], [8, 11], [7, 12]];
+    var GL = [[0, 3], [0, 5], [0, 6], [1, 5], [1, 7], [2, 6], [2, 7], [2, 8], [3, 7], [3, 10], [4, 8], [4, 11], [5, 1], [5, 3], [6, 0], [6, 2], [7, 11], [7, 12]];   // [ghost, node]
+    var COLS = [['01', 'Sources', 16], ['02', 'Ingest', 34], ['03', 'Transform', 51], ['04', 'Platform', 68], ['05', 'Applications', 85]];
+
+    var el = function (tag, cls, html) { var e = document.createElement(tag); e.className = cls; if (html) e.innerHTML = html; inner.appendChild(e); return e; };
+    var line = function (cls) { var l = document.createElementNS(NS, 'line'); l.setAttribute('class', cls); svg.appendChild(l); return l; };
+    L.forEach(function (l) { l.el = line('net-link'); });
+    GL.forEach(function (l) { l.el = line('net-link ghost'); });
+    N.forEach(function (n) { n.el = el('span', 'net-node lab-' + n.lab + (n.hub ? ' hub' : ''), '<i></i><b>' + n.t.replace('&', '&amp;') + '</b>'); n.links = []; });
+    L.forEach(function (l) { N[l[0]].links.push(l.el); N[l[1]].links.push(l.el); });
+    var ghosts = G.map(function (g) { return { r: g, el: el('span', 'net-node ghost', '<i></i>') }; });
+    var cols = COLS.map(function (c) { return { x: c[2], el: el('span', 'net-col', '<span><b>' + c[0] + '</b>' + c[1] + '</span>') }; });
+    var pulses = calm ? [] : L.map(function (l, i) {
+      var e = el('span', 'net-pulse');
+      e.style.setProperty('--dur', (2.8 + (i % 5) * 0.45) + 's');
+      e.style.setProperty('--delay', (-(i * 0.71) % 3).toFixed(2) + 's');
+      return e;
+    });
+
+    var W = 0, H = 0, restAlpha = .75, lastM = -1, nearest = null;
+    function layout() {
+      W = stage.clientWidth; H = stage.clientHeight;
+      if (getComputedStyle(netEl).display === 'none') W = 0;   // hidden on small screens: nothing to lay out or draw
+      if (!W) return;
+      // Where the neon sign sits: the photo covers the stage, anchored to the bottom (it is 4:3, sign ~54% down).
+      var imgH = Math.max(W * 0.75, H);
+      var signTop = H - 0.46 * imgH;
+      signTop = 0.58 * H + (signTop - 0.58 * H) * 1.06;            // the photo is shown slightly zoomed
+      var top = 110, bandH = signTop - 36 - top;
+      restAlpha = bandH < 110 ? 0 : .75;                               // no room above the sign: stay hidden until the pipeline forms
+      if (bandH < 110) bandH = 110;
+      var rx = function (v) { return (10 + v * 0.8) / 100 * W; };
+      N.forEach(function (n) { n.rx = rx(n.r[0]); n.ry = top + n.r[1] * bandH; n.px = n.p[0] / 100 * W; n.py = n.p[1] / 100 * H; });
+      ghosts.forEach(function (g) { g.x = rx(g.r[0]); g.y = top + g.r[1] * bandH; g.el.style.transform = 'translate3d(' + g.x.toFixed(1) + 'px,' + g.y.toFixed(1) + 'px,0)'; });
+      cols.forEach(function (c) { c.el.style.transform = 'translate3d(' + (c.x / 100 * W).toFixed(1) + 'px,' + (0.185 * H).toFixed(1) + 'px,0)'; });
+      lastM = -1;
+    }
+    function render(m) {
+      if (!W || Math.abs(m - lastM) < 0.0015) return;
+      lastM = m;
+      var i, n, l, a, b;
+      for (i = 0; i < N.length; i++) {
+        n = N[i];
+        n.x = n.rx + (n.px - n.rx) * m; n.y = n.ry + (n.py - n.ry) * m;
+        n.el.style.transform = 'translate3d(' + n.x.toFixed(1) + 'px,' + n.y.toFixed(1) + 'px,0)';
+      }
+      for (i = 0; i < L.length; i++) {
+        l = L[i]; a = N[l[0]]; b = N[l[1]];
+        l.el.setAttribute('x1', a.x.toFixed(1)); l.el.setAttribute('y1', a.y.toFixed(1)); l.el.setAttribute('x2', b.x.toFixed(1)); l.el.setAttribute('y2', b.y.toFixed(1));
+        if (pulses[i]) { var ps = pulses[i].style; ps.setProperty('--x1', a.x.toFixed(1) + 'px'); ps.setProperty('--y1', a.y.toFixed(1) + 'px'); ps.setProperty('--x2', b.x.toFixed(1) + 'px'); ps.setProperty('--y2', b.y.toFixed(1) + 'px'); }
+      }
+      if (m < 0.999) for (i = 0; i < GL.length; i++) {
+        l = GL[i]; a = ghosts[l[0]]; b = N[l[1]];
+        l.el.setAttribute('x1', a.x.toFixed(1)); l.el.setAttribute('y1', a.y.toFixed(1)); l.el.setAttribute('x2', b.x.toFixed(1)); l.el.setAttribute('y2', b.y.toFixed(1));
+      }
+      inner.style.setProperty('--ghost', (1 - smooth(0, .7, m)).toFixed(3));
+      inner.style.setProperty('--net', (restAlpha + (1 - restAlpha) * m).toFixed(3));
+      inner.style.setProperty('--m', m.toFixed(3));
+    }
+    // The node closest to the pointer shows its name and lights its links.
+    function near(x, y) {
+      var best = null, bd = 120 * 120;
+      if (x >= 0) for (var i = 0; i < N.length; i++) { var dx = N[i].x - x, dy = N[i].y - y, d = dx * dx + dy * dy; if (d < bd) { bd = d; best = N[i]; } }
+      if (best === nearest) return;
+      if (nearest) { nearest.el.classList.remove('near'); nearest.links.forEach(function (e) { e.classList.remove('hot'); }); }
+      nearest = best;
+      if (best) { best.el.classList.add('near'); best.links.forEach(function (e) { e.classList.add('hot'); }); }
+    }
+    return { layout: layout, render: render, near: near, inner: inner };
+  })(); } catch (err) { NET = null; }
+
+  /* ---------- Sticky navigation: active-section indicator and reading progress ---------- */
+  var nav = $('.nav');
+  var navInd = null, navActive = null;
+  function placeIndicator() {
+    if (!navInd) return;
+    var a = navActive && !navActive.classList.contains('btn') ? navActive : (navActive ? null : $('a[aria-current="page"]', nav));
+    if (!a) { navInd.style.setProperty('--io', 0); return; }
+    navInd.style.setProperty('--ix', a.offsetLeft + 'px');
+    navInd.style.setProperty('--is', (a.offsetWidth / 100).toFixed(3));
+    navInd.style.setProperty('--io', 1);
+  }
+  if (nav && header) {
+    navInd = document.createElement('span'); navInd.className = 'nav-ind'; navInd.setAttribute('aria-hidden', 'true'); nav.appendChild(navInd);
+    var bar = document.createElement('span'); bar.className = 'top-progress'; bar.setAttribute('aria-hidden', 'true'); header.appendChild(bar);
+    var targets = [['data', 'a[href="#data"]'], ['apps', 'a[href="apps.html"]'], ['approach', 'a[href="#approach"]'], ['about', 'a[href="#about"]'], ['contact', 'a[href="#contact"]']]
+      .map(function (t) { return { sec: document.getElementById(t[0]), link: $(t[1], nav) }; })
+      .filter(function (t) { return t.sec && t.link; });
+    if (targets.length && 'IntersectionObserver' in window && !$('a[aria-current="page"]', nav)) {
+      var inView = [];
+      var setActive = function (link) {
+        if (link === navActive) return;
+        if (navActive) { navActive.classList.remove('is-active'); navActive.removeAttribute('aria-current'); }
+        navActive = link;
+        if (link) { link.classList.add('is-active'); link.setAttribute('aria-current', 'location'); }
+        placeIndicator();
+      };
+      var spy = new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) {
+          var t = targets.filter(function (x) { return x.sec === e.target; })[0], i = inView.indexOf(t);
+          if (e.isIntersecting && i < 0) inView.push(t); else if (!e.isIntersecting && i >= 0) inView.splice(i, 1);
+        });
+        setActive(inView.length ? inView[inView.length - 1].link : null);
+      }, { rootMargin: '-42% 0px -52% 0px' });   // a thin band across the middle of the screen
+      targets.forEach(function (t) { spy.observe(t.sec); });
+    }
+  }
+
+  /* ---------- Scroll-driven effects (one rAF-throttled handler) ---------- */
   var parallax = $$('[data-parallax]');
+  var sheets = calm ? [] : $$('[data-sheet]');
+  var M = { vh: window.innerHeight, heroH: 0, pin: false };
   var ticking = false;
+  function measure() {
+    M.vh = window.innerHeight;
+    M.pin = !!stage && !calm && window.matchMedia('(min-width: 960px) and (min-height: 660px)').matches;
+    root.classList.toggle('pin', M.pin);
+    M.heroH = hero ? hero.offsetHeight : 0;
+    if (NET) try { NET.layout(); NET.render(0); } catch (err) { NET = null; }
+    placeIndicator();
+    onScroll();
+  }
   function update() {
     ticking = false;
-    var y = window.scrollY || window.pageYOffset;
-    var vh = window.innerHeight;
-
-    if (header && hero) {
-      var limit = heroMedia ? hero.offsetHeight - 90 : 60;
-      header.classList.toggle('solid', y > limit);
+    var y = window.scrollY || window.pageYOffset, vh = M.vh, i;
+    // read
+    var docH = Math.max(1, root.scrollHeight - vh);
+    var pRects = calm ? [] : parallax.map(function (el) { return el.getBoundingClientRect(); });
+    var sTops = sheets.map(function (el) { return el.getBoundingClientRect().top; });
+    var stRect = words.length ? statement.getBoundingClientRect() : null;
+    // write
+    if (header) {
+      header.classList.toggle('solid', y > (heroMedia ? M.heroH - 90 : 60));
+      header.style.setProperty('--sp', clamp(y / docH, 0, 1).toFixed(4));
     }
     if (!reduce && heroMedia && hero) {
-      var p = Math.min(Math.max(y / hero.offsetHeight, 0), 1);
-      heroMedia.style.setProperty('--zoom', (1.06 + p * 0.14).toFixed(4));
-      heroMedia.style.setProperty('--shade', (p * 0.55).toFixed(3));
-      heroMedia.style.visibility = y > hero.offsetHeight * 1.2 ? 'hidden' : 'visible';
-      if (heroInner) {
-        heroInner.style.setProperty('--fade', (1 - p * 1.4).toFixed(3));
-        heroInner.style.setProperty('--lift', (-p * 120).toFixed(1) + 'px');
+      if (M.pin) {
+        var P = clamp(y / Math.max(1, M.heroH - vh), 0, 1);
+        var fade = 1 - smooth(0.02, 0.24, P);
+        heroMedia.style.setProperty('--zoom', (1.06 + P * 0.1).toFixed(4));
+        heroMedia.style.setProperty('--shade', (0.96 * smooth(0.04, 0.5, P)).toFixed(3));   // the photo settles to calm navy behind the pipeline
+        heroInner.style.setProperty('--fade', fade.toFixed(3));
+        heroInner.style.setProperty('--lift', (-70 * smooth(0.02, 0.3, P)).toFixed(1) + 'px');
+        stage.classList.toggle('txt-off', fade < 0.02);
+        stage.style.setProperty('--lab', smooth(0.5, 0.72, P).toFixed(3));
+        if (NET) NET.render(easeIO(clamp((P - 0.12) / 0.5, 0, 1)));
+      } else {
+        var p = clamp(y / Math.max(1, M.heroH), 0, 1);
+        heroMedia.style.setProperty('--zoom', (1.06 + p * 0.14).toFixed(4));
+        heroMedia.style.setProperty('--shade', (p * 0.55).toFixed(3));
+        if (heroInner) {
+          heroInner.style.setProperty('--fade', (1 - p * 1.4).toFixed(3));
+          heroInner.style.setProperty('--lift', (-p * 120).toFixed(1) + 'px');
+        }
+        if (stage) { stage.classList.remove('txt-off'); stage.style.setProperty('--lab', 0); }
       }
+      heroMedia.style.visibility = y > M.heroH * 1.2 ? 'hidden' : 'visible';
     }
-    if (!reduce) {
-      parallax.forEach(function (el) {
-        var r = el.getBoundingClientRect();
-        if (r.bottom < -200 || r.top > vh + 200) return;
-        var speed = parseFloat(el.getAttribute('data-parallax')) || 0.1;
-        el.style.setProperty('--py', (-(r.top + r.height / 2 - vh / 2) * speed).toFixed(1) + 'px');
-      });
+    for (i = 0; i < pRects.length; i++) {
+      var r = pRects[i];
+      if (r.bottom < -200 || r.top > vh + 200) continue;
+      var speed = parseFloat(parallax[i].getAttribute('data-parallax')) || 0.1;
+      parallax[i].style.setProperty('--py', (-(r.top + r.height / 2 - vh / 2) * speed).toFixed(1) + 'px');
     }
-    if (words.length) {
-      var r = statement.getBoundingClientRect();
+    for (i = 0; i < sheets.length; i++) {
+      // each sheet starts a touch narrower and settles to full width as it rises into view
+      var t = clamp((vh - sTops[i]) / (vh * 0.6), 0, 1);
+      sheets[i].style.setProperty('--sheet', (0.955 + 0.045 * (1 - Math.pow(1 - t, 3))).toFixed(4));
+    }
+    if (stRect) {
       var start = vh * 0.85, end = vh * 0.3;
-      var prog = Math.min(Math.max((start - r.top) / (start - end + r.height * 0.6), 0), 1);
+      var prog = clamp((start - stRect.top) / (start - end + stRect.height * 0.6), 0, 1);
       var lit = reduce ? words.length : Math.round(prog * words.length);
-      for (var i = 0; i < words.length; i++) words[i].classList.toggle('lit', i < lit);
+      for (i = 0; i < words.length; i++) words[i].classList.toggle('lit', i < lit);
     }
   }
   function onScroll() { if (!ticking) { ticking = true; requestAnimationFrame(update); } }
+  var resizeTimer;
   window.addEventListener('scroll', onScroll, { passive: true });
-  window.addEventListener('resize', onScroll);
-  update();
+  window.addEventListener('resize', function () { clearTimeout(resizeTimer); resizeTimer = setTimeout(measure, 120); });
+  window.addEventListener('load', measure);
+  measure();
 
-  /* ---------- Hero follows the mouse a little ---------- */
-  if (heroMedia && finePointer && !reduce) {
-    window.addEventListener('mousemove', function (e) {
-      if ((window.scrollY || 0) > window.innerHeight) return;
-      var dx = (e.clientX / window.innerWidth - 0.5) * -22;
-      var dy = (e.clientY / window.innerHeight - 0.5) * -14;
-      heroMedia.style.setProperty('--mx', dx.toFixed(1) + 'px');
-      heroMedia.style.setProperty('--my', dy.toFixed(1) + 'px');
+  /* ---------- Cursor depth in the hero (pointer devices only) ---------- */
+  if (stage && heroMedia && finePointer && !calm) {
+    var ptr = { x: -1, y: -1, raf: 0 };
+    var applyPointer = function () {
+      ptr.raf = 0;
+      var rect = stage.getBoundingClientRect();
+      var on = ptr.x >= 0 && rect.bottom > 0;
+      var nx = on ? (ptr.x / rect.width - 0.5) * 2 : 0, ny = on ? ((ptr.y - rect.top) / rect.height - 0.5) * 2 : 0;
+      heroMedia.style.setProperty('--mx', (-nx * 11).toFixed(1) + 'px');     // the photo drifts one way…
+      heroMedia.style.setProperty('--my', (-ny * 7).toFixed(1) + 'px');
+      if (NET) {
+        NET.inner.style.setProperty('--px', nx.toFixed(3));                    // …the network the other, the text stays put
+        NET.inner.style.setProperty('--py', ny.toFixed(3));
+        NET.near(on ? ptr.x - nx * 14 : -1, on ? ptr.y - rect.top - ny * 9 : -1);
+      }
+    };
+    stage.addEventListener('pointermove', function (e) {
+      if (e.pointerType === 'touch') return;
+      ptr.x = e.clientX; ptr.y = e.clientY;
+      if (!ptr.raf) ptr.raf = requestAnimationFrame(applyPointer);
     }, { passive: true });
+    stage.addEventListener('pointerleave', function () { ptr.x = -1; if (!ptr.raf) ptr.raf = requestAnimationFrame(applyPointer); });
+  }
+
+  /* ---------- Things that rest while off screen ---------- */
+  if ('IntersectionObserver' in window) {
+    var rest = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) { e.target.classList.toggle(e.target === stage ? 'net-paused' : 'off', !e.isIntersecting); });
+    });
+    if (stage) rest.observe(stage);
+    $$('.ticker').forEach(function (t) { rest.observe(t); });
   }
 
   /* ---------- Light that follows the cursor on cards ---------- */
@@ -196,6 +395,33 @@
     }
   }
 
+  /* ---------- Process steps: light up in order, follow the pointer ---------- */
+  $$('[data-steps]').forEach(function (list) {
+    var items = $$('li', list);
+    var all = function () { items.forEach(function (li) { li.classList.add('on'); li.classList.remove('cur'); }); list.classList.remove('picking'); list.style.setProperty('--fill', 1); };
+    if (reduce || !('IntersectionObserver' in window)) { all(); return; }
+    var played = false;
+    var io = new IntersectionObserver(function (entries) {
+      if (!entries[0].isIntersecting || played) return;
+      played = true; io.disconnect();
+      items.forEach(function (li, i) {
+        setTimeout(function () { li.classList.add('on'); list.style.setProperty('--fill', ((i + 1) / items.length).toFixed(3)); }, 250 + i * 480);
+      });
+    }, { threshold: 0.45 });
+    io.observe(list);
+    if (finePointer) {
+      items.forEach(function (li, i) {
+        li.addEventListener('mouseenter', function () {
+          if (!played) return;
+          list.classList.add('picking');
+          items.forEach(function (x, j) { x.classList.toggle('cur', j === i); });
+          list.style.setProperty('--fill', ((i + 1) / items.length).toFixed(3));
+        });
+      });
+      list.addEventListener('mouseleave', function () { if (played) all(); });
+    }
+  });
+
   /* ---------- Scrolling app story ---------- */
   var story = $('[data-story]');
   if (story && 'IntersectionObserver' in window) {
@@ -215,27 +441,58 @@
 
   /* ---------- Reveal on scroll ---------- */
   var revealEls = $$('.reveal');
+  var settle = function (el) { el.classList.add('done'); };   // after the reveal, hovers respond quickly
   if ('IntersectionObserver' in window && !reduce) {
     var io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+      entries.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        e.target.classList.add('in'); io.unobserve(e.target);
+        setTimeout(settle, 1500, e.target);
+      });
     }, { rootMargin: '0px 0px -10% 0px', threshold: 0.12 });
     revealEls.forEach(function (el) { io.observe(el); });
   } else {
-    revealEls.forEach(function (el) { el.classList.add('in'); });
+    revealEls.forEach(function (el) { el.classList.add('in'); settle(el); });
   }
 
   /* ---------- Enquiry form: opens the visitor's own email app ---------- */
   $$('[data-enquiry]').forEach(function (form) {
+    var f = form.elements;
+    var status = $('.form-status', form), submit = $('button[type="submit"]', form);
+    var say = function (text, warn) {
+      if (!status) return;
+      status.textContent = text; status.classList.toggle('warn', !!warn);
+      requestAnimationFrame(function () { status.classList.add('show'); });
+    };
+    var need = { name: 2, message: 10 };
+    Object.keys(need).forEach(function (n) {
+      var field = f[n]; if (!field) return;
+      field.addEventListener('input', function () {
+        field.classList.remove('invalid');
+        var label = field.closest('.fld'); if (label) label.classList.toggle('ok', field.value.trim().length >= need[n]);
+      });
+    });
+    // "Discuss" on a service card brings the topic along.
+    $$('[data-topic]').forEach(function (a) {
+      a.addEventListener('click', function () {
+        var topic = a.getAttribute('data-topic');
+        var data = form.querySelector('input[name="kind"][value="Data project"]'); if (data) data.checked = true;
+        if (f.message && !f.message.value.trim()) { f.message.value = "I'd like to talk about " + topic + '. '; f.message.dispatchEvent(new Event('input')); }
+        setTimeout(function () { if (f.name) f.name.focus({ preventScroll: true }); }, 900);
+      });
+    });
     form.addEventListener('submit', function (e) {
       e.preventDefault();
-      var f = form.elements;
-      var ok = true;
+      var first = null;
       ['name', 'message'].forEach(function (n) {
         var bad = !f[n].value.trim();
         f[n].classList.toggle('invalid', bad);
-        if (bad && ok) { f[n].focus(); ok = false; }
+        if (bad) {
+          if (!first) first = f[n];
+          f[n].classList.remove('shake'); void f[n].offsetWidth; f[n].classList.add('shake');   // restart the nudge
+        }
       });
-      if (!ok) return;
+      if (first) { first.focus(); say('Please add your name and a short message.', true); return; }
       var kind = (form.querySelector('input[name="kind"]:checked') || {}).value || 'Enquiry';
       var name = f.name.value.trim(), company = f.company.value.trim();
       var subject = kind + ' — ' + name + (company ? ' (' + company + ')' : '');
@@ -249,22 +506,22 @@
         'Budget: ' + f.budget.value,
         'Timeline: ' + f.timeline.value
       ].filter(function (l) { return l !== null; }).join('\n');
-      window.location.href = 'mailto:contact@infinitytech.ca?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
-    });
-    $$('input, textarea', form).forEach(function (el) {
-      el.addEventListener('input', function () { el.classList.remove('invalid'); });
+      var url = 'mailto:contact@infinitytech.ca?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+      if (submit) { submit.classList.add('is-done'); setTimeout(function () { submit.classList.remove('is-done'); }, 6000); }
+      say('Your email app should open with everything filled in — press Send there to reach us. Nothing was sent by this website.');
+      form.dispatchEvent(new CustomEvent('enquiry:ready', { detail: { url: url } }));
+      setTimeout(function () { if (!form.hasAttribute('data-no-mail')) window.location.href = url; }, 450);
     });
   });
 
   /* ---------- Mobile menu ---------- */
   var btn = $('.menu-btn');
-  var nav = $('.nav');
   if (btn && nav) {
     btn.addEventListener('click', function () {
       var open = nav.classList.toggle('open');
       btn.setAttribute('aria-expanded', open ? 'true' : 'false');
     });
-    nav.addEventListener('click', function (e) { if (e.target.tagName === 'A') { nav.classList.remove('open'); btn.setAttribute('aria-expanded', 'false'); } });
+    nav.addEventListener('click', function (e) { if (e.target.closest('a')) { nav.classList.remove('open'); btn.setAttribute('aria-expanded', 'false'); } });
   }
 
   var yr = $('#year');

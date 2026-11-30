@@ -24,8 +24,24 @@
 <link rel="preload" as="image" href="img/hero.jpg">
 <link rel="stylesheet" href="style.css">
 <script>
-  // Logo intro: once per visit, and never for people who prefer reduced motion.
-  try { if (!sessionStorage.getItem('it-intro') && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('intro'); } catch (e) {}
+  // Motion flags, set before first paint so nothing flashes or shifts:
+  //   intro   – play the logo opening (once per visit)
+  //   anim    – entrance animations allowed
+  //   lite    – data-saver or low-power device: keep motion to a minimum
+  //   pin     – roomy screen: the hero pins while its network becomes a pipeline
+  (function () {
+    var d = document.documentElement, m = window.matchMedia;
+    try {
+      var reduce = m('(prefers-reduced-motion: reduce)').matches;
+      var c = navigator.connection;
+      var lite = !!(c && c.saveData) || (navigator.deviceMemory && navigator.deviceMemory <= 2) || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 2);
+      if (!reduce && !sessionStorage.getItem('it-intro')) d.classList.add('intro');
+      if (!reduce) d.classList.add('anim');
+      if (lite) d.classList.add('lite');
+      if (!reduce && !lite && m('(min-width: 960px) and (min-height: 660px)').matches) d.classList.add('pin');
+      setTimeout(function () { d.classList.add('hero-go'); }, 7000);   // failsafe: hero text is never left hidden
+    } catch (e) {}
+  })();
 </script>
 </head>
 <body>
@@ -52,18 +68,29 @@
 
 <section class="hero" aria-label="Introduction">
   <div class="hero-media" aria-hidden="true">
-    <img src="img/hero.jpg" alt="">
+    <img src="img/hero.jpg" alt="" width="2000" height="1500">
   </div>
-  <div class="wrap hero-inner">
-    <p class="kicker">Infinity Tech Inc. · Greater Toronto Area, Canada</p>
-    <h1>Every business has a <em>story.</em></h1>
-    <p class="lead">We help you tell yours — with data you can trust, and apps people love to use.</p>
-    <div class="cta-row">
-      <a class="btn btn-primary" href="#contact">Start a conversation</a>
-      <a class="btn btn-glass" href="#what">See what we do</a>
+  <div class="hero-stage">
+    <!-- Decorative: a network of systems that becomes a pipeline as you scroll (built by site.js) -->
+    <div class="net" data-net aria-hidden="true"><div class="net-inner"><svg class="net-links" focusable="false"></svg></div></div>
+    <div class="wrap hero-inner">
+      <p class="kicker">Infinity Tech Inc. · Greater Toronto Area, Canada</p>
+      <h1><span class="w" style="--i:0"><span>Every</span></span> <span class="w" style="--i:1"><span>business</span></span> <span class="w" style="--i:2"><span>has</span></span> <span class="w" style="--i:3"><span>a</span></span> <span class="w" style="--i:4"><span><em>story.</em></span></span></h1>
+      <p class="lead">We help you tell yours — with data you can trust, and apps people love to use.</p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="#contact">Start a conversation<svg class="arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        <a class="btn btn-glass" href="#what">See what we do</a>
+      </div>
     </div>
+    <div class="net-caption">
+      <div class="wrap">
+        <p class="kicker">From story to system</p>
+        <p class="net-title">Every story runs on data.</p>
+        <p class="net-sub">We connect your source systems, shape the data into something you can trust, and deliver it to the dashboards, AI and apps people use.</p>
+      </div>
+    </div>
+    <span class="scroll-cue" aria-hidden="true">Scroll</span>
   </div>
-  <span class="scroll-cue" aria-hidden="true">Scroll</span>
 </section>
 
 <main class="over">
@@ -129,8 +156,8 @@
       <p>We design, build and publish our own iOS apps — like Pages &amp; Places, a travel journal that feels like paper.</p>
       <span class="more">See our apps <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
       <div class="pillar-art" aria-hidden="true">
-        <img src="img/shots/pp-1-day.jpg" alt="" loading="lazy">
-        <img src="img/shots/pp-2-trip.jpg" alt="" loading="lazy">
+        <img src="img/shots/pp-1-day.jpg" alt="" loading="lazy" width="598" height="1300">
+        <img src="img/shots/pp-2-trip.jpg" alt="" loading="lazy" width="598" height="1300">
       </div>
     </a>
   </div>
@@ -169,37 +196,44 @@
         <span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 6h6v4H3zM15 14h6v4h-6zM9 8h3a3 3 0 0 1 3 3v5"/><path d="M13 14l2 2 2-2"/></svg></span>
         <h3>Data pipelines</h3>
         <p>Batch and streaming ETL/ELT that brings data from databases, APIs, files and SaaS tools together — scheduled, monitored and recoverable.</p>
+        <div class="card-more"><span>Kafka</span><span>Airflow</span><span>Spark</span><a href="#contact" data-topic="data pipelines">Discuss this<svg class="arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
       </article>
       <article class="card reveal" style="--d:.08s">
         <span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="5.5" rx="7" ry="2.5"/><path d="M5 5.5v6c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5v-6M5 11.5v6c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5v-6"/></svg></span>
         <h3>Warehouses &amp; lakehouses</h3>
         <p>Well-modelled platforms on Snowflake, Databricks, BigQuery or Microsoft Fabric — fast to query and easy to understand.</p>
+        <div class="card-more"><span>Snowflake</span><span>Databricks</span><span>dbt</span><a href="#contact" data-topic="a warehouse or lakehouse">Discuss this<svg class="arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
       </article>
       <article class="card reveal" style="--d:.16s">
         <span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 18a4 4 0 0 1-.6-7.95A6 6 0 0 1 18 9a4.5 4.5 0 0 1-.5 9z"/></svg></span>
         <h3>Cloud data platforms</h3>
         <p>Secure foundations on Azure, AWS and Google Cloud, built with infrastructure as code and sized to keep costs in check.</p>
+        <div class="card-more"><span>Azure</span><span>AWS</span><span>Terraform</span><a href="#contact" data-topic="a cloud data platform">Discuss this<svg class="arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
       </article>
       <article class="card reveal">
         <span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span>
         <h3>Analytics engineering</h3>
         <p>Clean, tested and documented models behind Power BI and Tableau, so every team works from the same numbers.</p>
+        <div class="card-more"><span>dbt</span><span>Power BI</span><span>Tableau</span><a href="#contact" data-topic="analytics engineering">Discuss this<svg class="arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
       </article>
       <article class="card reveal" style="--d:.08s">
         <span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg></span>
         <h3>Data quality &amp; governance</h3>
         <p>Automated tests, lineage and access controls that catch problems early and keep sensitive data protected.</p>
+        <div class="card-more"><span>Tests</span><span>Lineage</span><span>Access control</span><a href="#contact" data-topic="data quality and governance">Discuss this<svg class="arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
       </article>
       <article class="card reveal" style="--d:.16s">
         <span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 7h10M4 12h16M4 17h7"/><circle cx="18" cy="7" r="2"/><circle cx="15" cy="17" r="2"/></svg></span>
         <h3>Migration &amp; modernization</h3>
         <p>Moving legacy databases and on-premises ETL to the cloud step by step, with validation at every stage.</p>
+        <div class="card-more"><span>CDC</span><span>Validation</span><span>Cut-over plan</span><a href="#contact" data-topic="a migration or modernization">Discuss this<svg class="arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
       </article>
     </div>
   </div>
 </section>
 
-<section class="section section-dark showcase" id="apps">
+<div class="sheet-wrap sheet-wrap-tint">
+<section class="section section-dark showcase sheet" id="apps" data-sheet>
   <div class="wrap showcase-row">
     <div class="showcase-copy">
       <div class="head reveal">
@@ -212,24 +246,26 @@
         <li><strong style="color:#fff">Bodhi Path</strong> — animated stories and a daily journal for families</li>
         <li>Native SwiftUI, iCloud sync, subscriptions, Apple Pencil and widgets</li>
       </ul>
-      <a class="btn btn-primary reveal" style="--d:.2s" href="apps.html">Explore our apps</a>
+      <a class="btn btn-primary reveal" style="--d:.2s" href="apps.html">Explore our apps<svg class="arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
     </div>
     <div class="phones" aria-hidden="true">
-      <img src="img/shots/pp-6-writing.jpg" alt="" loading="lazy" data-parallax="0.06">
-      <img src="img/shots/pp-9-passport.jpg" alt="" loading="lazy" data-parallax="0.14">
-      <img src="img/shots/pp-10-map.jpg" alt="" loading="lazy" data-parallax="0.09">
+      <img src="img/shots/pp-6-writing.jpg" alt="" loading="lazy" data-parallax="0.06" width="598" height="1300">
+      <img src="img/shots/pp-9-passport.jpg" alt="" loading="lazy" data-parallax="0.14" width="598" height="1300">
+      <img src="img/shots/pp-10-map.jpg" alt="" loading="lazy" data-parallax="0.09" width="598" height="1300">
     </div>
   </div>
 </section>
+</div>
 
-<section class="section" id="approach">
+<div class="sheet-wrap sheet-wrap-dark">
+<section class="section sheet sheet-light" id="approach" data-sheet>
   <div class="wrap">
     <div class="head reveal">
       <span class="eyebrow">Approach</span>
       <h2>How we deliver</h2>
       <p>The same way for a data platform or an app: understand first, then build in small, visible steps.</p>
     </div>
-    <ol class="steps">
+    <ol class="steps" data-steps>
       <li class="reveal"><span class="num">01</span><h3>Discover</h3><p>We learn your systems, your users and the outcome that matters.</p></li>
       <li class="reveal" style="--d:.08s"><span class="num">02</span><h3>Design</h3><p>A clear architecture or app design, with milestones and costs agreed up front.</p></li>
       <li class="reveal" style="--d:.16s"><span class="num">03</span><h3>Build</h3><p>Small, tested increments you can see working early and often.</p></li>
@@ -246,9 +282,8 @@
       <ul class="chips" aria-hidden="true"><li>Python</li><li>SQL</li><li>Apache Spark</li><li>Databricks</li><li>Snowflake</li><li>dbt</li><li>Airflow</li><li>Kafka</li><li>Azure Data Factory</li><li>Microsoft Fabric</li><li>AWS</li><li>BigQuery</li><li>Terraform</li><li>Power BI</li><li>Swift</li><li>SwiftUI</li><li>SwiftData</li><li>CloudKit</li><li>StoreKit</li></ul>
     </div>
   </div>
-  <div class="wrap">
-  </div>
 </section>
+</div>
 
 <section class="section section-tint" id="about">
   <div class="wrap about">
@@ -269,7 +304,7 @@
 </section>
 
 <section class="photo-cta" id="contact">
-  <div class="bg" aria-hidden="true"><img src="img/hero.jpg" alt="" loading="lazy" data-parallax="0.12"></div>
+  <div class="bg" aria-hidden="true"><img src="img/hero.jpg" alt="" loading="lazy" data-parallax="0.12" width="2000" height="1500"></div>
   <div class="wrap contact-grid">
     <div class="contact-copy reveal">
       <span class="eyebrow" style="color:#8fdcfa">Contact</span>
@@ -285,7 +320,7 @@
         <label><input type="radio" name="kind" value="Something else"><span>Something else</span></label>
       </fieldset>
       <div class="row2">
-        <label>Your name<input name="name" autocomplete="name" required></label>
+        <label class="fld">Your name<input name="name" autocomplete="name" required></label>
         <label><span>Company <span class="opt">(optional)</span></span><input name="company" autocomplete="organization"></label>
       </div>
       <div class="row2">
@@ -296,8 +331,9 @@
           <select name="timeline"><option>Flexible</option><option>Within a month</option><option>1 – 3 months</option><option>3 – 6 months</option><option>6+ months</option></select>
         </label>
       </div>
-      <label>Tell us a little about it<textarea name="message" rows="4" required placeholder="What are you working on, and what would success look like?"></textarea></label>
-      <button class="btn btn-primary" type="submit">Write the email</button>
+      <label class="fld">Tell us a little about it<textarea name="message" rows="4" required placeholder="What are you working on, and what would success look like?"></textarea></label>
+      <button class="btn btn-primary" type="submit"><span class="btn-label">Write the email<svg class="arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><span class="btn-done" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Email ready</span></button>
+      <p class="form-status" role="status" aria-live="polite"></p>
       <p class="form-note">Opens your email app with everything filled in. Nothing is sent or stored by this website.</p>
     </form>
   </div>
