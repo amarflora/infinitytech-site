@@ -291,7 +291,7 @@
         if (stage) { stage.classList.remove('txt-off'); stage.style.setProperty('--lab', 0); }
       }
       heroMedia.style.visibility = y > M.heroH * 1.2 ? 'hidden' : 'visible';
-      heroMedia.classList.toggle('resting', M.pin ? y > (M.heroH - vh) * 0.55 : y > M.heroH * 0.9);   // out of sight (shaded or covered): its two CSS animations pause
+      heroMedia.classList.toggle('resting', M.pin ? y > (M.heroH - vh) * 0.55 : y > M.heroH * 0.9);   // out of sight (shaded or covered): hero3d.js stops drawing
     }
     for (i = 0; i < pRects.length; i++) {
       var r = pRects[i];
@@ -338,21 +338,6 @@
       if (!ptr.raf) ptr.raf = requestAnimationFrame(applyPointer);
     }, { passive: true });
     stage.addEventListener('pointerleave', function () { ptr.x = -1; if (!ptr.raf) ptr.raf = requestAnimationFrame(applyPointer); });
-  }
-
-  /* ---------- Hero: the light inside the glass ----------
-     The hero's motion is two CSS animations that the browser runs by itself (style.css: hero-drift and hero-breathe):
-     the picture drifts very slowly, and a second render of the same view, with the light inside the glass turned up,
-     fades in and out over it. Nothing in this file animates the hero. This only fetches that second picture, after the
-     page has loaded and only where the animation runs: roomy landscape screens, no reduced motion, no data saver. */
-  var lit = $('.hero-lit');
-  if (lit && heroMedia && !calm && window.matchMedia('(min-width: 961px) and (min-aspect-ratio: 1001/1000)').matches) {
-    var litStart = function () {
-      [].forEach.call(lit.querySelectorAll('[data-srcset]'), function (el) { el.setAttribute('srcset', el.getAttribute('data-srcset')); });
-      var litImg = lit.querySelector('img'), litOn = function () { heroMedia.classList.add('lit'); };
-      if (litImg.decode) litImg.decode().then(litOn).catch(function () {}); else litImg.addEventListener('load', litOn);
-    };
-    if (document.readyState === 'complete') setTimeout(litStart, 600); else window.addEventListener('load', function () { setTimeout(litStart, 600); });
   }
 
   /* ---------- Things that rest while off screen ---------- */

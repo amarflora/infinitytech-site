@@ -87,30 +87,24 @@ p { margin: 0; }
 html.pin .hero { height: 200vh; }
 html.pin .hero-stage { position: sticky; top: 0; }
 .hero-media {
-  position: fixed; inset: 0; z-index: -2; overflow: hidden; background: var(--navy-950);
+  position: fixed; inset: 0; z-index: -2; overflow: hidden;
+  /* the Blender still's own background, colour for colour, so nothing changes behind the glass when the live sculpture takes over from the still */
+  background: linear-gradient(180deg, #000203 0%, #00020a 12.5%, #00050f 25%, #010715 37.5%, #010a19 50%, #020d1e 62.5%, #031020 75%, #041324 87.5%, #031528 100%);
 }
 .hero-media picture { display: contents; }
-/* One box holds the picture and, exactly over it, its twin with the light inside the glass turned up. The box is the
-   only thing that moves, and nothing else is allowed to move the picture: no scroll zoom, no mouse drift, no video.
-   (Those three, acting together on a noisy 24-frame video, were what made the first version jitter.) */
-.hero-art { position: absolute; inset: 0; transform-origin: 72% 46%; }
+/* The still (a Blender render) loads first. On capable screens hero3d.js then draws the same sculpture live on the canvas,
+   from the same camera, and the two change places: .live fades the canvas in and the still out. All of the hero's motion
+   is in that script (one loop: a slow sway plus a turn towards the pointer). Nothing in this file moves the sculpture,
+   and nothing else may: no CSS animation, no scroll zoom, no mouse drift on these elements. */
+.hero-art { position: absolute; inset: 0; transition: opacity 1.2s ease; }
 .hero-media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 100% 50%; }
 .hero-base { animation: hero-rise 1.6s ease-out .25s both; }
 html.intro .hero-base { animation-delay: 3.5s; }   /* after the logo intro clears */
-.hero-lit img { opacity: 0; visibility: hidden; }
-.hero-media.lit .hero-lit img { visibility: visible; }
+.hero-canvas { position: absolute; left: 0; top: 0; width: 0; height: 0; opacity: 0; transition: opacity 1.2s ease; pointer-events: none; }   /* placed and sized by hero3d.js */
+.hero-media.live .hero-canvas { opacity: 1; }
+.hero-media.live .hero-art { opacity: 0; }
 /* The glass comes up out of the dark. */
 @keyframes hero-rise { from { opacity: 0; } to { opacity: 1; } }
-/* The hero's motion, all of it: a very slow push in on the glass, and the light inside it swelling and settling.
-   Only transform and opacity are animated, so the browser's compositor runs both without the page's script; each runs
-   out and back with an eased turn at both ends, so there is no loop point to see. Roomy landscape screens only. */
-@media (prefers-reduced-motion: no-preference) and (min-width: 961px) and (min-aspect-ratio: 1001/1000) {
-  html:not(.lite) .hero-art { animation: hero-drift 26s cubic-bezier(.45, 0, .55, 1) infinite alternate; will-change: transform; }
-  html:not(.lite) .hero-media.lit .hero-lit img { animation: hero-breathe 7s cubic-bezier(.45, 0, .55, 1) infinite alternate; will-change: opacity; }
-  .hero-media.resting .hero-art, .hero-media.resting .hero-lit img { animation-play-state: paused; }
-}
-@keyframes hero-drift { from { transform: translate3d(0, 0, 0) scale(1.015); } to { transform: translate3d(-.6%, .45%, 0) scale(1.045); } }
-@keyframes hero-breathe { from { opacity: 0; } to { opacity: .92; } }
 /* A grain too fine to see, over the whole hero. A screen shows 256 steps of each colour, and a slow dark gradient shows
    those steps as faint bands (and the picture's compression adds faint dashes along them); a little noise hides both.
    It is one small still image, drawn once: nothing here is animated or filtered again. */
@@ -344,6 +338,7 @@ html.intro .hero-base { animation-delay: 3.5s; }   /* after the logo intro clear
   .reveal { opacity: 1; transform: none; transition: none; }
   .scroll-cue::after, .flow .dots { animation: none; display: none; }
   .hero-base, .hero-inner, .phones img, .fan img, .photo-cta .bg img { transform: none !important; opacity: 1 !important; }
+  .hero-canvas { display: none; }
 }
 
 /* ---------- Logo intro (home, once per visit) ----------
