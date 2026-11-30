@@ -456,11 +456,10 @@
   }
 
   /* ---------- Enquiry form ----------
-     The published forms send directly: the form's data-endpoint is the https address of the delivery service, the
-     message goes there, and "sent" is said only when that address answers that it has it. If the send is refused or
-     no answer comes, the email-app and copy routes are offered instead.
-     With an empty data-endpoint (not used on the published pages) the form falls back to writing an email in the
-     visitor's own email app. The address is public by nature; never put a key, token or password in the page. */
+     The form sends directly: its data-endpoint is the https address of the delivery service, the message goes there,
+     and "sent" is said only when that address answers that it has it. If the send is refused or no answer comes, the
+     visitor is told so and offered two other routes: their own email app, or copying the message.
+     The address is public by nature; never put a key, token or password in the page. */
   $$('[data-enquiry]').forEach(function (form) {
     var f = form.elements;
     var status = $('.form-status', form), submit = $('button[type="submit"]', form);
@@ -474,18 +473,6 @@
       status.textContent = text; status.classList.toggle('warn', !!warn);
       requestAnimationFrame(function () { status.classList.add('show'); });
     };
-    var words = function (el, text) {                 // changes the wording of a button part, keeping its icon
-      if (!el) return;
-      for (var i = 0; i < el.childNodes.length; i++) if (el.childNodes[i].nodeType === 3 && el.childNodes[i].nodeValue.trim()) { el.childNodes[i].nodeValue = text; return; }
-    };
-    if (!direct) {                                    // no delivery address on this form: fall back to the visitor's own email app (the page itself is written for direct sending)
-      $$('[data-direct]', form).forEach(function (el) { el.hidden = true; });
-      if (f.email) f.email.required = false;
-      words($('.btn-label', submit), 'Write the email'); words($('.btn-done', submit), 'Email ready');
-      var mailNote = document.createElement('p'); mailNote.className = 'form-note';
-      mailNote.textContent = '“Write the email” opens your email app with everything filled in. No email app? Copy the message and send it to contact@infinitytech.ca. Nothing is sent or stored by this website.';
-      form.appendChild(mailNote);
-    }
     var need = { name: 2, email: 5, message: 10 };
     Object.keys(need).forEach(function (n) {
       var field = f[n]; if (!field) return;
@@ -574,7 +561,10 @@
       e.preventDefault();
       if (form.classList.contains('is-sending')) return;
       var msg = compose(direct); if (!msg) return;
-      if (!direct) { done(); openMail(msg); return; }
+      if (!direct) {                                 // the form has no delivery address: say so, and offer the two routes that still work
+        if (mailBtn) mailBtn.hidden = false;
+        say('This form is not connected at the moment, so nothing was sent. Please use your email app or the copy button below.', true); return;
+      }
       if (f._honey && f._honey.value) return;        // a field people cannot see was filled in: not a person
       if (!window.fetch) { openMail(msg); return; }
       send(msg);
