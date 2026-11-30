@@ -95,16 +95,17 @@
         var gx = Math.pow(Math.abs(ca), 2 * (SQ - 1) / SQ) * (ca < 0 ? -1 : 1) / WIDE, gy = Math.pow(Math.abs(sa), 2 * (SQ - 1) / SQ) * (sa < 0 ? -1 : 1) / THIN;
         var nl = Math.sqrt(gx * gx + gy * gy) || 1, mx = gx / nl, my = gy / nl, ex = qa * WIDE * RT, ey = qb * THIN * RT;
         var nx = fr.W[0] * mx + fr.F[0] * my, ny = fr.W[1] * mx + fr.F[1] * my, nz = fr.W[2] * mx + fr.F[2] * my;
-        var px = fr.p[0] + fr.W[0] * ex + fr.F[0] * ey, py = fr.p[1] + fr.W[1] * ex + fr.F[1] * ey, pz = fr.p[2] + fr.W[2] * ex + fr.F[2] * ey, occ = 0;
+        var px = fr.p[0] + fr.W[0] * ex + fr.F[0] * ey, py = fr.p[1] + fr.W[1] * ex + fr.F[1] * ey, pz = fr.p[2] + fr.W[2] * ex + fr.F[2] * ey, occ = 0, prox = 0;
         for (k = 0; k < M; k++) {                                                    // baked once: how much the other strand closes this point in
           var dk = Math.abs(k / M - (i % NS) / NS); dk = Math.min(dk, 1 - dk);
           if (dk < 0.12) continue;
           var qx = cs[k][0] - px, qy = cs[k][1] - py, qz = cs[k][2] - pz, d = Math.sqrt(qx * qx + qy * qy + qz * qz);
           if (d < 1.15) { var fc = (nx * qx + ny * qy + nz * qz) / d; if (fc > 0) { var w = 1 - d / 1.15; occ = Math.max(occ, Math.pow(w, 0.6) * fc); } }
+          if (d < 0.6) prox = Math.max(prox, 1 - d / 0.6);   // how close the other strand is, whichever way this point faces
         }
         data[o++] = px; data[o++] = py; data[o++] = pz; data[o++] = nx; data[o++] = ny; data[o++] = nz;
         data[o++] = i / NS; data[o++] = 1 - 1.0 * occ; data[o++] = Math.abs(qa);   // how far towards the border of the band (0 mid-face, 1 at the edge)
-        data[o++] = fr.F[0]; data[o++] = fr.F[1]; data[o++] = fr.F[2];              // which way the band's broad face looks here
+        data[o++] = fr.F[0] * (1 + prox); data[o++] = fr.F[1] * (1 + prox); data[o++] = fr.F[2] * (1 + prox);              // which way the band's broad face looks here
       }
     }
     o = 0;
@@ -128,7 +129,7 @@
   var KEY = [-0.7, 0.45, 0.56];
   var CARDS = [
     { b: basis([-0.2, 0.86, 0.47], 0.1), h: [1.3, 0.03], col: [0.78,0.88,1.0], gain: 1.4, soft: 0.018 },  // a long fine strip overhead: the silver-blue lines along the bevels
-    { b: basis(KEY, 0), h: [0.34, 0.5], col: [0.1,0.3,1.0], gain: 0.9, soft: 0.1 },                       // the key: a large soft blue box, upper left
+    { b: basis(KEY, 0), h: [0.34, 0.5], col: [0.1,0.3,1.0], gain: 0.7, soft: 0.07 },                       // the key: a large soft blue box, upper left
     { b: basis([0.62, 0.6, 0.5], -0.2), h: [0.4, 0.2], col: [0.8,0.88,1.0], gain: 0.12, soft: 0.2 * 0.45 },        // a cool soft box, upper right
     { b: basis([0.74, -0.42, 0.52], 0), h: [0.36, 0.36], col: [0.05,0.22,1.0], gain: 0.24, soft: 0.3 * 0.45 },      // a low blue fill, lower right
     { b: basis([0.0, -0.92, 0.38], 0), h: [0.9, 0.2], col: [0.04,0.22,1.0], gain: 0.2, soft: 0.3 * 0.45 },         // light coming back up off the floor
@@ -153,22 +154,22 @@
       'vec3 env(vec3 d,float s){vec3 c=vec3(0.0,0.004,0.013);' + cards + 'return c;}' +
       'vec3 aces(vec3 x){return clamp((x*(2.51*x+0.03))/(x*(2.43*x+0.59)+0.14),0.0,1.0);}' +
       'void main(){' +
-      'vec3 N=normalize(vNor);vec3 V=normalize(-vPos);vec3 Fc=normalize(vFace);float u=vDat.x;float ao=vDat.y;float xb=vDat.z;' +
+      'vec3 N=normalize(vNor);vec3 V=normalize(-vPos);vec3 Fc=normalize(vFace);float prox=clamp(length(vFace)-1.0,0.0,1.0);float u=vDat.x;float ao=vDat.y;float xb=vDat.z;' +
       'float wL=smoothstep(0.085,0.135,u)*(1.0-smoothstep(0.5,0.55,u));float wR=1.0-smoothstep(0.04,0.09,u)*(1.0-smoothstep(0.545,0.595,u));' +   // which loop this point belongs to
       'float on=wL*uAct.x+wR*uAct.y;' +
       'float px=fract(u-uTime*0.045)-0.5;float pl=exp(-px*px*70.0);' +                                                                       // one soft pulse of light travelling round the loop
       'float life=0.8+0.2*sin(u*12.566+0.9)+(0.04*sin(uTime*0.4+u*12.566)+pl*0.3)*uLife+on*0.5;' +
       'float ndv=abs(dot(N,V));float ndf=abs(dot(Fc,V));float edge=pow(1.0-ndv,2.2);vec3 c;float a;' +                                         // edge: where the glass is seen side-on
-      'float line=smoothstep(0.72,0.85,xb)*(1.0-smoothstep(0.87,0.96,xb));float wall=smoothstep(0.9,0.97,xb);line*=smoothstep(0.0,0.3,ndv);' +                              // line: the bevel between a face and a side of the band; wall: the narrow side itself
-      'float path=mix(1.0/max(ndf,0.3),2.4,wall);float thick=smoothstep(1.0,3.0,path);float core=1.0-0.7*(1.0-smoothstep(0.0,0.78,xb))*(1.0-wall);float dgf=1.0+0.16*clamp((vPos.z+6.9)/0.9,-1.0,1.0);' +                                                      // how much glass the eye looks through: the thin way through a face, the long way through a side
+      'float line=smoothstep(0.72,0.85,xb)*(1.0-smoothstep(0.87,0.96,xb));float wall=smoothstep(0.9,0.97,xb);line*=smoothstep(0.0,0.3,ndv);float sfade=smoothstep(0.0,0.4,ndv);' +                              // line: the bevel between a face and a side of the band; wall: the narrow side itself
+      'float path=mix(1.0/max(ndf,0.3),2.4,wall);float thick=smoothstep(1.0,3.0,path);float core=1.0-0.74*(1.0-smoothstep(0.0,0.78,xb))*(1.0-wall);float dgf=1.0+0.16*clamp((vPos.z+6.9)/0.9,-1.0,1.0);' +                                                      // how much glass the eye looks through: the thin way through a face, the long way through a side
       'float lit=mix(0.16,1.0+0.38,smoothstep(-0.25,0.85,dot(N,KEYD)));' +                                                                 // lit by the key on one side, left in shadow on the other
       'if(uPass<0.5){vec3 R=reflect(-V,-N);' +                                                                                                // the far surface, seen through the band
-      'c=(env(R,0.1)*vec3(0.15,0.45,1.0)*0.16+mix(DEEP,MID,0.05+0.6*edge)*0.55*life*mix(1.0,0.4,thick)*core+BRIGHT*line*0.3*life)*ao*dgf;a=0.6+0.2*thick;}' +
+      'c=(env(R,0.1)*vec3(0.1,0.32,1.0)*0.2+mix(DEEP,MID,0.05+0.6*edge)*0.55*life*mix(1.0,0.34,thick)*core+BRIGHT*line*0.6*life)*ao*dgf;a=0.7+0.2*thick;}' +
       'else{vec3 R=reflect(-V,N);float fr=0.04+0.96*pow(1.0-ndv,5.0);' +                                                                       // the near surface: clear across the face, deeper where the glass is thick, sharp reflections
-      'vec3 spec=env(R,0.01)*(fr*0.9+0.07);float foc=pow(max(dot(N,FOCUS),0.0),10.0);float rim=pow(1.0-ndv,3.0);float lsel=mix(1.0,clamp(dot(env(R,0.12),vec3(0.3,0.4,0.3))*3.0,0.0,1.7),0.6);' +
+      'vec3 spec=env(R,0.01)*(fr*0.9*sfade+0.07);float foc=pow(max(dot(N,FOCUS),0.0),10.0);float rim=pow(1.0-ndv,3.0);float lsel=mix(1.0,clamp(dot(env(R,0.12),vec3(0.3,0.4,0.3))*3.0,0.0,1.7),0.6);' +
       'vec3 Nb=normalize(N-2.0*dot(N,Fc)*Fc);vec3 spec2=env(reflect(-V,Nb),0.06)*vec3(0.3,0.45,1.0)*(1.0-fr)*0.06;' +                     // the same lights met again on the far face of the glass
-      'vec3 body=mix(DEEP,MID,0.08+0.72*edge+0.3*wall+0.25*line+0.06*smoothstep(0.2,0.7,xb)*(1.0-smoothstep(0.72,0.85,xb)))*lit*mix(1.0,0.4,thick)*core+BRIGHT*(foc*0.06+line*0.42*lsel+wall*0.08)*life*lit+CYAN*rim*0.15*life+vec3(0.64,0.83,1.0)*(pow(1.0-ndv,6.0)*0.1*mix(1.0,lit,1.0)+line*0.27*lit*lsel);' +
-      'c=(body*dgf+spec2)*ao+spec*mix(1.0,ao,1.0);a=clamp(0.9+0.3*thick+0.45*edge+0.3*line+foc*0.2+dot(spec,vec3(0.33)),0.0,1.0);}' +
+      'vec3 body=mix(DEEP,MID,0.1+0.72*edge+0.36*wall+0.25*line+0.06*smoothstep(0.2,0.7,xb)*(1.0-smoothstep(0.72,0.85,xb)))*lit*mix(1.0,0.34,thick)*core+BRIGHT*(foc*0.06+line*0.42*lsel+wall*0.08)*life*lit+CYAN*rim*0.15*life*sfade+vec3(0.64,0.83,1.0)*(pow(1.0-ndv,6.0)*0.1*mix(1.0,lit,1.0)*sfade+line*0.27*lit*lsel);' +
+      'c=(body*dgf+spec2)*ao+spec*mix(1.0,ao,1.0);a=clamp(mix(0.9,0.55,(1.0-smoothstep(0.15,0.5,prox))*smoothstep(0.45,0.85,ndv))+0.3*thick+0.45*edge+0.3*line+foc*0.2+dot(spec,vec3(0.33)),0.0,1.0);}' +
       'gl_FragColor=vec4(pow(aces(c),vec3(0.4545)),a);}';
   }
 
