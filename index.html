@@ -22,7 +22,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="preload" as="image" href="img/hero.webp" type="image/webp" fetchpriority="high">
-<link rel="stylesheet" href="style.css?v=20261201e">
+<link rel="stylesheet" href="style.css?v=20261201f">
 <script>
   // Motion flags, set before first paint so nothing flashes or shifts:
   //   intro   – play the logo opening (once per visit)
@@ -46,13 +46,13 @@
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<div class="intro-screen" aria-hidden="true"><canvas></canvas><div class="intro-logo"><img src="img/logo-on-dark.svg" alt=""></div><p class="intro-tag">Data engineering · iOS apps</p></div>
+<div class="intro-screen" aria-hidden="true"><canvas></canvas><div class="intro-logo"><img src="img/logo-on-dark.svg" alt="" width="475" height="157"></div><p class="intro-tag">Data engineering · iOS apps</p></div>
 
 <header class="top">
   <div class="wrap top-row">
     <a class="brand" href="./" aria-label="Infinity Tech Inc. home">
-      <img class="on-dark" src="img/logo-on-dark.svg" alt="Infinity Tech Inc.">
-      <img class="on-light" src="img/logo.svg" alt="Infinity Tech Inc.">
+      <img class="on-dark" src="img/logo-on-dark.svg" alt="Infinity Tech Inc." width="475" height="157">
+      <img class="on-light" src="img/logo.svg" alt="Infinity Tech Inc." width="475" height="157">
     </a>
     <button class="menu-btn" aria-label="Menu" aria-expanded="false" aria-controls="nav">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
@@ -125,7 +125,7 @@
           </svg>
         </span>
         <span class="sig-viz sig-viz-b" aria-hidden="true" data-sig-viz><span class="sig-phone"><img src="img/shots/pp-1-day.webp" alt="" width="598" height="1300" loading="lazy" decoding="async"></span></span>
-        <img class="sig-poster" src="img/sculpture.webp?v=20261201e" srcset="img/sculpture-640.webp?v=20261201e 640w, img/sculpture-960.webp?v=20261201e 960w, img/sculpture.webp?v=20261201e 1280w" sizes="(max-width: 700px) calc(82vw - 30px), (max-width: 1099px) calc(55vw - 31px), 534px" alt="A sculpture of the Infinity Tech loop: a figure-eight band of sapphire glass, with a point of light on each loop" width="1280" height="838" loading="lazy" decoding="async">
+        <img class="sig-poster" src="img/sculpture.webp?v=20261201f" srcset="img/sculpture-640.webp?v=20261201f 640w, img/sculpture-960.webp?v=20261201f 960w, img/sculpture.webp?v=20261201f 1280w" sizes="(max-width: 700px) calc(82vw - 30px), (max-width: 1099px) calc(55vw - 31px), 534px" alt="A sculpture of the Infinity Tech loop: a figure-eight band of sapphire glass, with a point of light on each loop" width="1280" height="838" loading="lazy" decoding="async">
         <canvas class="sig-canvas" aria-hidden="true"></canvas>
         <i class="sig-node sig-node-a" aria-hidden="true" data-sig-node></i>
         <i class="sig-node sig-node-b" aria-hidden="true" data-sig-node></i>
@@ -418,8 +418,8 @@
         <label class="fld">Your name<input name="name" autocomplete="name" required></label>
         <label><span>Company <span class="opt">(optional)</span></span><input name="company" autocomplete="organization"></label>
       </div>
-      <label class="fld" data-direct hidden>Your email<input type="email" name="email" autocomplete="email" inputmode="email"></label>
-      <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true" hidden>
+      <label class="fld" data-direct>Your email<input type="email" name="email" autocomplete="email" inputmode="email" required></label>
+      <input type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true" hidden>
       <details class="more-fields">
         <summary>Add a budget and timeline <span class="opt">(optional)</span></summary>
         <div class="row2">
@@ -433,13 +433,13 @@
       </details>
       <label class="fld">Tell us a little about it<textarea name="message" rows="4" required placeholder="What are you working on, and what would success look like?"></textarea></label>
       <div class="form-actions">
-        <button class="btn btn-primary" type="submit"><span class="btn-label">Write the email<svg class="arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><span class="btn-done" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Email ready</span></button>
+        <button class="btn btn-primary" type="submit"><span class="btn-label">Send message<svg class="arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><span class="btn-done" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Sent</span></button>
         <button class="btn-copy" type="button" data-copy>Copy the message instead</button>
         <button class="btn-copy" type="button" data-mailto hidden>Open in my email app</button>
       </div>
       <p class="form-status" role="status" aria-live="polite"></p>
-      <p class="form-note" data-mail-only>“Write the email” opens your email app with everything filled in. No email app? Copy the message and send it to contact@infinitytech.ca. Nothing is sent or stored by this website.</p>
-      <p class="form-note" data-direct hidden>“Send message” sends your enquiry straight to our inbox. We use it only to reply; see our <a href="privacy.html">privacy policy</a>. Prefer your own email? Copy the message, or write to contact@infinitytech.ca.</p>
+      <p class="form-note" data-direct>“Send message” sends your enquiry straight to our inbox. We use it only to reply; see our <a href="privacy.html">privacy policy</a>. Prefer your own email? Copy the message, or write to contact@infinitytech.ca.</p>
+      <noscript><p class="form-note">This form needs JavaScript to send. Please write to <a href="mailto:contact@infinitytech.ca">contact@infinitytech.ca</a> instead.</p></noscript>
     </form>
   </div>
 </section>
@@ -449,23 +449,23 @@
 <footer class="foot">
   <div class="wrap foot-grid">
     <div class="foot-brand">
-      <img src="img/logo-on-dark.svg" alt="Infinity Tech Inc.">
+      <img src="img/logo-on-dark.svg" alt="Infinity Tech Inc." width="475" height="157">
       <p>Professional data engineering solutions, and apps for iPhone and iPad.</p>
     </div>
     <div>
-      <h4>What we do</h4>
+      <h3>What we do</h3>
       <a href="#data">Data engineering</a>
       <a href="apps.html">iOS app development</a>
       <a href="#approach">Approach</a>
     </div>
     <div>
-      <h4>Company</h4>
+      <h3>Company</h3>
       <a href="#about">About</a>
       <a href="apps.html">Our apps</a>
       <a href="privacy.html">Privacy</a>
     </div>
     <div>
-      <h4>Contact</h4>
+      <h3>Contact</h3>
       <a href="mailto:contact@infinitytech.ca">contact@infinitytech.ca</a>
       <span>Greater Toronto Area, Canada</span>
     </div>
@@ -476,7 +476,7 @@
   </div>
 </footer>
 
-<script src="site.js?v=20261201e"></script>
-<script src="sculpture.js?v=20261201e" defer></script>
+<script src="site.js?v=20261201f"></script>
+<script src="sculpture.js?v=20261201f" defer></script>
 </body>
 </html>

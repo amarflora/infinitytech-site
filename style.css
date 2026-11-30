@@ -310,7 +310,7 @@ html.intro .hero-media img { animation-delay: 3.5s; }   /* after the logo intro 
 .foot-grid { display: grid; grid-template-columns: 1.7fr 1fr 1fr 1.3fr; gap: 44px; }
 .foot-brand img { height: 52px; width: auto; }
 .foot-brand p { margin-top: 18px; max-width: 320px; }
-.foot h4 { color: #fff; font-size: 14px; letter-spacing: .06em; margin-bottom: 16px; }
+.foot h3 { color: #fff; font-size: 14px; letter-spacing: .06em; margin-bottom: 16px; }
 .foot-grid > div:not(.foot-brand) { display: flex; flex-direction: column; gap: 10px; }
 .foot a { color: #8f9bb8; }
 .foot a:hover { color: #fff; }

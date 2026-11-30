@@ -19,16 +19,16 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Newsreader:ital,opsz,wght@0,6..72,500..700;1,6..72,500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261201e">
-<link rel="stylesheet" href="demo.css?v=20261201e">
+<link rel="stylesheet" href="style.css?v=20261201f">
+<link rel="stylesheet" href="demo.css?v=20261201f">
 </head>
 <body>
 
 <header class="top">
   <div class="wrap top-row">
     <a class="brand" href="./" aria-label="Infinity Tech Inc. home">
-      <img class="on-dark" src="img/logo-on-dark.svg" alt="Infinity Tech Inc.">
-      <img class="on-light" src="img/logo.svg" alt="Infinity Tech Inc.">
+      <img class="on-dark" src="img/logo-on-dark.svg" alt="Infinity Tech Inc." width="475" height="157">
+      <img class="on-light" src="img/logo.svg" alt="Infinity Tech Inc." width="475" height="157">
     </a>
     <button class="menu-btn" aria-label="Menu" aria-expanded="false" aria-controls="nav">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
@@ -82,7 +82,8 @@
       <div class="demo-copy">
         <span class="eyebrow">Interactive demo</span>
         <h3>Pick it up and try it</h3>
-        <p>A small working model of Pages &amp; Places, right here in your browser. Tap, drag and swipe the phone, or pick something from the list.</p>
+        <p class="demo-what"><strong>A simplified web model with sample content, not the app itself.</strong> <a href="#pp-screens">Real screenshots are below.</a></p>
+        <p>Tap, drag and swipe the phone, or pick something from the list.</p>
         <ol class="tasks" data-tasks aria-label="Things to try in the demo"></ol>
         <div class="tasks-foot" data-tasks-foot></div>
         <noscript><p>The interactive demo needs JavaScript. The screenshots below show the app itself.</p></noscript>
@@ -91,10 +92,21 @@
         <div class="phone-mount" data-phone><div class="phone"><div class="phone-screen"></div></div></div>
         <p class="demo-hint">Works with touch, mouse and keyboard</p>
       </div>
-      <p class="demo-note"><strong>About this demo.</strong> It is a simplified web recreation with sample content, not the app itself, and its photos and car pictures are illustrations. A few things differ in the app: there is no tab bar (these screens open from the journal page); pages change with a swipe rather than a page-flip; typing and handwriting share one page, where the switch here simply shows the same sample text both ways; the map is Apple Maps; stamps arrive by themselves the first day you write in a new city; and pick-up and return are compared side by side as synced videos rather than with a slider.</p>
+      <details class="demo-note">
+        <summary>How the app differs from this demo</summary>
+        <ul>
+          <li>The photos and car pictures here are illustrations.</li>
+          <li>There is no tab bar: these screens open from the journal page.</li>
+          <li>Pages change with a swipe, not a page-flip.</li>
+          <li>Typing and handwriting share one page; the switch here shows the same sample text both ways.</li>
+          <li>The map is Apple Maps.</li>
+          <li>Stamps arrive by themselves, the first day you write in a new city.</li>
+          <li>Pick-up and return are compared side by side as synced videos, not with a slider.</li>
+        </ul>
+      </details>
     </div>
 
-    <div class="shots-head reveal">
+    <div class="shots-head reveal" id="pp-screens">
       <span class="eyebrow">In the app</span>
       <h3>Screens from the real thing</h3>
       <p>The demo above is a sketch. These are screenshots of Pages &amp; Places itself.</p>
@@ -196,7 +208,7 @@
         </div>
         <p>Buddhist wisdom for families. Illustrated, animated stories from the life of the Buddha and the Jātaka tales for children — with gentle quizzes, a colouring book and read-aloud narration — plus a daily verse and reflection journal for adults.</p>
         <ul class="ticks">
-          <li>30 animated stories with narration</li>
+          <li>30 illustrated stories, read aloud</li>
           <li>Quizzes that teach kindness</li>
           <li>A daily teaching and private journal</li>
         </ul>
@@ -269,8 +281,8 @@
         <label>Your name<input name="name" autocomplete="name" required></label>
         <label><span>Company <span class="opt">(optional)</span></span><input name="company" autocomplete="organization"></label>
       </div>
-      <label class="fld" data-direct hidden>Your email<input type="email" name="email" autocomplete="email" inputmode="email"></label>
-      <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true" hidden>
+      <label class="fld" data-direct>Your email<input type="email" name="email" autocomplete="email" inputmode="email" required></label>
+      <input type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true" hidden>
       <div class="row2">
         <label>Budget
           <select name="budget"><option>Not sure yet</option><option>Under CA$10k</option><option>CA$10k – 50k</option><option>CA$50k – 150k</option><option>Over CA$150k</option></select>
@@ -281,13 +293,13 @@
       </div>
       <label>Tell us a little about it<textarea name="message" rows="4" required placeholder="What should the app do, and who is it for?"></textarea></label>
       <div class="form-actions">
-        <button class="btn btn-primary" type="submit"><span class="btn-label">Write the email<svg class="arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><span class="btn-done" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Email ready</span></button>
+        <button class="btn btn-primary" type="submit"><span class="btn-label">Send message<svg class="arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><span class="btn-done" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Sent</span></button>
         <button class="btn-copy" type="button" data-copy>Copy the message instead</button>
         <button class="btn-copy" type="button" data-mailto hidden>Open in my email app</button>
       </div>
       <p class="form-status" role="status" aria-live="polite"></p>
-      <p class="form-note" data-mail-only>“Write the email” opens your email app with everything filled in. No email app? Copy the message and send it to contact@infinitytech.ca. Nothing is sent or stored by this website.</p>
-      <p class="form-note" data-direct hidden>“Send message” sends your enquiry straight to our inbox. We use it only to reply; see our <a href="privacy.html">privacy policy</a>. Prefer your own email? Copy the message, or write to contact@infinitytech.ca.</p>
+      <p class="form-note" data-direct>“Send message” sends your enquiry straight to our inbox. We use it only to reply; see our <a href="privacy.html">privacy policy</a>. Prefer your own email? Copy the message, or write to contact@infinitytech.ca.</p>
+      <noscript><p class="form-note">This form needs JavaScript to send. Please write to <a href="mailto:contact@infinitytech.ca">contact@infinitytech.ca</a> instead.</p></noscript>
     </form>
   </div>
 </section>
@@ -297,23 +309,23 @@
 <footer class="foot">
   <div class="wrap foot-grid">
     <div class="foot-brand">
-      <img src="img/logo-on-dark.svg" alt="Infinity Tech Inc.">
+      <img src="img/logo-on-dark.svg" alt="Infinity Tech Inc." width="475" height="157">
       <p>Professional data engineering solutions, and apps for iPhone and iPad.</p>
     </div>
     <div>
-      <h4>What we do</h4>
+      <h3>What we do</h3>
       <a href="./#data">Data engineering</a>
       <a href="apps.html">iOS app development</a>
       <a href="./#approach">Approach</a>
     </div>
     <div>
-      <h4>Our apps</h4>
+      <h3>Our apps</h3>
       <a href="#pages-and-places">Pages &amp; Places</a>
       <a href="#bodhi-path">Bodhi Path</a>
       <a href="privacy.html">Privacy</a>
     </div>
     <div>
-      <h4>Contact</h4>
+      <h3>Contact</h3>
       <a href="mailto:contact@infinitytech.ca">contact@infinitytech.ca</a>
       <span>Greater Toronto Area, Canada</span>
     </div>
@@ -324,7 +336,7 @@
   </div>
 </footer>
 
-<script src="site.js?v=20261201e"></script>
-<script src="demo.js?v=20261201e" defer></script>
+<script src="site.js?v=20261201f"></script>
+<script src="demo.js?v=20261201f" defer></script>
 </body>
 </html>
