@@ -21,8 +21,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="preload" as="image" href="img/hero.webp" type="image/webp" fetchpriority="high">
-<link rel="stylesheet" href="style.css?v=20261201f">
+<link rel="preload" as="image" href="img/hero-sapphire.webp" type="image/webp" fetchpriority="high">
+<link rel="stylesheet" href="style.css?v=20261201g">
 <script>
   // Motion flags, set before first paint so nothing flashes or shifts:
   //   intro   – play the logo opening (once per visit)
@@ -69,7 +69,7 @@
 
 <section class="hero" aria-label="Introduction">
   <div class="hero-media" aria-hidden="true">
-    <img src="img/hero.webp" alt="" width="2000" height="1500" fetchpriority="high" decoding="async">
+    <img src="img/hero-sapphire.webp" alt="" width="2000" height="1500" fetchpriority="high" decoding="async">
   </div>
   <div class="hero-stage">
     <!-- Decorative: a network of systems that becomes a pipeline as you scroll (built by site.js) -->
@@ -125,7 +125,7 @@
           </svg>
         </span>
         <span class="sig-viz sig-viz-b" aria-hidden="true" data-sig-viz><span class="sig-phone"><img src="img/shots/pp-1-day.webp" alt="" width="598" height="1300" loading="lazy" decoding="async"></span></span>
-        <img class="sig-poster" src="img/sculpture.webp?v=20261201f" srcset="img/sculpture-640.webp?v=20261201f 640w, img/sculpture-960.webp?v=20261201f 960w, img/sculpture.webp?v=20261201f 1280w" sizes="(max-width: 700px) calc(82vw - 30px), (max-width: 1099px) calc(55vw - 31px), 534px" alt="A sculpture of the Infinity Tech loop: a figure-eight band of sapphire glass, with a point of light on each loop" width="1280" height="838" loading="lazy" decoding="async">
+        <img class="sig-poster" src="img/sculpture.webp?v=20261201g" srcset="img/sculpture-640.webp?v=20261201g 640w, img/sculpture-960.webp?v=20261201g 960w, img/sculpture.webp?v=20261201g 1280w" sizes="(max-width: 700px) calc(82vw - 30px), (max-width: 1099px) calc(55vw - 31px), 534px" alt="A sculpture of the Infinity Tech loop: a figure-eight band of sapphire glass, with a point of light on each loop" width="1280" height="838" loading="lazy" decoding="async">
         <canvas class="sig-canvas" aria-hidden="true"></canvas>
         <i class="sig-node sig-node-a" aria-hidden="true" data-sig-node></i>
         <i class="sig-node sig-node-b" aria-hidden="true" data-sig-node></i>
@@ -294,6 +294,53 @@
   </div>
 </section>
 
+<section class="section section-tint case-study" id="case-study" aria-labelledby="cs-h">
+  <div class="wrap">
+    <div class="head reveal">
+      <span class="eyebrow">Case study</span>
+      <h2 id="cs-h">Moving legacy data pipelines to a cloud lakehouse</h2>
+      <p>Legacy on-premises pipelines, refactored and migrated to a cloud-native platform on AWS, Databricks and Snowflake for a large North American enterprise.</p>
+    </div>
+    <div class="cs-grid">
+      <figure class="cs-arch reveal" aria-labelledby="cs-arch-h">
+        <figcaption id="cs-arch-h">Architecture</figcaption>
+        <ol>
+          <li><b>Sources</b><span>Internal systems, files and real-time APIs</span></li>
+          <li><b>Ingestion</b><span>AWS Glue, Lambda, Kinesis and DMS, with Snowpipe. Event-driven from S3, EventBridge and SQS</span></li>
+          <li><b>Storage</b><span>Delta Lake on S3 and ADLS Gen2, with Snowflake and Redshift</span></li>
+          <li><b>Transformation</b><span>Spark on EMR, Glue and Databricks. dbt models</span></li>
+          <li><b>Serving</b><span>QuickSight dashboards on Redshift and Athena. Snowflake data sharing</span></li>
+        </ol>
+        <dl class="cs-rail">
+          <div><dt>Orchestration</dt><dd>Step Functions, Airflow (MWAA), Databricks Workflows</dd></div>
+          <div><dt>Delivery</dt><dd>GitHub Actions, CodePipeline, Terraform</dd></div>
+        </dl>
+      </figure>
+      <dl class="cs-facts reveal" style="--d:.08s">
+        <div class="cs-wide"><dt>Engineering challenges</dt>
+          <dd><ul>
+            <li>Keeping data fresh without reloading everything.</li>
+            <li>Large Spark workloads that had to run reliably and at a sensible cost.</li>
+            <li>Warehouse compute spend.</li>
+            <li>Manual file handling and manual reporting.</li>
+          </ul></dd></div>
+        <div class="cs-wide"><dt>Solution approach</dt>
+          <dd><ul>
+            <li>Incremental loads with change data capture: AWS DMS, Glue job bookmarks, Snowflake Streams and Delta Lake time travel.</li>
+            <li>Spark jobs tuned with partitioning, broadcast joins, Adaptive Query Execution and Delta Lake OPTIMIZE and Z-ordering.</li>
+            <li>Snowflake tuned with clustering keys, materialized views, result caching, right-sized warehouses and auto-suspend, cutting compute costs by 35 to 40%.</li>
+            <li>Event-driven processing with Lambda, and automated pipelines that collect platform metrics into Snowflake and Redshift models.</li>
+          </ul></dd></div>
+        <div><dt>Validation</dt><dd>dbt tests on the models, data quality rules in AWS Glue Data Quality, and pipeline health watched in CloudWatch, the Spark UI, Redshift query monitoring and Snowflake query profiles.</dd></div>
+        <div><dt>Security</dt><dd>Fine-grained access and encryption with IAM, Lake Formation, KMS and Secrets Manager, Snowflake role-based access and row-level security, and Databricks Unity Catalog.</dd></div>
+        <div><dt>Deliverables</dt><dd>Production pipelines, a dbt project with incremental models, snapshots, macros, tests and documentation, curated Snowflake and Redshift models, executive dashboards, automated deployment and infrastructure as code.</dd></div>
+        <div><dt>Role and duration</dt><dd>Senior data engineering, leading the refactoring and migration alongside the client’s architects, data scientists and compliance teams. 2022 to 2025, in two phases.</dd></div>
+      </dl>
+    </div>
+    <p class="cs-note reveal">Client name and industry withheld.</p>
+  </div>
+</section>
+
 <div class="sheet-wrap sheet-wrap-tint">
 <section class="section section-dark showcase sheet" id="apps" data-sheet>
   <div class="wrap">
@@ -399,7 +446,7 @@
 </section>
 
 <section class="photo-cta" id="contact">
-  <div class="bg" aria-hidden="true"><img src="img/hero.webp" alt="" loading="lazy" decoding="async" data-parallax="0.12" width="2000" height="1500"></div>
+  <div class="bg" aria-hidden="true"><img src="img/hero-sapphire.webp" alt="" loading="lazy" decoding="async" data-parallax="0.12" width="2000" height="1500"></div>
   <div class="wrap contact-grid">
     <div class="contact-copy reveal">
       <span class="eyebrow" style="color:#8fdcfa">Contact</span>
@@ -476,7 +523,7 @@
   </div>
 </footer>
 
-<script src="site.js?v=20261201f"></script>
-<script src="sculpture.js?v=20261201f" defer></script>
+<script src="site.js?v=20261201g"></script>
+<script src="sculpture.js?v=20261201g" defer></script>
 </body>
 </html>

@@ -162,13 +162,13 @@
       'float ndv=abs(dot(N,V));float ndf=abs(dot(Fc,V));float edge=pow(1.0-ndv,2.2);vec3 c;float a;' +                                         // edge: where the glass is seen side-on
       'float line=smoothstep(0.72,0.85,xb)*(1.0-smoothstep(0.87,0.96,xb));float wall=smoothstep(0.9,0.97,xb);line*=smoothstep(0.0,0.3,ndv);float sfade=smoothstep(0.0,0.4,ndv);' +                              // line: the bevel between a face and a side of the band; wall: the narrow side itself
       'float path=mix(1.0/max(ndf,0.3),2.4,wall);float thick=smoothstep(1.0,3.0,path);float core=1.0-0.74*(1.0-smoothstep(0.0,0.78,xb))*(1.0-wall);float dgf=1.0+0.16*clamp((vPos.z+6.9)/0.9,-1.0,1.0);' +                                                      // how much glass the eye looks through: the thin way through a face, the long way through a side
-      'float lit=mix(0.16,1.0+0.38,smoothstep(-0.25,0.85,dot(N,KEYD)));' +                                                                 // lit by the key on one side, left in shadow on the other
+      'float lit=mix(0.16,1.0+0.46,smoothstep(-0.25,0.85,dot(N,KEYD)));' +                                                                 // lit by the key on one side, left in shadow on the other
       'if(uPass<0.5){vec3 R=reflect(-V,-N);' +                                                                                                // the far surface, seen through the band
       'c=(env(R,0.1)*vec3(0.1,0.32,1.0)*0.2+mix(DEEP,MID,0.05+0.6*edge)*0.55*life*mix(1.0,0.34,thick)*core+BRIGHT*line*0.6*life)*ao*dgf;a=0.7+0.2*thick;}' +
       'else{vec3 R=reflect(-V,N);float fr=0.04+0.96*pow(1.0-ndv,5.0);' +                                                                       // the near surface: clear across the face, deeper where the glass is thick, sharp reflections
       'vec3 spec=env(R,0.01)*(fr*0.9*sfade+0.07);float foc=pow(max(dot(N,FOCUS),0.0),10.0);float rim=pow(1.0-ndv,3.0);float lsel=mix(1.0,clamp(dot(env(R,0.12),vec3(0.3,0.4,0.3))*3.0,0.0,1.7),0.6);' +
       'vec3 Nb=normalize(N-2.0*dot(N,Fc)*Fc);vec3 spec2=env(reflect(-V,Nb),0.06)*vec3(0.3,0.45,1.0)*(1.0-fr)*0.06;' +                     // the same lights met again on the far face of the glass
-      'vec3 body=mix(DEEP,MID,0.1+0.72*edge+0.36*wall+0.25*line+0.06*smoothstep(0.2,0.7,xb)*(1.0-smoothstep(0.72,0.85,xb)))*lit*mix(1.0,0.34,thick)*core+BRIGHT*(foc*0.06+line*0.42*lsel+wall*0.08)*life*lit+CYAN*rim*0.15*life*sfade+vec3(0.64,0.83,1.0)*(pow(1.0-ndv,6.0)*0.1*mix(1.0,lit,1.0)*sfade+line*0.27*lit*lsel);' +
+      'vec3 body=mix(DEEP,MID,0.1+0.72*edge+0.36*wall+0.25*line+0.1*smoothstep(0.2,0.7,xb)*(1.0-smoothstep(0.72,0.85,xb)))*lit*mix(1.0,0.34,thick)*core+BRIGHT*(foc*0.06+line*0.42*lsel+wall*0.08)*life*lit+CYAN*rim*0.15*life*sfade+vec3(0.64,0.83,1.0)*(pow(1.0-ndv,6.0)*0.1*mix(1.0,lit,1.0)*sfade+line*0.27*lit*lsel);' +
       'c=(body*dgf+spec2)*ao+spec*mix(1.0,ao,1.0);a=clamp(mix(0.9,0.55,(1.0-smoothstep(0.15,0.5,prox))*smoothstep(0.45,0.85,ndv))+0.3*thick+0.45*edge+0.3*line+foc*0.2+dot(spec,vec3(0.33)),0.0,1.0);}' +
       'gl_FragColor=vec4(pow(aces(c),vec3(0.4545)),a);}';
   }
@@ -251,14 +251,18 @@
   var tx = 0, ty = 0, px = 0, py = 0, vx = 0, vy = 0;       // pointer: where it is, where the sculpture has got to, and its speed
   var aL = 0, aR = 0;                                       // how lit each loop is
 
+  /* Drawn finer than the screen and scaled down by the browser. The canvas's own multisampling only smooths the geometry of the
+     outline; lines of light thinner than a pixel inside it (the bevel reflection, the gap beside it) still broke into steps. */
+  var over = 2, slowT = 0, slowN = -30;
   function resize() {
     if (!r) return;
-    var b = art.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, 2);
-    r.size(Math.max(2, Math.round(b.width * dpr)), Math.max(2, Math.round(b.height * dpr)));
+    var b = art.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, 2), s = Math.min(dpr * over, 3);
+    r.size(Math.max(2, Math.round(b.width * s)), Math.max(2, Math.round(b.height * s)));
   }
   function frameLoop(now) {
     raf = 0; if (!running) return;
     var dt = Math.min(0.05, (now - last) / 1000 || 0.016); last = now;
+    if (over > 1) { if (slowN >= 0) slowT += dt; if (++slowN === 50) { if (slowT / 50 > 0.021) { over = 1; resize(); } slowT = 0; slowN = 0; } }   // a device that cannot keep up at the finer size goes back to the screen's own
     var t = (now - t0) / 1000;
     life = Math.min(1, life + dt * 0.6);                    // idle motion eases in, so the first frame matches the still
     /* a lightly sprung follow: it lags the pointer, glides past a touch, and settles */

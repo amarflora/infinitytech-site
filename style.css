@@ -578,6 +578,11 @@ html.intro .intro-screen.out { animation: intro-out .8s ease forwards; pointer-e
   .hero-stage .lead { margin-top: 18px; max-width: 760px; }
   .hero-stage .cta-row { margin-top: 28px; }
 }
+/* On screens close to the photograph's own 4:3 shape (an iPad held sideways) the whole picture fits, which put the
+   neon sign behind the top of the headline. There the picture is a little taller and lifted, so the sign sits above the text. */
+@media (min-width: 641px) and (min-aspect-ratio: 11/10) and (max-aspect-ratio: 3/2) {
+  .hero-media img { height: 124%; margin-top: -24vh; }
+}
 .hero-stage.txt-off .hero-inner { visibility: hidden; }
 
 /* Hero typography entrance (runs when <html> gets .hero-go) */
@@ -1253,3 +1258,30 @@ html.hero-go .hero-caps { opacity: 1; transform: none; }
 .enquiry [hidden] { display: none !important; }      /* the email field, the second note and the fallback button wait for their moment */
 .enquiry.is-sending .btn-primary { opacity: .72; cursor: progress; }
 .enquiry .form-note a { color: #8fdcfa; text-decoration: underline; text-underline-offset: 3px; }
+
+/* ---------- Case study: one engagement, told technically (architecture left, facts right) ---------- */
+.case-study { padding-top: 0; }
+.case-study .wrap { padding-top: clamp(56px, 6vw, 84px); border-top: 1px solid #dbe2ef; }
+.case-study .head { max-width: 800px; margin-bottom: clamp(32px, 4vw, 52px); }
+.cs-grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(26px, 3.2vw, 48px); align-items: start; }
+.cs-arch { margin: 0; padding: 26px 24px 24px; border-radius: 22px; background: linear-gradient(165deg, #0b1838, #071026); color: #dbe6ff; box-shadow: 0 24px 60px rgba(8, 16, 40, .2); }
+.cs-arch figcaption { font-size: 12.5px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #8fdcfa; }
+.cs-arch ol { list-style: none; margin: 18px 0 0; padding: 0; display: grid; gap: 10px; }
+.cs-arch li { position: relative; display: grid; grid-template-columns: 116px 1fr; gap: 14px; align-items: baseline; padding: 13px 16px 14px; border-radius: 12px; background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .1); }
+.cs-arch li + li::before { content: ""; position: absolute; left: 30px; top: -11px; width: 1.5px; height: 11px; background: #3a80f0; }
+.cs-arch b { font-size: 14.5px; font-weight: 700; color: #fff; }
+.cs-arch li span { font-size: 13.5px; line-height: 1.5; color: #b9c8ec; }
+.cs-rail { margin: 16px 0 0; padding-top: 16px; border-top: 1px solid rgba(255, 255, 255, .12); display: grid; gap: 8px; }
+.cs-rail div { display: grid; grid-template-columns: 116px 1fr; gap: 14px; padding: 0 16px; }
+.cs-rail dt { font-size: 12px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: #8fa6dc; padding-top: 2px; }
+.cs-rail dd { margin: 0; font-size: 13.5px; line-height: 1.5; color: #b9c8ec; }
+.cs-facts { margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 clamp(20px, 2.4vw, 36px); }
+.cs-facts > div { padding: 18px 0 20px; border-top: 1px solid #dbe2ef; }
+.cs-facts > div:first-child { border-top: 0; padding-top: 0; }
+.cs-facts .cs-wide { grid-column: 1 / -1; }
+.cs-facts dt { font-size: 12.5px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--blue-strong); }
+.cs-facts dd { margin: 8px 0 0; font-size: 15.5px; line-height: 1.6; color: var(--text); }
+.cs-facts ul { margin: 0; padding-left: 18px; display: grid; gap: 5px; }
+.cs-note { margin-top: clamp(22px, 2.6vw, 34px); font-size: 13.5px; color: var(--muted); }
+@media (max-width: 960px) { .cs-grid { grid-template-columns: 1fr; } }
+@media (max-width: 560px) { .cs-facts { grid-template-columns: 1fr; } .cs-arch li, .cs-rail div { grid-template-columns: 1fr; gap: 2px; } .cs-arch { padding: 22px 16px 20px; } }
