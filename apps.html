@@ -18,7 +18,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Newsreader:ital,opsz,wght@0,6..72,500..700;1,6..72,500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="demo.css">
 </head>
 <body>
 
@@ -75,6 +77,28 @@
       <p class="head" style="font-size:20px;color:var(--muted);margin-bottom:10px">A travel journal that feels like paper. Write by hand or type, pin your photos and videos to the page, keep every trip together — and collect a passport stamp in every new city.</p>
     </div>
 
+
+    <div class="demo reveal" data-demo="pp" id="try-pages-and-places">
+      <div class="demo-copy">
+        <span class="eyebrow">Interactive demo</span>
+        <h3>Pick it up and try it</h3>
+        <p>A small working model of Pages &amp; Places, right here in your browser. Tap, drag and swipe the phone, or pick something from the list.</p>
+        <ol class="tasks" data-tasks aria-label="Things to try in the demo"></ol>
+        <div class="tasks-foot" data-tasks-foot></div>
+        <noscript><p>The interactive demo needs JavaScript. The screenshots below show the app itself.</p></noscript>
+      </div>
+      <div class="demo-stage">
+        <div class="phone-mount" data-phone><div class="phone"><div class="phone-screen"></div></div></div>
+        <p class="demo-hint">Works with touch, mouse and keyboard</p>
+      </div>
+      <p class="demo-note"><strong>About this demo.</strong> It is a simplified web recreation with sample content, not the app itself, and its photos and car pictures are illustrations. A few things differ in the app: there is no tab bar (these screens open from the journal page); pages change with a swipe rather than a page-flip; typing and handwriting share one page, where the switch here simply shows the same sample text both ways; the map is Apple Maps; stamps arrive by themselves the first day you write in a new city; and pick-up and return are compared side by side as synced videos rather than with a slider.</p>
+    </div>
+
+    <div class="shots-head reveal">
+      <span class="eyebrow">In the app</span>
+      <h3>Screens from the real thing</h3>
+      <p>The demo above is a sketch. These are screenshots of Pages &amp; Places itself.</p>
+    </div>
     <div class="story" data-story>
       <div class="story-media" aria-hidden="true">
         <div class="story-frame">
@@ -186,6 +210,22 @@
         <img src="img/shots/bp-03-p-quiz2.jpg" alt="A kindness quiz in Bodhi Path" loading="lazy" width="598" height="1300">
       </div>
     </div>
+
+    <div class="demo demo-bp reveal" data-demo="bp" id="try-bodhi-path">
+      <div class="demo-copy">
+        <span class="eyebrow">Interactive demo</span>
+        <h3>A story, a quiz and a quiet moment</h3>
+        <p>Three small pieces of Bodhi Path to try: the first pages of a Jātaka tale with the app’s own pictures, its two kindness questions, and a page of the daily journal.</p>
+        <ol class="tasks" data-tasks aria-label="Things to try in the demo"></ol>
+        <div class="tasks-foot" data-tasks-foot></div>
+        <noscript><p>The interactive demo needs JavaScript. The screenshots above show the app itself.</p></noscript>
+      </div>
+      <div class="demo-stage">
+        <div class="phone-mount" data-phone><div class="phone"><div class="phone-screen"></div></div></div>
+        <p class="demo-hint">Works with touch, mouse and keyboard</p>
+      </div>
+      <p class="demo-note"><strong>About this demo.</strong> It is a simplified web recreation, not the app itself. The pictures, story text and quiz questions are the app’s own; the journal entries are examples. In the app the quiz comes at the end of each story, stories are read aloud, and the tabs are Stories, Today, Journal and Settings. Nothing you type here is saved or sent.</p>
+    </div>
   </div>
 </section>
 
@@ -277,5 +317,6 @@
 </footer>
 
 <script src="site.js"></script>
+<script src="demo.js" defer></script>
 </body>
 </html>
