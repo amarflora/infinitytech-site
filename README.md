@@ -25,4 +25,4 @@ The website of Infinity Tech Inc.: data engineering services and iOS app develop
 
 Font: Plus Jakarta Sans (Google Fonts). Colours: navy #070b18 / #0b1430 / #13235e, blue #1a7fd8, cyan #22b5f0, purple #7b4b9e.
 
-When Pages & Places goes live, change its "Coming soon to the App Store" badge in `apps.html` to `<span class="badge live">On the App Store</span>` and add an App Store button (`https://apps.apple.com/app/id6832316526`).
+Both apps are on the App Store: Pages & Places (`https://apps.apple.com/app/id6832316526`, released 1 December 2026) and Bodhi Path (`https://apps.apple.com/app/id6833278839`). Each has a green "On the App Store" badge and an App Store link on `apps.html` and on the home page's case-study plates.
