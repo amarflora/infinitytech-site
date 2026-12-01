@@ -21,6 +21,16 @@ only the pictures in `img/` and the script `hero3d.js` that these files produce.
 - `hero_build.py` writes `../hero3d.js`: the same sculpture drawn live in the visitor's browser (WebGL), from the
   Blender scene's camera, with the scene's lights at their real places, so the live picture takes over from the still
   without a jump. It takes the shape straight out of `../sculpture.js`.
+- `infinity-sculpture-export.blend` is the same scene built at export detail (16 rings per control point, 64 round
+  the band), the source of `infinity-sculpture.glb`; `export_glb.py` writes the GLB from it (see "The model as a file").
+- `tools/` holds the Blender-run scripts used to check the hero, all run as
+  `Blender -b --factory-startup -P tools/<script> -- <arguments>` (each lists its arguments at the top):
+  `imgdiff.py` (mean difference between pairs of pictures, used for still against live), `matstat.py` (colour,
+  saturation, brightness and pale-highlight share over the sculpture), `cmpstat.py` (a live picture measured against
+  the Blender still), `rec_encode.py` (a recorded browser session to a captioned 60 fps MP4) and `rec_sbs.py` (two
+  recordings of the same scripted session side by side, in step). The recordings themselves come from headless Chrome
+  driven over its DevTools pipe with real mouse, touch and key input; each capture folder holds numbered JPEG frames
+  and a `log.json` of their times.
 - `analyze_frames.py` and `diff2.py` measure how steady a rendered frame sequence is and compare two pictures of one
   view; `encode_loop.py` turns numbered frames into video. They are how the first hero's jitter was diagnosed. The
   site does not use a rendered video.
@@ -80,5 +90,7 @@ checking hooks on `.hero-media.hero3d` (`state`, `still`, `advance`, `at`, `reac
 `infinity-sculpture.glb` is the sculpture exported from this scene (16 rings per control point, 64 round the band:
 22,528 vertices, smooth normals, the glass material as glTF can carry it), for use elsewhere. The website does not load
 it: `hero3d.js` builds the same geometry from the same 22 control points in the browser, which costs no download.
-To remake it: `Blender -b --factory-startup -P infinity_hero.py -- --sub 16 --nr 64 --save scene.blend`, then export
-the object "Infinity sculpture" as glTF binary (selected only, modifiers applied, +Y up).
+To remake it from the saved scene: `Blender -b blender/infinity-sculpture-export.blend -P blender/export_glb.py --
+blender/infinity-sculpture.glb` (checked on 1 December 2026: the same 812,460 bytes). To rebuild that scene after
+changing the shape: `Blender -b --factory-startup -P infinity_hero.py -- --sub 16 --nr 64 --save
+infinity-sculpture-export.blend`.
