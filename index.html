@@ -24,7 +24,7 @@
 <link rel="preload" as="image" href="img/hero-glass-1920.webp" imagesrcset="img/hero-glass-1920.webp 1920w, img/hero-glass.webp 2880w" imagesizes="max(100vw, 160vh)" type="image/webp" media="(min-width: 641px) and (min-aspect-ratio: 3001/2000)" fetchpriority="high">
 <link rel="preload" as="image" href="img/hero-glass-43.webp" type="image/webp" media="(min-width: 641px) and (min-aspect-ratio: 1001/1000) and (max-aspect-ratio: 3/2)" fetchpriority="high">
 <link rel="preload" as="image" href="img/hero-glass-portrait.webp" type="image/webp" media="(max-width: 640px), (max-aspect-ratio: 1/1)" fetchpriority="high">
-<link rel="stylesheet" href="style.css?v=20261201o">
+<link rel="stylesheet" href="style.css?v=20261201p">
 <script>
   // Motion flags, set before first paint so nothing flashes or shifts:
   //   intro   – play the logo opening (once per visit)
@@ -99,14 +99,8 @@
         <li><a href="#data">Data platforms</a></li><li><a href="#data">Cloud engineering</a></li><li><a href="#apps">Native iOS apps</a></li>
       </ul>
     </div>
-    <!-- Turning the sculpture by hand (hero3d.js shows these only where the live sculpture runs): a quiet hint until the
-         visitor has tried it, "Reset view" once it has been turned well away, and a keyboard target over the glass -->
-    <div class="hero-orbit" tabindex="0" role="group" aria-roledescription="3D sculpture" aria-label="The Infinity Tech sculpture" aria-describedby="orbit-help" hidden></div>
-    <p class="sr-only" id="orbit-help">Drag it, or use the arrow keys, to turn it in 3D. Home or Escape brings it back to the front.</p>
-    <div class="hero-turn" hidden>
-      <p class="hero-turn-hint" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="12" rx="9" ry="3.6"/><path d="M12 3.2c2.2 0 4 3.9 4 8.8"/><path d="M14.2 9.9 16 12.2l1.9-2.2"/></svg>Drag to explore in 3D</p>
-      <button type="button" class="hero-turn-reset" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4.5v4h4"/></svg>Reset view</button>
-    </div>
+    <!-- hero3d.js adds the hint "Drag to explore in 3D", a keyboard target over the glass and, only while the sculpture
+         is turned well away, "Reset view": nothing of it is in the page where the live sculpture does not run -->
     <div class="net-caption">
       <div class="wrap">
         <p class="kicker">From story to system</p>
@@ -146,7 +140,7 @@
           </svg>
         </span>
         <span class="sig-viz sig-viz-b" aria-hidden="true" data-sig-viz><span class="sig-phone"><img src="img/shots/pp-1-day.webp" alt="" width="598" height="1300" loading="lazy" decoding="async"></span></span>
-        <img class="sig-poster" src="img/sculpture.webp?v=20261201o" srcset="img/sculpture-640.webp?v=20261201o 640w, img/sculpture-960.webp?v=20261201o 960w, img/sculpture.webp?v=20261201o 1280w" sizes="(max-width: 700px) calc(82vw - 30px), (max-width: 1099px) calc(55vw - 31px), 534px" alt="A sculpture of the Infinity Tech loop: a figure-eight band of sapphire glass, with a point of light on each loop" width="1280" height="838" loading="lazy" decoding="async">
+        <img class="sig-poster" src="img/sculpture.webp?v=20261201p" srcset="img/sculpture-640.webp?v=20261201p 640w, img/sculpture-960.webp?v=20261201p 960w, img/sculpture.webp?v=20261201p 1280w" sizes="(max-width: 700px) calc(82vw - 30px), (max-width: 1099px) calc(55vw - 31px), 534px" alt="A sculpture of the Infinity Tech loop: a figure-eight band of sapphire glass, with a point of light on each loop" width="1280" height="838" loading="lazy" decoding="async">
         <canvas class="sig-canvas" aria-hidden="true"></canvas>
         <i class="sig-node sig-node-a" aria-hidden="true" data-sig-node></i>
         <i class="sig-node sig-node-b" aria-hidden="true" data-sig-node></i>
@@ -567,9 +561,9 @@
   </div>
 </footer>
 
-<script src="site.js?v=20261201o"></script>
-<script src="sculpture.js?v=20261201o" defer></script>
-<script src="walkthrough.js?v=20261201o" defer></script>
-<script src="hero3d.js?v=20261201o" defer></script>
+<script src="site.js?v=20261201p"></script>
+<script src="sculpture.js?v=20261201p" defer></script>
+<script src="walkthrough.js?v=20261201p" defer></script>
+<script src="hero3d.js?v=20261201p" defer></script>
 </body>
 </html>

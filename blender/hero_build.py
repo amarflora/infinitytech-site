@@ -49,6 +49,7 @@ GLASS = dict(
     travel=0.0,                 # the soft light that travels round the loop (0 = none)
     # the estimate of the path inside
     maxlen=1.1,                 # the longest path through the glass that is believed (the estimate fails at grazing angles)
+    edge=0.2,                   # the last sliver of the outline (where the surface is seen this edge-on) fades out smoothly: no pixel steps along it as it moves
     side=1.0, sidelen=0.8,      # a ray that reaches the side of the band instead of its far face is thrown back across it (side: 0 off, 1 on), crossing this much more glass
     tirlen=0.6,                 # light thrown back inside at the far wall crosses the glass again: about this much more of it
     # the view transform (AgX, as the Blender still's)
@@ -132,7 +133,7 @@ FRONTF = ("precision highp float;uniform float uTime;uniform float uLife;uniform
  "float F=%(F0)s+(1.0-%(F0)s)*pow(1.0-ndv,5.0);vec3 refl=envR(vPos,reflect(I,N))*%(refl)s;"
  "float fb=%(F0)s+(1.0-%(F0)s)*pow(1.0-max(dot(T,-Nb),0.0),5.0);vec3 inner=envR(vPos,reflect(T,-Nb)*vec3(1.0,1.0,-1.0))*fb*tr*tr*%(inner)s;"   # the sheets in front met again on the inside of the far wall
  "vec3 c=refl*F+(behind*tr*mix(vec3(1.0),exp(-SIGMA*%(tirlen)s),tir)+scat+inner)*(1.0-F);"
- "gl_FragColor=vec4(uLin>0.5?sqrt(clamp(c*0.25,0.0,1.0)):tone(c*%(expo)s),1.0);}") % P
+ "if(uLin>0.5){gl_FragColor=vec4(sqrt(clamp(c*0.25,0.0,1.0)),1.0);}else{float ea=smoothstep(0.0,%(edge)s,ndv);gl_FragColor=vec4(tone(c*%(expo)s)*ea,ea);}}") % P
 
 HEAD = '''/* Infinity Tech Inc. — the hero's sculpture, live (home page)
 
@@ -247,7 +248,7 @@ TAIL = r'''
     var hf = gl.getExtension('OES_texture_half_float'), hc = hf && (gl.getExtension('EXT_color_buffer_half_float') || gl.getExtension('WEBGL_color_buffer_float'));
     HALF = hf && hc ? hf.HALF_FLOAT_OES : 0;                       // the far wall's facing kept finer than 8 bits: with 8, the light bent out through it falls into visible steps
     fbBack = target(true); fbScene = target();
-    gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LESS); gl.enable(gl.CULL_FACE); gl.disable(gl.BLEND);
+    gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LESS); gl.enable(gl.CULL_FACE); gl.disable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     return true;
   }
   /* The canvas covers only the part of the box the sculpture can reach (its outline under every turn it can be given,
@@ -353,10 +354,10 @@ TAIL = r'''
     use(pBack, time, life); farSide(first);
     use(pFront, time, life); gl.uniform1f(pFront.U.uBehind, 0); gl.bindTexture(gl.TEXTURE_2D, fbBack.tex); gl.cullFace(gl.BACK);
     gl.bindFramebuffer(gl.FRAMEBUFFER, fbScene.fb); gl.viewport(0, 0, box.w, box.h); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.uniform1f(pFront.U.uLin, 1); part(first); gl.uniform1f(pFront.U.uLin, 0);   // the further part, kept as a picture to be seen through the nearer one
-    gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, box.w, box.h); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); part(first);                                  // and drawn to the screen
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, box.w, box.h); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.enable(gl.BLEND); part(first); gl.disable(gl.BLEND);   // and drawn to the screen (blended: its outline fades)
     gl.bindTexture(gl.TEXTURE_2D, null); use(pBack, time, life); farSide(second);
     use(pFront, time, life); gl.uniform1f(pFront.U.uBehind, 1); gl.uniform4f(pFront.U.uWin, win[0], win[1], win[2], win[3]); gl.bindTexture(gl.TEXTURE_2D, fbBack.tex); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, fbScene.tex); gl.activeTexture(gl.TEXTURE0);
-    gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, box.w, box.h); gl.cullFace(gl.BACK); part(second);   // the nearer part over it (depth kept, so wherever the first is in front it still hides the second)
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, box.w, box.h); gl.cullFace(gl.BACK); gl.enable(gl.BLEND); part(second); gl.disable(gl.BLEND);   // the nearer part over it (depth kept, so wherever the first is in front it still hides the second)
   }
 
   /* ---------- Motion: one loop, one clock, one orientation ----------
@@ -423,7 +424,7 @@ TAIL = r'''
   function wake() { awake = true; setRunning(true); }
   function fail() {
     failed = true; running = false; media.classList.remove('live'); stage.classList.remove('has-3d', 'grab', 'dragging');
-    if (ui) ui.hidden = true; if (orbit) orbit.hidden = true;
+    [ui, orbit, help].forEach(function (el) { if (el && el.parentNode) el.parentNode.removeChild(el); }); ui = orbit = help = resetBtn = null;
   }
   var SR = null;
   function point(e) {
@@ -491,7 +492,22 @@ TAIL = r'''
      screens a sideways drag turns it and an upward one still scrolls the page (touch-action: pan-y). The keys turn it
      when the sculpture has keyboard focus (it is in the tab order after the hero's buttons). "Reset view" appears once
      it has been turned well away from the hero's angle and brings it back the shortest way round. The camera never moves. */
-  var ui = stage.querySelector('.hero-turn'), resetBtn = ui && ui.querySelector('.hero-turn-reset'), orbit = stage.querySelector('.hero-orbit'), away = false, explored = false, quiet = false;
+  var ui = null, resetBtn = null, orbit = null, help = null, away = false, explored = false;
+  var ICON_TURN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="12" rx="9" ry="3.6"/><path d="M12 3.2c2.2 0 4 3.9 4 8.8"/><path d="M14.2 9.9 16 12.2l1.9-2.2"/></svg>';
+  var ICON_RESET = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4.5v4h4"/></svg>';
+  function buildUI() {                                                               // made here, only where the live sculpture runs: the page itself carries none of it
+    var at = stage.querySelector('.net-caption');
+    orbit = document.createElement('div'); orbit.className = 'hero-orbit'; orbit.tabIndex = 0; orbit.setAttribute('role', 'group');
+    orbit.setAttribute('aria-roledescription', '3D sculpture'); orbit.setAttribute('aria-label', 'The Infinity Tech sculpture'); orbit.setAttribute('aria-describedby', 'orbit-help');
+    help = document.createElement('p'); help.className = 'sr-only'; help.id = 'orbit-help'; help.textContent = 'Drag it, or use the arrow keys, to turn it in 3D. Home or Escape brings it back to the front.';
+    ui = document.createElement('div'); ui.className = 'hero-turn'; ui.innerHTML = '<p class="hero-turn-hint" aria-hidden="true">' + ICON_TURN + 'Drag to explore in 3D</p>';
+    stage.insertBefore(orbit, at); stage.insertBefore(help, at); stage.insertBefore(ui, at);
+    orbit.addEventListener('keydown', keys);
+  }
+  function showReset(on) {                                                           // "Reset view" exists only while the sculpture is turned well away
+    if (on && !resetBtn) { resetBtn = document.createElement('button'); resetBtn.type = 'button'; resetBtn.className = 'hero-turn-reset'; resetBtn.innerHTML = ICON_RESET + 'Reset view'; resetBtn.addEventListener('click', home); ui.appendChild(resetBtn); }
+    else if (!on && resetBtn) { var had = document.activeElement === resetBtn; ui.removeChild(resetBtn); resetBtn = null; if (had && orbit) orbit.focus(); }
+  }
   try { explored = localStorage.getItem('it-hero-turned') === '1'; } catch (err) {}
   function home() {                                                                  // back to the hero's own angle, the shortest way round
     var k = Math.round(hand.yaw / (2 * Math.PI)); hand.yaw -= k * 2 * Math.PI; hand.ty = 0; hand.tp = 0; hand.iy = hand.ip = 0; hand.hold = null; hand.stiff = 3.8;
@@ -499,10 +515,7 @@ TAIL = r'''
   }
   function status() {                                                                // the hint and the reset button, and the canvas's reach, follow the turn (touched only when something changes)
     var y = hand.ty - Math.round(hand.ty / (2 * Math.PI)) * 2 * Math.PI, isAway = Math.abs(y) > 12 * D2R || Math.abs(hand.tp) > 8 * D2R;
-    if (isAway !== away && resetBtn) {
-      away = isAway; resetBtn.hidden = !away; ui.classList.toggle('away', away);
-      if (!away && document.activeElement === resetBtn && orbit) orbit.focus();
-    }
+    if (isAway !== away && ui) { away = isAway; showReset(away); ui.classList.toggle('away', away); }
     if (!explored && hand.moved > 20 * D2R) { explored = true; ui && ui.classList.add('explored'); try { localStorage.setItem('it-hero-turned', '1'); } catch (err) {} }
     if (wide && !away && settled() && Math.abs(hand.yaw) + Math.abs(hand.pitch) < 2e-4) { hand.yaw = hand.ty = hand.pitch = hand.tp = hand.vy = hand.vp = 0; layout(false); place(); }   // home again: the canvas goes back to the usual reach
   }
@@ -568,9 +581,7 @@ TAIL = r'''
     stage.addEventListener('pointerup', end); stage.addEventListener('pointercancel', end); stage.addEventListener('lostpointercapture', end);
     stage.addEventListener('click', function (e) { if (noClick) { e.preventDefault(); e.stopPropagation(); noClick = false; } }, true);
     stage.addEventListener('dblclick', function (e) { if (glassAt(e.clientX, e.clientY) && !onCopy(e.clientX, e.clientY, COPY)) home(); });   // a double-click on the glass also brings it home
-    if (resetBtn) resetBtn.addEventListener('click', home);
-    if (orbit) { orbit.hidden = false; orbit.addEventListener('keydown', keys); }
-    if (ui) { ui.hidden = false; if (explored) ui.classList.add('explored'); requestAnimationFrame(function () { ui.classList.add('ready'); }); }
+    buildUI(); if (explored) ui.classList.add('explored'); requestAnimationFrame(function () { if (ui) ui.classList.add('ready'); });
     window.addEventListener('scroll', function () { var y = window.pageYOffset; SR = null; if (ui) ui.classList.toggle('gone', y > 40); if (limStale && y <= 5) limits(); }, { passive: true });
     document.addEventListener('visibilitychange', function () { setRunning(true); });
     if (window.MutationObserver) new MutationObserver(function () { setRunning(true); }).observe(media, { attributes: true, attributeFilter: ['class'] });

@@ -4,7 +4,9 @@
    library). Nothing is drawn outside the glass itself, so the still picture has clean edges.
    Phones, low-power devices and "reduce motion" keep that still picture; the labels and the
    two loops still respond there.
-   (An earlier titanium-and-chrome version is kept in ../infinitytech-brand/sculpture-titanium.) */
+   The glass was lifted on 30 November 2026 to sit with the hero's (a lighter royal-blue body, less darkening where it
+   is thick, the bevel line kept only where it catches a light, stronger reflections of the same lights); the shape,
+   the hue and the composition are unchanged. (An earlier titanium-and-chrome version is kept in ../infinitytech-brand/sculpture-titanium.) */
 (function () {
   'use strict';
 
@@ -148,7 +150,7 @@
     return 'precision highp float;' +
       'uniform float uTime;uniform float uLife;uniform float uPass;uniform vec2 uAct;' +
       'varying vec3 vPos;varying vec3 vNor;varying vec3 vDat;varying vec3 vFace;' +
-      'const vec3 DEEP=vec3(0.0016,0.011,0.075);const vec3 MID=vec3(0.008,0.075,0.56);const vec3 BRIGHT=vec3(0.055,0.26,1.0);const vec3 CYAN=vec3(0.08,0.42,1.0);' +
+      'const vec3 DEEP=vec3(0.0029,0.0198,0.1350);const vec3 MID=vec3(0.0152,0.1425,1.0000);const vec3 BRIGHT=vec3(0.055,0.26,1.0);const vec3 CYAN=vec3(0.08,0.42,1.0);' +
       'const vec3 FOCUS=' + v3(norm([0.5, -0.5, 0.7])) + ';const vec3 KEYD=' + v3(norm(KEY)) + ';' +
       'float card(vec3 d,vec3 c,vec3 ax,vec3 ay,vec2 h,float s){float dc=dot(d,c);vec2 p=vec2(dot(d,ax),dot(d,ay))/max(dc,0.001);vec2 e=smoothstep(h+s,h-s,abs(p));return e.x*e.y*step(0.0,dc);}' +
       'vec3 env(vec3 d,float s){vec3 c=vec3(0.0,0.004,0.013);' + cards + 'return c;}' +
@@ -164,11 +166,11 @@
       'float path=mix(1.0/max(ndf,0.3),2.4,wall);float thick=smoothstep(1.0,3.0,path);float core=1.0-0.74*(1.0-smoothstep(0.0,0.78,xb))*(1.0-wall);float dgf=1.0+0.16*clamp((vPos.z+6.9)/0.9,-1.0,1.0);' +                                                      // how much glass the eye looks through: the thin way through a face, the long way through a side
       'float lit=mix(0.16,1.0+0.46,smoothstep(-0.25,0.85,dot(N,KEYD)));' +                                                                 // lit by the key on one side, left in shadow on the other
       'if(uPass<0.5){vec3 R=reflect(-V,-N);' +                                                                                                // the far surface, seen through the band
-      'c=(env(R,0.1)*vec3(0.1,0.32,1.0)*0.2+mix(DEEP,MID,0.05+0.6*edge)*0.55*life*mix(1.0,0.34,thick)*core+BRIGHT*line*0.6*life)*ao*dgf;a=0.7+0.2*thick;}' +
+      'c=(env(R,0.1)*vec3(0.1,0.32,1.0)*0.2+mix(DEEP,MID,0.05+0.6*edge)*0.55*life*mix(1.0,0.6000,thick)*core+BRIGHT*line*0.3300*life)*ao*dgf;a=0.7+0.2*thick;}' +
       'else{vec3 R=reflect(-V,N);float fr=0.04+0.96*pow(1.0-ndv,5.0);' +                                                                       // the near surface: clear across the face, deeper where the glass is thick, sharp reflections
-      'vec3 spec=env(R,0.01)*(fr*0.9*sfade+0.07);float foc=pow(max(dot(N,FOCUS),0.0),10.0);float rim=pow(1.0-ndv,3.0);float lsel=mix(1.0,clamp(dot(env(R,0.12),vec3(0.3,0.4,0.3))*3.0,0.0,1.7),0.6);' +
+      'vec3 spec=env(R,0.01)*(fr*1.4400*sfade+0.1120);float foc=pow(max(dot(N,FOCUS),0.0),10.0);float rim=pow(1.0-ndv,3.0);float lsel=mix(1.0,clamp(dot(env(R,0.12),vec3(0.3,0.4,0.3))*3.0,0.0,1.7),0.6);' +
       'vec3 Nb=normalize(N-2.0*dot(N,Fc)*Fc);vec3 spec2=env(reflect(-V,Nb),0.06)*vec3(0.3,0.45,1.0)*(1.0-fr)*0.06;' +                     // the same lights met again on the far face of the glass
-      'vec3 body=mix(DEEP,MID,0.1+0.72*edge+0.36*wall+0.25*line+0.1*smoothstep(0.2,0.7,xb)*(1.0-smoothstep(0.72,0.85,xb)))*lit*mix(1.0,0.34,thick)*core+BRIGHT*(foc*0.06+line*0.42*lsel+wall*0.08)*life*lit+CYAN*rim*0.15*life*sfade+vec3(0.64,0.83,1.0)*(pow(1.0-ndv,6.0)*0.1*mix(1.0,lit,1.0)*sfade+line*0.27*lit*lsel);' +
+      'vec3 body=mix(DEEP,MID,0.1+0.72*edge+0.36*wall+0.25*line+0.1*smoothstep(0.2,0.7,xb)*(1.0-smoothstep(0.72,0.85,xb)))*lit*mix(1.0,0.6000,thick)*core+BRIGHT*(foc*0.06+line*0.2310*lsel+wall*0.08)*life*lit+CYAN*rim*0.15*life*sfade+vec3(0.64,0.83,1.0)*(pow(1.0-ndv,6.0)*0.1*mix(1.0,lit,1.0)*sfade+line*0.1485*lit*lsel);' +
       'c=(body*dgf+spec2)*ao+spec*mix(1.0,ao,1.0);a=clamp(mix(0.9,0.55,(1.0-smoothstep(0.15,0.5,prox))*smoothstep(0.45,0.85,ndv))+0.3*thick+0.45*edge+0.3*line+foc*0.2+dot(spec,vec3(0.33)),0.0,1.0);}' +
       'gl_FragColor=vec4(pow(aces(c),vec3(0.4545)),a);}';
   }
