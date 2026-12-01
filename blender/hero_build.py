@@ -44,11 +44,13 @@ GLASS = dict(
     # the studio
     front=1.0, back=0.0,        # the sheets in front (reflections) and sheets behind the sculpture (none in this version)
     amb=1.5,                    # the dark of the room, seen through the glass where no sheet is
+    rnorm=2.0,                  # reflections on surfaces seen face-on (real glass: faint; 3.4 made a cloudy sheen) ...
     refl=3.4,                   # reflections on the near surface (the glass and its clear coat together)
     inner=0.8,                  # the same sheets met again on the inside of the far wall
     travel=0.0,                 # the soft light that travels round the loop (0 = none)
     # the estimate of the path inside
     maxlen=1.1,                 # the longest path through the glass that is believed (the estimate fails at grazing angles)
+    rim=0.55,                   # where the softbox's soft rim begins (higher = a crisper edge)
     flat=1.0, flatk=0.55,       # the big overhead light: 0 = a soft cone (smears), 1 = a softbox with a soft but defined edge; flatk scales its strength to match
     behind=1.0,                 # how clearly the further strand shows through the nearer one where they cross
     edge=0.2,                   # the last sliver of the outline (where the surface is seen this edge-on) fades out smoothly: no pixel steps along it as it moves
@@ -114,7 +116,7 @@ BACKF = ("precision highp float;uniform float uZN;varying vec3 vPos;varying vec3
 FRONTF = ("precision highp float;uniform float uTime;uniform float uLife;uniform vec2 uAct;uniform vec2 uRes;uniform float uBehind;uniform float uLin;uniform vec4 uWin;uniform float uZN;uniform vec3 uShift;uniform mat4 uVP;uniform sampler2D tBack;uniform sampler2D tScene;"
  "varying vec3 vPos;varying vec3 vNor;varying vec3 vDat;"
  "const vec3 SIGMA=%(SIGMA)s;const vec3 TINT=%(TINT)s;"
- "float sheetF(vec3 o,vec3 d,vec3 c,vec3 n,vec3 ax,vec3 ay,vec2 h,float pw,float fl){float dn=dot(d,n);dn=abs(dn)<0.0001?0.0001:dn;float t=dot(c+uShift-o,n)/dn;vec3 q=o+d*t-c-uShift;float r=length(vec2(dot(q,ax),dot(q,ay))/h);return mix(pow(max(1.0-r,0.0),pw),1.0-smoothstep(0.55,1.0,r),fl)*step(0.0,t);}"
+ "float sheetF(vec3 o,vec3 d,vec3 c,vec3 n,vec3 ax,vec3 ay,vec2 h,float pw,float fl){float dn=dot(d,n);dn=abs(dn)<0.0001?0.0001:dn;float t=dot(c+uShift-o,n)/dn;vec3 q=o+d*t-c-uShift;float r=length(vec2(dot(q,ax),dot(q,ay))/h);return mix(pow(max(1.0-r,0.0),pw),1.0-smoothstep(%(rim)s,1.0,r),fl)*step(0.0,t);}"
  "float sheet(vec3 o,vec3 d,vec3 c,vec3 n,vec3 ax,vec3 ay,vec2 h,float pw){float dn=dot(d,n);dn=abs(dn)<0.0001?0.0001:dn;float t=dot(c+uShift-o,n)/dn;vec3 q=o+d*t-c-uShift;vec2 p=vec2(dot(q,ax),dot(q,ay))/h;return pow(max(1.0-length(p),0.0),pw)*step(0.0,t);}"
  "vec3 envR(vec3 o,vec3 d){vec3 c=%(AMB)s;%(front)sreturn c;}"                                                                  # what a reflection sees: the dark room and the sheets in front
  "vec3 envT(vec3 o,vec3 d){vec3 c=envR(o,d);%(back)sreturn c;}"                                                                   # what a ray through the glass ends on: those, and the sheets behind
@@ -135,7 +137,7 @@ FRONTF = ("precision highp float;uniform float uTime;uniform float uLife;uniform
  "vec3 tr=exp(-SIGMA*len*(1.0+sd*%(sidelen)s))*TINT;"                                                                                          # what the sapphire lets through over that distance
  "float px=fract(vDat.x-uTime*0.028)-0.5;float trav=exp(-px*px*55.0)*uLife*%(travel)s;"
   "vec3 e=vec3(0.0);%(glow)svec3 scat=e*TINT*(1.0-exp(-len*%(sc)s))*(1.0+trav*3.0)*%(scatter)s;"                                   # light scattered inside the glass: every sheet lights the body a little, wrapped round it
- "float F=%(F0)s+(1.0-%(F0)s)*pow(1.0-ndv,5.0);vec3 refl=envR(vPos,reflect(I,N))*%(refl)s;"
+ "float F=%(F0)s+(1.0-%(F0)s)*pow(1.0-ndv,5.0);vec3 refl=envR(vPos,reflect(I,N))*mix(%(rnorm)s,%(refl)s,(1.0-ndv)*(1.0-ndv));"
  "float fb=%(F0)s+(1.0-%(F0)s)*pow(1.0-max(dot(T,-Nb),0.0),5.0);vec3 inner=envR(vPos,reflect(T,-Nb)*vec3(1.0,1.0,-1.0))*fb*tr*tr*%(inner)s;"   # the sheets in front met again on the inside of the far wall
  "vec3 c=refl*F+(behind*tr*mix(vec3(1.0),exp(-SIGMA*%(tirlen)s),tir)+scat+inner)*(1.0-F);"
  "if(uLin>0.5){gl_FragColor=vec4(sqrt(clamp(c*0.25,0.0,1.0)),1.0);}else{float ea=smoothstep(0.0,%(edge)s,ndv);gl_FragColor=vec4(tone(c*%(expo)s)*ea,ea);}}") % P
