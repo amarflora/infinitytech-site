@@ -8,9 +8,16 @@ only the pictures in `img/` and the script `hero3d.js` that these files produce.
   light is a soft-edged sheet, so nothing reflects as a hard white line), the backdrop and the camera. Options are
   listed at the top of the file.
 - `infinity-hero.blend` is that scene saved, to open and adjust by hand.
-- `render_site_stills.sh` renders every picture the site uses: three framings (wide in two sizes, nearer 4:3, upright),
-  the link-preview picture and a lossless master. About four minutes on Apple silicon.
-- `hero-glass-master-2880.png` is the lossless wide still.
+- `hero_stills.py` makes the hero's four first-frame stills in `img/` (wide in two sizes, nearer 4:3, upright) from the
+  live sculpture itself: it opens the page in headless Chrome at exactly each picture's shape, hides everything but the
+  glass and the page's own backdrop, holds the sculpture at rest and saves the window as WebP. The still that loads
+  first and the live glass that takes over from it are then the same material (measured: within 1 to 2 levels of 255
+  over the sculpture at four screen sizes), so the hand-over cannot be seen. Serve the site first; needs a GPU.
+- `render_site_stills.sh` renders the Blender (Cycles) pictures: the same three framings, the link-preview picture
+  `og-glass.jpg` (still used) and a lossless master. About four minutes on Apple silicon. Until 1 December 2026 the
+  hero stills were these renders; the live glass has since moved on (see "The glass"), so only `og-glass.jpg` is
+  taken from here now.
+- `hero-glass-master-2880.png` is the lossless wide Blender still (material a).
 - `hero_build.py` writes `../hero3d.js`: the same sculpture drawn live in the visitor's browser (WebGL), from the
   Blender scene's camera, with the scene's lights at their real places, so the live picture takes over from the still
   without a jump. It takes the shape straight out of `../sculpture.js`.
@@ -23,19 +30,29 @@ Made with Blender 5.3 on Apple silicon (Metal).
 ## Remaking the pictures and the live script
 
 ```
-./blender/render_site_stills.sh out
-cp out/hero-glass*.webp out/og-glass.jpg img/
-python3 blender/hero_build.py
+python3 blender/hero_build.py                      # hero3d.js, with the glass numbers at the top of the script
+python3 -m http.server 8790 &                      # from the site folder
+python3 blender/hero_stills.py http://localhost:8790/index.html out
+cp out/hero-glass*.webp img/
 ```
+
+The link-preview picture still comes from Blender: `./blender/render_site_stills.sh out`, then copy `out/og-glass.jpg`.
 
 Then give the pages a new asset version tag (`?v=`), as the main README describes.
 
 ## The glass
 
 The scene holds three versions of the material (`--mat a | b | c`), rendered from one camera and one exposure for
-comparison. The site uses **a**: a strongly blue surface with light scattering inside, so the whole body glows evenly.
-**b** is clear optical sapphire lit through from behind (truer optics, but its thick parts go near black and read as
-too dark on the page); **c** is b with a silver-blue coat.
+comparison. The Blender stills use **a**: a strongly blue surface with light scattering inside, so the whole body glows
+evenly. **b** is clear optical sapphire lit through from behind (truer optics, but its thick parts go near black and
+read as too dark on the page); **c** is b with a silver-blue coat.
+
+The live glass (`hero_build.py`) is now its own, bolder than **a** (1 December 2026, "V3"): dense optical glass
+(refractive index 1.6), its blue coming from absorption by the length of glass crossed (density 18) under a light
+surface tint, little internal glow (scatter 0.4), lit from behind as well as in front (the studio's back sheets on,
+`back` 1), the further strand shown more clearly through the nearer one (`behind` 1.6) and a higher exposure (0.82).
+Thin glass stays clear and bright, thick glass and the crossing go deep, and the outline catches the light behind it.
+Because the stills are now taken from the live glass, the two cannot drift apart.
 
 The studio was lightened once: the first hero's backdrop fell to near black and the page read as too dark. The current
 defaults are `--exposure 0.3 --bgfoot 2.2 --bgtop 3.2 --amb 2.5`; the first hero was `--exposure 0 --bgfoot 1 --bgtop 1 --amb 1`.
@@ -49,8 +66,9 @@ glass, followed to the far surface (drawn first into a buffer, so its place and 
 by the glass it crossed, bent out again, and ends on one of the studio's sheets or the dark of the room. Light
 scattered inside makes the body glow, more where the glass is thicker. The rear strand is drawn first and is seen,
 bent, through the near one where they cross. The result goes to the screen through the same view transform as the
-still (AgX). The live picture was then matched to the still by measurement (mean colour and brightness percentiles
-over the sculpture), not by eye alone.
+still (AgX). The live picture was first matched to the Blender still by measurement (mean colour and brightness
+percentiles over the sculpture), not by eye alone; since 1 December 2026 the stills are taken from the live picture
+instead (`hero_stills.py`).
 
 Motion is one loop on one clock and one orientation: (idle sway + pointer turn) . (the visitor's own turn) . (the hero's
 angle). The visitor turns it by dragging on the glass, with no button or mode; see the main README for the details. The
