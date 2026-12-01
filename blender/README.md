@@ -52,5 +52,8 @@ bent, through the near one where they cross. The result goes to the screen throu
 still (AgX). The live picture was then matched to the still by measurement (mean colour and brightness percentiles
 over the sculpture), not by eye alone.
 
-Motion is one loop on one clock: a slow idle sway (about 4 degrees side to side over 28 seconds, 2 up and down over
-25) plus a turn towards the pointer (up to about 6 and 3 degrees) through a critically damped spring.
+Motion is one loop on one clock: a slow idle ellipse (about 5 degrees side to side and 2 up and down, once every 30
+seconds) plus a turn towards the pointer (up to about 11 and 5 degrees) through a critically damped spring, held softly
+clear of the headline where the screen puts the two close together. The visitor can also switch on "Turn it in 3D" and
+turn it all the way round by hand (see the main README). The checking hooks on `.hero-media.hero3d` (`state`, `still`,
+`advance`, `at`, `reach`, `points`, `copy`, `soft`, `crosses`, `cross`) are for tests and recordings only.

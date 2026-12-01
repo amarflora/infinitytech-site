@@ -1476,3 +1476,39 @@ html.hero-go .hero-caps { opacity: 1; transform: none; }
 .clients { padding-bottom: clamp(56px, 6vw, 88px); }
 .clients .head { margin-bottom: clamp(28px, 3.4vw, 46px); }
 .clients .head p { margin-top: 14px; }
+
+/* ==========================================================================
+   Turning the hero's sculpture by hand
+   hero3d.js shows this control only where the live sculpture runs, and does
+   all the turning. Nothing here moves the sculpture.
+   ========================================================================== */
+.hero-turn {
+  position: absolute; z-index: 3; right: 76px; bottom: calc(clamp(36px, 6.5vh, 72px) - 7px);
+  display: flex; flex-direction: column; align-items: flex-end; gap: 10px;
+  opacity: 0; transition: opacity .8s var(--ease) .5s;
+}
+.hero-turn[hidden] { display: none; }
+.hero-turn.ready { opacity: 1; }
+.hero-turn.away { opacity: 0; pointer-events: none; transition-delay: 0s; transition-duration: .3s; }
+.hero-turn-row { display: flex; gap: 8px; }
+.hero-turn button {
+  display: inline-flex; align-items: center; gap: 9px; padding: 9px 16px; border-radius: 999px;
+  font: inherit; font-size: 13.5px; font-weight: 600; letter-spacing: .02em; line-height: 1.2; color: rgba(255, 255, 255, .86);
+  background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .22); cursor: pointer;
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  transition: background-color .25s, border-color .25s, color .25s;
+}
+.hero-turn button:hover { color: #fff; background: rgba(255, 255, 255, .13); border-color: rgba(255, 255, 255, .4); }
+.hero-turn button:focus-visible { outline: 2px solid #8fdcfa; outline-offset: 3px; }
+.hero-turn-btn { padding-left: 12px; }
+.hero-turn svg { width: 18px; height: 18px; flex: none; }
+.hero-turn:not(.on) .hero-turn-reset, .hero-turn:not(.on) .hero-turn-hint, .hero-turn:not(.on) .t-on, .hero-turn.on .t-off { display: none; }
+.hero-turn-hint { margin: 0; font-size: 13px; letter-spacing: .01em; color: rgba(255, 255, 255, .72); }
+.hero-stage.turning { cursor: grab; touch-action: pan-y; -webkit-user-select: none; user-select: none; }
+.hero-stage.turning.dragging { cursor: grabbing; }
+.hero-stage.turning .hero-inner, .hero-stage.turning .hero-turn { cursor: auto; }
+/* where a full turn would cross the words, they step back while the sculpture is turned */
+.hero-stage.turn-solo .hero-inner { opacity: 0; pointer-events: none; transition: opacity .45s var(--ease); }
+.hero-stage.turn-back .hero-inner { transition: opacity .6s var(--ease); }
+.hero-stage.turn-solo .scroll-cue { opacity: 0; transition: opacity .45s var(--ease); }
+@media (prefers-reduced-motion: reduce) { .hero-turn { display: none !important; } }
