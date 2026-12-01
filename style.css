@@ -89,7 +89,7 @@ html.pin .hero-stage { position: sticky; top: 0; }
 .hero-media {
   position: fixed; inset: 0; z-index: -2; overflow: hidden;
   /* the Blender still's own background, colour for colour, so nothing changes behind the glass when the live sculpture takes over from the still */
-  background: linear-gradient(180deg, #000203 0%, #00020a 12.5%, #00050f 25%, #010715 37.5%, #010a19 50%, #020d1e 62.5%, #031020 75%, #041324 87.5%, #031528 100%);
+  background: linear-gradient(180deg, #020a1a 0%, #031124 12.5%, #05172c 25%, #061c34 37.5%, #09213b 50%, #0a2542 62.5%, #0d2948 75%, #0e2d4e 87.5%, #103153 100%);
 }
 .hero-media picture { display: contents; }
 /* The still (a Blender render) loads first. On capable screens hero3d.js then draws the same sculpture live on the canvas,
@@ -115,9 +115,9 @@ html.intro .hero-base { animation-delay: 3.5s; }   /* after the logo intro clear
 .hero-media::after {
   content: ""; position: absolute; inset: 0;
   background:
-    linear-gradient(90deg, rgba(4, 7, 13, .5) 0%, rgba(4, 7, 13, .22) 38%, rgba(4, 7, 13, 0) 58%),   /* a little darker on the side the words are on */
-    linear-gradient(180deg, rgba(4, 7, 13, .45) 0%, rgba(4, 7, 13, 0) 20%, rgba(4, 7, 13, 0) 68%, rgba(4, 7, 13, .8) 100%),
-    rgba(7, 11, 24, var(--shade, 0));
+    linear-gradient(90deg, rgba(3, 10, 26, .34) 0%, rgba(3, 10, 26, .14) 38%, rgba(3, 10, 26, 0) 58%),   /* a little darker on the side the words are on */
+    linear-gradient(180deg, rgba(3, 10, 26, .3) 0%, rgba(3, 10, 26, 0) 20%, rgba(3, 10, 26, 0) 68%, rgba(3, 10, 26, .5) 100%),
+    rgba(7, 17, 37, var(--shade, 0));
 }
 .hero-inner {
   width: 100%; padding-bottom: 12vh;
@@ -526,7 +526,7 @@ html.intro .intro-screen.out { animation: intro-out .8s ease forwards; pointer-e
     left: 0; top: 0; bottom: auto; height: 58%; object-position: 50% 30%;
     -webkit-mask-image: linear-gradient(180deg, #000 76%, transparent 100%); mask-image: linear-gradient(180deg, #000 76%, transparent 100%);
   }
-  .hero-media::after { background: linear-gradient(180deg, rgba(4, 7, 13, .5) 0%, rgba(4, 7, 13, 0) 15%, rgba(4, 7, 13, 0) 30%, rgba(4, 7, 13, .8) 52%, rgba(4, 7, 13, .9) 100%), rgba(7, 11, 24, var(--shade, 0)); }
+  .hero-media::after { background: linear-gradient(180deg, rgba(3, 10, 26, .36) 0%, rgba(3, 10, 26, 0) 15%, rgba(3, 10, 26, 0) 30%, rgba(3, 10, 26, .62) 52%, rgba(3, 10, 26, .72) 100%), rgba(7, 17, 37, var(--shade, 0)); }
   .hero .lead { margin-top: 18px; }
   .hero .cta-row { margin-top: 26px; gap: 10px; }
   .hero .cta-row .btn, .page-hero .cta-row .btn { flex: 1 1 100%; }
@@ -585,14 +585,14 @@ html.intro .intro-screen.out { animation: intro-out .8s ease forwards; pointer-e
 }
 @media (min-width: 641px) and (max-aspect-ratio: 1/1) {
   .hero-media img { object-position: 50% 12%; }
-  .hero-media::after { background: linear-gradient(180deg, rgba(4, 7, 13, .45) 0%, rgba(4, 7, 13, 0) 14%, rgba(4, 7, 13, 0) 40%, rgba(4, 7, 13, .78) 62%, rgba(4, 7, 13, .9) 100%), rgba(7, 11, 24, var(--shade, 0)); }
+  .hero-media::after { background: linear-gradient(180deg, rgba(3, 10, 26, .32) 0%, rgba(3, 10, 26, 0) 14%, rgba(3, 10, 26, 0) 40%, rgba(3, 10, 26, .6) 62%, rgba(3, 10, 26, .72) 100%), rgba(7, 17, 37, var(--shade, 0)); }
   .hero-stage .lead { max-width: 560px; }
 }
 /* Short phones: the words reach up into the picture, so it is smaller and calmer behind them. */
 @media (max-width: 640px) and (max-height: 740px) {
   .hero-stage .kicker { display: none; }
   .hero-media img { height: 46%; }
-  .hero-media::after { background: linear-gradient(180deg, rgba(4, 7, 13, .5) 0%, rgba(4, 7, 13, .2) 12%, rgba(4, 7, 13, .62) 26%, rgba(4, 7, 13, .9) 46%), rgba(7, 11, 24, var(--shade, 0)); }
+  .hero-media::after { background: linear-gradient(180deg, rgba(3, 10, 26, .36) 0%, rgba(3, 10, 26, .14) 12%, rgba(3, 10, 26, .5) 26%, rgba(3, 10, 26, .72) 46%), rgba(7, 17, 37, var(--shade, 0)); }
 }
 .hero-stage.txt-off .hero-inner { visibility: hidden; }
 
@@ -802,22 +802,22 @@ html.lite .sheet { transform: none; }
    Layout: a short list under the picture; from 1100px the two callouts stand
    left and right of the glass, joined to their lit points by a fine line.
    ========================================================================== */
-.over-dark::before { background: #05080f; height: 2px; }   /* the hairline that hides the join with the hero: dark here, because a dark band comes first */
+.over-dark::before { background: #071125; height: 2px; }   /* the hairline that hides the join with the hero: dark here, because a dark band comes first */
 .sig {
   position: relative; overflow: hidden; color: #98a2b6;
   background:
     linear-gradient(104deg, rgba(40, 110, 255, 0) 56%, rgba(40, 110, 255, .05) 71%, rgba(40, 110, 255, 0) 88%),   /* a shaft of light crossing from the right */
     radial-gradient(44% 46% at 50% 62%, rgba(28, 88, 196, .2), rgba(28, 88, 196, 0) 72%),                          /* the light the glass throws */
     radial-gradient(54% 44% at 12% 4%, rgba(46, 78, 160, .1), rgba(46, 78, 160, 0) 70%),                           /* a second, fainter light, high and to the left */
-    radial-gradient(120% 92% at 50% 54%, #071226 0%, #040812 56%, #020409 100%);                                    /* dark navy falling away to near black */
+    radial-gradient(120% 92% at 50% 54%, #0b1d3a 0%, #071328 56%, #040b18 100%);                                    /* navy falling away to a darker navy (lifted with the hero: the first version fell to near black and read as too dark) */
 }
 .sig::before {   /* picks up the navy the hero ends on, so the two meet without a seam */
   content: ""; position: absolute; left: 0; right: 0; top: 0; height: 240px; pointer-events: none;
-  background: linear-gradient(180deg, #070b18, rgba(7, 11, 24, 0));
+  background: linear-gradient(180deg, #071125, rgba(7, 17, 37, 0));
 }
 .sig::after {   /* the light settles to one even dark before the white pages rise over it */
   content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 150px; pointer-events: none;
-  background: linear-gradient(180deg, rgba(3, 5, 9, 0), #030509);
+  background: linear-gradient(180deg, rgba(4, 10, 21, 0), #040a15);
 }
 .sig-grid { position: relative; z-index: 1; padding-top: clamp(84px, 9vw, 112px); padding-bottom: calc(clamp(28px, 4vw, 52px) + 44px); }   /* the last 44px sit under the rounded top of the next section */
 .sig-copy { position: relative; z-index: 4; max-width: 760px; margin: 0 auto; text-align: center; }
@@ -1071,12 +1071,12 @@ main:focus { outline: none; }
    to the light pages once; one family of darks; service cards with a little
    evidence in them; and the two real apps staged on the home page.
    ========================================================================== */
-:root { --night-1: #04070d; --night-2: #071120; --night-3: #0a1830; }
+:root { --night-1: #060c18; --night-2: #0a172b; --night-3: #0d1f3c; }   /* lifted a little with the hero (they were #04070d, #071120, #0a1830) */
 
 /* ---------- The opening chapter ---------- */
 .statement {
   position: relative; padding: clamp(48px, 6vw, 84px) 0 calc(clamp(72px, 8vw, 112px) + 44px);
-  background: radial-gradient(60% 80% at 24% 100%, rgba(28, 88, 196, .13), rgba(28, 88, 196, 0) 72%), linear-gradient(180deg, #030509 0%, var(--night-2) 100%);
+  background: radial-gradient(60% 80% at 24% 100%, rgba(28, 88, 196, .13), rgba(28, 88, 196, 0) 72%), linear-gradient(180deg, #040a15 0%, var(--night-2) 100%);
 }
 .statement p { color: #f4f7fb; }
 .statement p span { color: rgba(255, 255, 255, .26); }
@@ -1098,7 +1098,7 @@ main:focus { outline: none; }
 .sheet-wrap-dark { background: var(--night-3); }
 .pillar-data { background: radial-gradient(520px 340px at 85% 100%, rgba(34, 150, 240, .15), transparent 70%), linear-gradient(160deg, #081122, #0f2150); }
 .pillar-apps { background: radial-gradient(520px 380px at 20% 110%, rgba(64, 104, 220, .2), transparent 70%), linear-gradient(160deg, #0a1226, #12235a); }
-.foot { background: #05080f; }
+.foot { background: #070c17; }
 
 /* ---------- Service cards: two sizes, and three small pictures of the work ---------- */
 .cards { grid-template-columns: repeat(6, minmax(0, 1fr)); }
