@@ -104,12 +104,12 @@ VERT = ("attribute vec3 aPos;attribute vec3 aNor;attribute vec3 aDat;uniform mat
         "varying vec3 vPos;varying vec3 vNor;varying vec3 vDat;"
         "void main(){vec3 p=uRot*aPos+uOff;vPos=p;vNor=uRot*aNor;vDat=aDat;gl_Position=uVP*vec4(p,1.0);}")
 # the far surface of a strand: which way it faces and how far away it is, kept for the near surface to use
-BACKF = ("precision highp float;varying vec3 vPos;varying vec3 vNor;varying vec3 vDat;"
-         "void main(){vec3 N=normalize(vNor);float d=clamp((-vPos.z-%(ZN)s)/%(ZS)s,0.0,0.9999)*255.0;gl_FragColor=vec4(N.xy*0.5+0.5,floor(d)/255.0,fract(d));}") % P
-FRONTF = ("precision highp float;uniform float uTime;uniform float uLife;uniform vec2 uAct;uniform vec2 uRes;uniform float uBehind;uniform float uLin;uniform vec4 uWin;uniform mat4 uVP;uniform sampler2D tBack;uniform sampler2D tScene;"
+BACKF = ("precision highp float;uniform float uZN;varying vec3 vPos;varying vec3 vNor;varying vec3 vDat;"
+         "void main(){vec3 N=normalize(vNor);float d=clamp((-vPos.z-uZN)/%(ZS)s,0.0,0.9999)*255.0;gl_FragColor=vec4(N.xy*0.5+0.5,floor(d)/255.0,fract(d));}") % P
+FRONTF = ("precision highp float;uniform float uTime;uniform float uLife;uniform vec2 uAct;uniform vec2 uRes;uniform float uBehind;uniform float uLin;uniform vec4 uWin;uniform float uZN;uniform vec3 uShift;uniform mat4 uVP;uniform sampler2D tBack;uniform sampler2D tScene;"
  "varying vec3 vPos;varying vec3 vNor;varying vec3 vDat;"
  "const vec3 SIGMA=%(SIGMA)s;const vec3 TINT=%(TINT)s;"
- "float sheet(vec3 o,vec3 d,vec3 c,vec3 n,vec3 ax,vec3 ay,vec2 h,float pw){float dn=dot(d,n);dn=abs(dn)<0.0001?0.0001:dn;float t=dot(c-o,n)/dn;vec3 q=o+d*t-c;vec2 p=vec2(dot(q,ax),dot(q,ay))/h;return pow(max(1.0-length(p),0.0),pw)*step(0.0,t);}"
+ "float sheet(vec3 o,vec3 d,vec3 c,vec3 n,vec3 ax,vec3 ay,vec2 h,float pw){float dn=dot(d,n);dn=abs(dn)<0.0001?0.0001:dn;float t=dot(c+uShift-o,n)/dn;vec3 q=o+d*t-c-uShift;vec2 p=vec2(dot(q,ax),dot(q,ay))/h;return pow(max(1.0-length(p),0.0),pw)*step(0.0,t);}"
  "vec3 envR(vec3 o,vec3 d){vec3 c=%(AMB)s;%(front)sreturn c;}"                                                                  # what a reflection sees: the dark room and the sheets in front
  "vec3 envT(vec3 o,vec3 d){vec3 c=envR(o,d);%(back)sreturn c;}"                                                                   # what a ray through the glass ends on: those, and the sheets behind
   # the view transform: AgX (as the Blender still's), so a very bright blue runs towards a lighter blue instead of staying electric
@@ -118,7 +118,7 @@ FRONTF = ("precision highp float;uniform float uTime;uniform float uLife;uniform
  "x=15.5*x4*x2-40.14*x4*x+31.96*x4-6.868*x2*x+0.4298*x2+0.1191*x-0.00232;"
  "x=mat3(1.19687900512017,-0.0528968517574562,-0.0529716355144438,-0.0980208811401368,1.15190312990417,-0.0980434501171241,-0.0990297440797205,-0.0989611768448433,1.15107367264116)*x;return clamp(x,0.0,1.0);}"
  "void main(){vec3 N=normalize(vNor);vec3 I=normalize(vPos);float ndv=max(dot(N,-I),0.0);vec2 uv=gl_FragCoord.xy/uRes;"
- "vec4 b0=texture2D(tBack,uv);float has0=step(b0.b+b0.a,1.99);float tz=mix(0.13,max(%(ZN)s+(b0.b*255.0+b0.a)/255.0*%(ZS)s+vPos.z,0.0),has0);"    # glass along the line of sight: from this surface to the far one
+ "vec4 b0=texture2D(tBack,uv);float has0=step(b0.b+b0.a,1.99);float tz=mix(0.13,max(uZN+(b0.b*255.0+b0.a)/255.0*%(ZS)s+vPos.z,0.0),has0);"    # glass along the line of sight: from this surface to the far one
  "vec3 T=refract(I,N,1.0/%(ior)s);float len=clamp(tz/max(-T.z,0.3),0.015,%(maxlen)s);"                                    # bent into the glass, and how far it travels inside
  "vec3 P2=vPos+T*len;vec4 q=uVP*vec4(P2,1.0);vec2 uv2=q.xy/q.w*0.5+0.5;vec4 b2=texture2D(tBack,uv2);float has2=step(b2.b+b2.a,1.99);"   # where it meets the far surface, on screen
  "vec2 nb=mix(mix(-N.xy,b0.rg*2.0-1.0,has0),b2.rg*2.0-1.0,has2);vec3 Nb=vec3(nb,-sqrt(max(1.0-dot(nb,nb),0.0)));"         # which way the far surface faces there
@@ -150,24 +150,29 @@ HEAD = '''/* Infinity Tech Inc. — the hero's sculpture, live (home page)
    rule. The colours reach the screen through the same view transform as the still (AgX), so a bright blue turns lighter
    instead of harsher. Lights are fixed and the object turns, so everything shifts with it.
 
-   Motion:   final turn = idle turn + turn that follows the pointer
-   Idle: a slow continuous sway, about 4 degrees side to side and 2 up and down, each a plain sine of the clock, so
-   there is no start, end or loop point. Pointer: up to about 6 degrees side to side and 3 up and down, towards the
-   pointer, followed with a critically damped spring (it lags, glides and settles; it cannot overshoot or shake), and
-   let go smoothly when the pointer leaves. Both are angles about the screen's own axes, added together and applied
-   once per frame, by one requestAnimationFrame loop on one clock. Nothing else moves the sculpture: no CSS animation,
-   no scroll-linked transform, no second loop. The sculpture turns about its own centre and never changes size.
+   Motion: one loop on one clock, one orientation, built the same way every frame:
+       orientation = (idle sway + pointer turn) . (the visitor's own turn) . (the hero's angle: the camera's view)
+   Idle: a slow ellipse, about 5 degrees side to side and 2 up and down, once every 28 seconds (plain sines of the
+   clock: no start, end or loop point). Pointer: up to about 9 and 4.5 degrees towards it, on a critically damped spring
+   (it lags, glides and settles; it cannot overshoot or shake), let go smoothly when the pointer leaves. Both are kept
+   softly clear of the hero's words, measured on the real text for each screen. The visitor's turn: drag on the glass
+   (no button, no mode) to turn it all the way round and to tilt it (held to 35 degrees); a throw glides on a little;
+   where it is left, it stays, and the sway carries on round it. "Reset view" (shown once it is turned well away),
+   a double-click on the glass, Home or Esc bring it back the shortest way. The keys turn it from the keyboard target over
+   the glass. The pointer turn fades out while the glass is held and back in after, so it never pulls the sculpture away.
+   Nothing else moves the sculpture: no CSS animation, no scroll-linked transform, no second loop. It turns about its
+   own centre and never changes size; the camera never moves.
 
    The clock only runs while the hero is on screen and the tab is visible, and a long gap between frames counts as a
-   short one, so nothing jumps after a pause. The still stays for: reduced motion, data saver, phones and upright
-   screens, no WebGL, and any device that cannot keep the frame rate up (the script notices and hands back to the still). */
+   short one, so nothing jumps after a pause. Reduced motion: no sway, no pointer turn, no glide; the sculpture moves only
+   while it is being turned, and nothing is drawn in between. The still stays for: data saver and low-power devices, no
+   WebGL, and any device that cannot keep the frame rate up (the script notices and hands back to the still). */
 (function () {
   'use strict';
   var media = document.querySelector('.hero-media'), stage = document.querySelector('.hero-stage'), hero = document.querySelector('.hero');
   var canvas = media && media.querySelector('.hero-canvas');
   if (!canvas || !stage || !hero) return;
   var root = document.documentElement, mq = window.matchMedia ? function (q) { return window.matchMedia(q).matches; } : function () { return false; };
-  var LIVE = '(min-width: 961px) and (min-aspect-ratio: 1001/1000)';
 
 '''
 
@@ -176,22 +181,28 @@ TAIL = r'''
   var BACKF = '@BACKF@';
   var FRONTF = '@FRONTF@';
 
-  /* ---------- The camera: the Blender scene's (infinity_hero.py), so the live picture matches the still ---------- */
-  var D2R = Math.PI / 180;
-  var CAM = { az: 55 * D2R, el: 18 * D2R, dist: 4.55, roll: -32 * D2R, tan: 18 / 38, sx: -0.205, sy: 0.02 };   // tan: half the sensor over the lens; sx, sy: lens shift
-  var Cpos = [CAM.dist * Math.sin(CAM.az) * Math.cos(CAM.el), CAM.dist * Math.sin(CAM.el), CAM.dist * Math.cos(CAM.az) * Math.cos(CAM.el)];   // in the sculpture's own axes: x right, y up, z towards the front
-  var fw = norm([-Cpos[0], -Cpos[1], -Cpos[2]]), r0 = norm(cross(fw, [0, 1, 0])), u0 = cross(r0, fw), cr = Math.cos(CAM.roll), sr = Math.sin(CAM.roll);
-  var RX = [r0[0] * cr + u0[0] * sr, r0[1] * cr + u0[1] * sr, r0[2] * cr + u0[2] * sr], UY = [-r0[0] * sr + u0[0] * cr, -r0[1] * sr + u0[1] * cr, -r0[2] * sr + u0[2] * cr], BZ = [-fw[0], -fw[1], -fw[2]];
-  var VIEW = [RX, UY, BZ];                                     // rows: the camera's right, up and backward directions
-  var OFF = [-(RX[0] * Cpos[0] + RX[1] * Cpos[1] + RX[2] * Cpos[2]), -(UY[0] * Cpos[0] + UY[1] * Cpos[1] + UY[2] * Cpos[2]), -(BZ[0] * Cpos[0] + BZ[1] * Cpos[1] + BZ[2] * Cpos[2])];   // where the sculpture's centre is, seen from the camera
+  /* ---------- The camera: the Blender scene's (infinity_hero.py), so the live picture matches the still ----------
+     The same direction round the sculpture for every picture; the upright picture (phones, upright tablets) is taken
+     from nearer, with its own lens shift. */
+  var D2R = Math.PI / 180, TAN = 18 / 38, AZ = 55 * D2R, EL = 18 * D2R, ROLL = -32 * D2R;   // TAN: half the sensor over the lens, along the picture's longer side
+  var CAMS = { wide: { dist: 4.55, sx: -0.205, sy: 0.02 }, upright: { dist: 3.25, sx: 0.04, sy: -0.06 } }, cam = CAMS.wide;
+  var dir = [Math.sin(AZ) * Math.cos(EL), Math.sin(EL), Math.cos(AZ) * Math.cos(EL)];          // from the sculpture towards the camera, in its own axes (x right, y up, z to the front)
+  var fw = [-dir[0], -dir[1], -dir[2]], r0 = norm(cross(fw, [0, 1, 0])), u0 = cross(r0, fw), cr = Math.cos(ROLL), sr = Math.sin(ROLL);
+  var RX = [r0[0] * cr + u0[0] * sr, r0[1] * cr + u0[1] * sr, r0[2] * cr + u0[2] * sr], UY = [-r0[0] * sr + u0[0] * cr, -r0[1] * sr + u0[1] * cr, -r0[2] * sr + u0[2] * cr];
+  var VIEW = [RX, UY, dir], OFF = [0, 0, -cam.dist];                                         // rows: the camera's right, up and backward; the sculpture's centre is straight ahead of it
 
-  /* What part of the Blender frame the page is showing: the still is laid over the hero with object-fit: cover, held to
-     the right. The frame is 16:10, or 4:3 on screens narrower than 3:2 (the same camera, a taller picture). */
-  function windowOf(vw, vh) {
-    var A = (vw / vh <= 1.5) ? 4 / 3 : 1.6, a = vw / vh, tx = CAM.tan, ty = tx / A, cx = 2 * tx * CAM.sx, cy = 2 * tx * CAM.sy;
-    var l = cx - tx, r = cx + tx, b = cy - ty, t = cy + ty;
-    if (a >= A) { var k = A / a; b = cy - ty * k; t = cy + ty * k; } else l = r - 2 * tx * (a / A);
-    return [l, r, b, t];
+  /* What part of the Blender frame the page shows, read from the still itself: which picture (wide, 4:3 or upright), the
+     box it fills (on phones only the upper part of the hero) and its object-position. The live picture is drawn into a
+     box with the same rules (.hero-glass), so the two lie exactly on each other at every screen size. */
+  var WIN = [-1, 1, -1, 1], BOX = null, glass = media.querySelector('.hero-glass') || canvas.parentNode;
+  function pct(s, d) { return s && /%$/.test(s) ? parseFloat(s) / 100 : d; }
+  function framing() {
+    var img = media.querySelector('.hero-art img'), b = glass.getBoundingClientRect(), A = img && img.naturalWidth ? img.naturalWidth / img.naturalHeight : 1.6, up = A < 1;
+    cam = up ? CAMS.upright : CAMS.wide; OFF[2] = -cam.dist;
+    var tx = up ? TAN * A : TAN, ty = up ? TAN : TAN / A, cx = 2 * TAN * cam.sx, cy = 2 * TAN * cam.sy, op = img ? getComputedStyle(img).objectPosition.split(' ') : [];
+    var px = pct(op[0], 1), py = pct(op[1], 0.5), a = b.width / Math.max(1, b.height), l = cx - tx, r = cx + tx, bo = cy - ty, t = cy + ty;
+    if (a >= A) { var vis = 2 * ty * A / a; t -= (2 * ty - vis) * py; bo = t - vis; } else { var vw = 2 * tx * a / A; l += (2 * tx - vw) * px; r = l + vw; }
+    WIN = [l, r, bo, t]; BOX = b;
   }
   function frustum(l, r, b, t) { var n = 1, fa = 40; return new Float32Array([2 * n / (r - l), 0, 0, 0, 0, 2 * n / (t - b), 0, 0, (r + l) / (r - l), (t + b) / (t - b), -(fa + n) / (fa - n), -1, 0, 0, -2 * fa * n / (fa - n), 0]); }
 
@@ -202,7 +213,7 @@ TAIL = r'''
     var p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, fs));
     ['aPos', 'aNor', 'aDat'].forEach(function (n, i) { gl.bindAttribLocation(p, i, n); });
     gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p) || 'link');
-    var U = {}; ['uVP', 'uRot', 'uOff', 'uTime', 'uLife', 'uAct', 'uRes', 'uBehind', 'uLin', 'uWin', 'tBack', 'tScene'].forEach(function (n) { U[n] = gl.getUniformLocation(p, n); });
+    var U = {}; ['uVP', 'uRot', 'uOff', 'uTime', 'uLife', 'uAct', 'uRes', 'uBehind', 'uLin', 'uWin', 'uZN', 'uShift', 'tBack', 'tScene'].forEach(function (n) { U[n] = gl.getUniformLocation(p, n); });
     return { p: p, U: U };
   }
   function target(fine) {                                       // a picture to draw into and read back from, with its own depth (fine: half-float, where the device can draw into one)
@@ -239,28 +250,28 @@ TAIL = r'''
     gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LESS); gl.enable(gl.CULL_FACE); gl.disable(gl.BLEND);
     return true;
   }
-  /* The canvas covers only the part of the hero the sculpture can reach in the current mode (its outline under every turn
-     the motion can give it, plus a little for the soft edge), and is drawn finer than the screen: lines of light thinner
-     than a pixel otherwise break into steps as they move. */
-  var over = 2, box = null, wide = false, WIN = null, MRECT = null, OUT = null, MAXPX = 6e6;
-  function outline() {                                          // points round the sculpture's outline, in its own axes
-    OUT = []; var rad = RT * WIDE * 1.05, i, k;
+  /* The canvas covers only the part of the box the sculpture can reach (its outline under every turn it can be given,
+     plus a little for the soft edge), and is drawn finer than the screen: lines of light thinner than a pixel otherwise
+     break into steps as they move. Until the visitor turns it by hand, only the reach of the sway and the pointer. */
+  var over = mq('(pointer: coarse)') || mq('(max-width: 960px)') ? 1 : 2, box = null, wide = false, OUT = null, CL = null, MAXPX = mq('(max-width: 960px)') ? 2.5e6 : 6e6, RAD = RT * WIDE * 1.05;
+  function outline() {                                          // points round the sculpture's outline, and along its middle, in its own axes
+    OUT = []; CL = []; var i, k;
     for (i = 0; i < NC * 4; i++) {
       var fr = frame(i / 4);
-      for (k = 0; k < 4; k++) { var d = k < 2 ? fr.W : fr.F, q = (k % 2 ? -1 : 1) * (k < 2 ? rad : RT * THIN * 1.05); OUT.push(fr.p[0] + d[0] * q, fr.p[1] + d[1] * q, fr.p[2] + d[2] * q); }
+      for (k = 0; k < 4; k++) { var d = k < 2 ? fr.W : fr.F, q = (k % 2 ? -1 : 1) * (k < 2 ? RAD : RT * THIN * 1.05); OUT.push(fr.p[0] + d[0] * q, fr.p[1] + d[1] * q, fr.p[2] + d[2] * q); }
     }
+    for (i = 0; i < NC * 8; i++) { var p = frame(i / 8).p; CL.push(p[0], p[1], p[2]); }
   }
-  function orient(yaw, pitch, R) {                              // the turn is about the screen's own axes (yaw about its upright, then pitch about its level), after the camera's view
-    var cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch), c;
-    for (c = 0; c < 3; c++) {
-      var a0 = VIEW[0][c], a1 = VIEW[1][c], a2 = VIEW[2][c], x = a0 * cy + a2 * sy, z = -a0 * sy + a2 * cy;
-      R[c * 3] = x; R[c * 3 + 1] = a1 * cp - z * sp; R[c * 3 + 2] = a1 * sp + z * cp;
-    }
+  function rxy(yaw, pitch, o) { var cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch); o[0] = cy; o[1] = 0; o[2] = sy; o[3] = sp * sy; o[4] = cp; o[5] = -sp * cy; o[6] = -cp * sy; o[7] = sp; o[8] = cp * cy; return o; }   // a turn about the screen's upright, then its level
+  function mul(a, b, o) { for (var r = 0; r < 3; r++) for (var c = 0; c < 3; c++) o[r * 3 + c] = a[r * 3] * b[c] + a[r * 3 + 1] * b[3 + c] + a[r * 3 + 2] * b[6 + c]; return o; }
+  var MA = new Float32Array(9), MB = new Float32Array(9), MC = new Float32Array(9), TMP = new Float32Array(9), ROT = new Float32Array(9);
+  function orient(dy, dp, oy, op, R) {                          // R = (sway and pointer) . (the visitor's turn) . (the camera's view): one orientation, built the same way every frame
+    mul(rxy(oy, op, MA), rxy(dy, dp, MB), MC);
+    for (var c = 0; c < 3; c++) { var v0 = VIEW[0][c], v1 = VIEW[1][c], v2 = VIEW[2][c]; R[c * 3] = MC[0] * v0 + MC[1] * v1 + MC[2] * v2; R[c * 3 + 1] = MC[3] * v0 + MC[4] * v1 + MC[5] * v2; R[c * 3 + 2] = MC[6] * v0 + MC[7] * v1 + MC[8] * v2; }
     return R;
   }
-  var TMP = new Float32Array(9);
   function extent(yaw, pitch, e) {                              // grows e = [x0, x1, y0, y1] (the camera's own units) by the outline at that turn
-    var R = orient(yaw, pitch, TMP), i;
+    var R = orient(yaw, pitch, 0, 0, TMP), i;
     for (i = 0; i < OUT.length; i += 3) {
       var p0 = OUT[i], p1 = OUT[i + 1], p2 = OUT[i + 2], z = -(R[2] * p0 + R[5] * p1 + R[8] * p2 + OFF[2]);
       var sx = (R[0] * p0 + R[3] * p1 + R[6] * p2 + OFF[0]) / z, sy = (R[1] * p0 + R[4] * p1 + R[7] * p2 + OFF[1]) / z;
@@ -268,34 +279,38 @@ TAIL = r'''
     }
     return e;
   }
-  function reach(full) {                                        // everywhere the sculpture can be: under the sway and the pointer, or (full) turned all the way round by hand
+  function reach(full) {                                        // everywhere it can be: under the sway and the pointer, or (full) turned any way by hand as well
     var e = [9, -9, 9, -9], Y = IDLE_YAW + PTR_YAW, P = IDLE_PITCH + PTR_PITCH, i, j;
-    if (full) { P = PMAX; for (i = 0; i < 72; i++) for (j = -2; j <= 2; j++) extent(i / 72 * 2 * Math.PI, j / 2 * P, e); }
+    if (full) { for (i = 0; i < 72; i++) for (j = -2; j <= 2; j++) extent(i / 72 * 2 * Math.PI, j / 2 * (PMAX + P), e); }
     else for (i = -4; i <= 4; i++) for (j = -2; j <= 2; j++) extent(i / 4 * Y, j / 2 * P, e);
     return e;
   }
-  function project(yaw, pitch) {                                // the outline at that turn, as points on the page: [x, y, x, y, ...]
-    var R = orient(yaw, pitch, TMP), w = WIN, m = MRECT, o = [], i;
-    for (i = 0; i < OUT.length; i += 3) {
-      var p0 = OUT[i], p1 = OUT[i + 1], p2 = OUT[i + 2], z = -(R[2] * p0 + R[5] * p1 + R[8] * p2 + OFF[2]);
-      o.push(m.left + ((R[0] * p0 + R[3] * p1 + R[6] * p2 + OFF[0]) / z - w[0]) / (w[1] - w[0]) * m.width, m.top + (w[3] - (R[1] * p0 + R[4] * p1 + R[7] * p2 + OFF[1]) / z) / (w[3] - w[2]) * m.height);
-    }
+  function px(x) { return BOX.left + (x - WIN[0]) / (WIN[1] - WIN[0]) * BOX.width; }
+  function py(y) { return BOX.top + (WIN[3] - y) / (WIN[3] - WIN[2]) * BOX.height; }
+  function toPage(e) { return { left: px(e[0]), right: px(e[1]), top: py(e[3]), bottom: py(e[2]) }; }
+  function project(dy, dp, oy, op) {                            // the outline at that turn, as points on the page: [x, y, x, y, ...]
+    var R = orient(dy, dp, oy || 0, op || 0, TMP), o = [], i;
+    for (i = 0; i < OUT.length; i += 3) { var p0 = OUT[i], p1 = OUT[i + 1], p2 = OUT[i + 2], z = -(R[2] * p0 + R[5] * p1 + R[8] * p2 + OFF[2]); o.push(px((R[0] * p0 + R[3] * p1 + R[6] * p2 + OFF[0]) / z), py((R[1] * p0 + R[4] * p1 + R[7] * p2 + OFF[1]) / z)); }
     return o;
   }
-  function toPage(e) {                                          // the same, in the page's own pixels
-    var w = WIN, m = MRECT;
-    return { left: m.left + (e[0] - w[0]) / (w[1] - w[0]) * m.width, right: m.left + (e[1] - w[0]) / (w[1] - w[0]) * m.width,
-             top: m.top + (w[3] - e[3]) / (w[3] - w[2]) * m.height, bottom: m.top + (w[3] - e[2]) / (w[3] - w[2]) * m.height };
+  function glassAt(x, y) {                                      // is this point of the page on the sculpture as it is drawn now?
+    if (!CL || !BOX) return false;
+    var k = BOX.width / (WIN[1] - WIN[0]), i;
+    for (i = 0; i < CL.length; i += 3) {
+      var p0 = CL[i], p1 = CL[i + 1], p2 = CL[i + 2], z = -(ROT[2] * p0 + ROT[5] * p1 + ROT[8] * p2 + OFF[2]);
+      var dx = px((ROT[0] * p0 + ROT[3] * p1 + ROT[6] * p2 + OFF[0]) / z) - x, dy = py((ROT[1] * p0 + ROT[4] * p1 + ROT[7] * p2 + OFF[1]) / z) - y, r = RAD / z * k + 10;
+      if (dx * dx + dy * dy < r * r) return true;
+    }
+    return false;
   }
   function layout(full) {
     if (full != null) wide = full;
-    var b = media.getBoundingClientRect(), vw = b.width, vh = b.height; if (!vw || !vh) return;
-    MRECT = b; WIN = windowOf(vw, vh);
+    framing(); var b = BOX; if (!b.width || !b.height) return;
     var w = WIN, e = reach(wide), mx = (e[1] - e[0]) * 0.03, my = (e[3] - e[2]) * 0.03;
     var x0 = Math.max(w[0], e[0] - mx), x1 = Math.min(w[1], e[1] + mx), y0 = Math.max(w[2], e[2] - my), y1 = Math.min(w[3], e[3] + my);
     var L = (x0 - w[0]) / (w[1] - w[0]), R = (x1 - w[0]) / (w[1] - w[0]), T = (w[3] - y1) / (w[3] - w[2]), B = (w[3] - y0) / (w[3] - w[2]);
-    canvas.style.left = (L * 100).toFixed(3) + '%'; canvas.style.top = (T * 100).toFixed(3) + '%'; canvas.style.width = ((R - L) * 100).toFixed(3) + '%'; canvas.style.height = ((B - T) * 100).toFixed(3) + '%';
-    var dpr = Math.min(window.devicePixelRatio || 1, 2), sc = Math.min(dpr * over, 3), cw = (R - L) * vw * sc, ch = (B - T) * vh * sc;
+    canvas.style.transform = 'translate(' + (L * 100).toFixed(3) + '%,' + (T * 100).toFixed(3) + '%) scale(' + (R - L).toFixed(5) + ',' + (B - T).toFixed(5) + ')';   // placed by a transform, not by its box: growing or shrinking it is never a layout shift
+    var dpr = Math.min(window.devicePixelRatio || 1, 2), sc = Math.min(dpr * over, 3), cw = (R - L) * b.width * sc, ch = (B - T) * b.height * sc;
     if (cw * ch > MAXPX) { var k = Math.sqrt(MAXPX / (cw * ch)); cw *= k; ch *= k; }             // a ceiling on the pixels drawn, for very large and very dense screens
     cw = Math.max(2, Math.round(cw)); ch = Math.max(2, Math.round(ch));
     if (canvas.width !== cw || canvas.height !== ch) { canvas.width = cw; canvas.height = ch; }
@@ -318,9 +333,9 @@ TAIL = r'''
     CROSS = { a: P[bj], b: P[bi], winA: [bj / NS, 0.085, A[0] / NS, (A[0] + A[1]) / NS], winB: [bi / NS, 0.085, B[0] / NS, (B[0] + B[1]) / NS] };
   }
   function depth(p) { return ROT[2] * p[0] + ROT[5] * p[1] + ROT[8] * p[2] + OFF[2]; }
-  var ROT = new Float32Array(9);
   function use(pr, time, life) {
     gl.useProgram(pr.p); gl.uniformMatrix4fv(pr.U.uVP, false, VP); gl.uniformMatrix3fv(pr.U.uRot, false, ROT); gl.uniform3f(pr.U.uOff, OFF[0], OFF[1], OFF[2]);
+    if (pr.U.uZN) gl.uniform1f(pr.U.uZN, cam.dist - 1.9); if (pr.U.uShift) gl.uniform3f(pr.U.uShift, 0, 0, 4.55 - cam.dist);   // the studio stays where it is when the camera stands nearer
     if (pr.U.uTime) gl.uniform1f(pr.U.uTime, time); if (pr.U.uLife) gl.uniform1f(pr.U.uLife, life); if (pr.U.uAct) gl.uniform2f(pr.U.uAct, 0, 0); if (pr.U.uRes) gl.uniform2f(pr.U.uRes, box.w, box.h);
     if (pr.U.tBack) gl.uniform1i(pr.U.tBack, 0); if (pr.U.tScene) gl.uniform1i(pr.U.tScene, 1);
   }
@@ -331,8 +346,7 @@ TAIL = r'''
     var NS = mesh.order[0][0] + mesh.order[0][1], E = 30, a = o[0] - E, n = o[1] + 2 * E;   // with some of the band either side of the join, so a ray that leaves near a join still finds its far wall
     if (n >= NS) part([0, NS]); else if (a < 0) { part([NS + a, -a]); part([0, n + a]); } else if (a + n > NS) { part([a, NS - a]); part([0, a + n - NS]); } else part([a, n]);
   }
-  function draw(yaw, pitch, time, life) {
-    orient(yaw, pitch, ROT);
+  function draw(time, life) {                                   // draws the sculpture at the orientation in ROT
     var A = mesh.order[0], B = mesh.order[1], first = A, second = B, win = CROSS.winB;
     if (depth(CROSS.b) < depth(CROSS.a)) { first = B; second = A; win = CROSS.winA; }
     gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, null); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, null);
@@ -345,72 +359,88 @@ TAIL = r'''
     gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, box.w, box.h); gl.cullFace(gl.BACK); part(second);   // the nearer part over it (depth kept, so wherever the first is in front it still hides the second)
   }
 
-  /* ---------- Motion: one loop, one clock ----------
-     final turn = (idle sway + pointer turn) x how much the visitor has NOT taken hold of it + the visitor's own turn */
-  var IDLE_YAW = 5 * D2R, IDLE_PITCH = 2 * D2R, T_IDLE = 30;                    // the idle sway: about 5 degrees side to side and 2 up and down, one slow ellipse every 30 seconds
-  var PTR_YAW = 11 * D2R, PTR_PITCH = 5 * D2R, STIFF = 3.6;                       // the pointer's reach, and how briskly its spring follows (higher = quicker)
-  var PMAX = 20 * D2R, DRAG = 0.4 * D2R, VMAX = 240 * D2R, GLIDE = 4.5;           // turning it by hand: the tilt allowed, the turn per pixel dragged, the fastest throw, how quickly a throw dies away
-  var running = false, visible = false, raf = 0, last = 0, clock = 0, life = 0, failed = false, idle = [0, 0], held = [0, 0], shown = [0, 0], frozen = null;   // frozen: held by the checking hooks below (never by the page itself)
-  var tYaw = 0, tPitch = 0, yaw = 0, pitch = 0, vYaw = 0, vPitch = 0;             // pointer: where it asks the sculpture to be, where the sculpture has got to, how fast it is turning
-  var ex = { on: false, k: 0, yaw: 0, pitch: 0, vy: 0, vp: 0, ty: 0, tp: 0, iy: 0, ip: 0, stiff: 18, drag: null, y0: 0 };   // turning by hand: on, how far in (k), the turn, its speed, where it is headed, the glide after a throw
+  /* ---------- Motion: one loop, one clock, one orientation ----------
+       orientation = (idle sway + pointer turn) . (the visitor's own turn) . (the hero's own angle, the camera's view)
+     The visitor's turn is kept when they let go; the sway carries on round it. The pointer turn fades out while they
+     hold the glass and back in over a second after, so it never pulls the sculpture away from where it was left.
+     Reduced motion: no sway, no pointer turn and no glide; the sculpture moves only while it is being turned, and is
+     not drawn at all in between. */
+  var IDLE_YAW = 5 * D2R, IDLE_PITCH = 2 * D2R, T_IDLE = 28;                    // the idle sway: about 5 degrees side to side and 2 up and down, one slow ellipse every 28 seconds
+  var PTR_YAW = 9 * D2R, PTR_PITCH = 4.5 * D2R, STIFF = 3.6;                     // the pointer's reach, and how briskly its spring follows (higher = quicker)
+  var PMAX = 35 * D2R, DRAG = 0.4 * D2R, VMAX = 240 * D2R, GLIDE = 4.5;          // turning it by hand: the tilt allowed, the turn per pixel dragged, the fastest throw, how quickly a throw dies away
+  var MOTION = !mq('(prefers-reduced-motion: reduce)');
+  var running = false, visible = false, raf = 0, last = 0, clock = 0, life = 0, failed = false, awake = false, idle = [0, 0], held = [0, 0], shown = [0, 0, 0, 0], frozen = null;
+  var tYaw = 0, tPitch = 0, yaw = 0, pitch = 0, vYaw = 0, vPitch = 0, follow = 1;   // pointer: where it asks the sculpture to be, where the sculpture has got to, how fast it is turning; how much it counts
+  var hand = { yaw: 0, pitch: 0, vy: 0, vp: 0, ty: 0, tp: 0, iy: 0, ip: 0, stiff: 18, hold: null, moved: 0 };   // the visitor's turn: where it is, its speed, where it is headed, the glide after a throw
   var slowT = 0, slowN = -40, stats = { frames: 0, slow: 0, worst: 0 };
   function step(dt) {                                                                // the whole of the motion: advance the clock and the springs by dt, then draw
     clock += dt; life = Math.min(1, life + dt * 0.35);                              // the sway eases in over the first seconds, so the first frames lie on the still
-    var ease = life * life * (3 - 2 * life), n = Math.max(1, Math.ceil(dt * 120)), h = dt / n, S = ex.stiff, i;
-    if (!ex.drag) { ex.ty += ex.iy * dt; ex.tp += ex.ip * dt; var g = Math.exp(-GLIDE * dt); ex.iy *= g; ex.ip *= g; }   // a throw glides on and dies away
-    if (ex.tp > PMAX) { ex.tp = PMAX; ex.ip = 0; } else if (ex.tp < -PMAX) { ex.tp = -PMAX; ex.ip = 0; }
+    var ease = life * life * (3 - 2 * life), n = Math.max(1, Math.ceil(dt * 120)), h = dt / n, S = hand.stiff, i;
+    if (!hand.hold) { hand.ty += hand.iy * dt; hand.tp += hand.ip * dt; var g = Math.exp(-GLIDE * dt); hand.iy *= g; hand.ip *= g; }   // a throw glides on and dies away
+    if (hand.tp > PMAX) { hand.tp = PMAX; hand.ip = 0; } else if (hand.tp < -PMAX) { hand.tp = -PMAX; hand.ip = 0; }
     for (i = 0; i < n; i++) {                                                       // critically damped springs, stepped finely so they behave the same at any frame rate
       vYaw += (-2 * STIFF * vYaw - STIFF * STIFF * (yaw - tYaw)) * h; yaw += vYaw * h;
       vPitch += (-2 * STIFF * vPitch - STIFF * STIFF * (pitch - tPitch)) * h; pitch += vPitch * h;
-      ex.vy += (-2 * S * ex.vy - S * S * (ex.yaw - ex.ty)) * h; ex.yaw += ex.vy * h;
-      ex.vp += (-2 * S * ex.vp - S * S * (ex.pitch - ex.tp)) * h; ex.pitch += ex.vp * h;
+      hand.vy += (-2 * S * hand.vy - S * S * (hand.yaw - hand.ty)) * h; hand.yaw += hand.vy * h;
+      hand.vp += (-2 * S * hand.vp - S * S * (hand.pitch - hand.tp)) * h; hand.pitch += hand.vp * h;
     }
-    if (!ex.on && ex.k > 0) ex.k = Math.max(0, ex.k - dt / 1.2);                  // letting go: the sway and the pointer come back in over a second or so
-    if (wide && !ex.on && ex.k === 0 && Math.abs(ex.yaw) + Math.abs(ex.pitch) < 2e-4 && Math.abs(ex.vy) + Math.abs(ex.vp) < 2e-3) { ex.yaw = ex.pitch = ex.vy = ex.vp = ex.ty = ex.tp = 0; layout(false); }   // home again: the canvas goes back to the usual reach
-    var keep = 1 - ex.k * ex.k * (3 - 2 * ex.k), ph = clock * 2 * Math.PI / T_IDLE;
-    idle[0] = IDLE_YAW * Math.sin(ph) * ease; idle[1] = IDLE_PITCH * Math.cos(ph) * ease;
-    held[0] = soft((idle[0] + yaw) * keep, LIM[0], LIM[1]); held[1] = soft((idle[1] + pitch) * keep, LIM[2], LIM[3]);
-    shown[0] = held[0] + ex.yaw; shown[1] = held[1] + ex.pitch;
-    draw(shown[0], shown[1], clock, ease);
+    follow = hand.hold ? Math.max(0, follow - dt / 0.25) : Math.min(1, follow + dt / 1.2);
+    var f = follow * follow * (3 - 2 * follow), ph = clock * 2 * Math.PI / T_IDLE, m = MOTION ? ease : 0;
+    /* the sway's ellipse, fitted inside the room that is clear of the words: centred on the hero's angle where there is
+       room both ways, moved over (and if need be made smaller) where there is not, so it never stops against a limit */
+    var ay = Math.min(IDLE_YAW, (LIM[1] - LIM[0]) / 2), ap = Math.min(IDLE_PITCH, (LIM[3] - LIM[2]) / 2);
+    var cy = Math.max(LIM[0] + ay, Math.min(LIM[1] - ay, 0)), cp = Math.max(LIM[2] + ap, Math.min(LIM[3] - ap, 0));
+    idle[0] = (cy + ay * Math.sin(ph)) * m; idle[1] = (cp + ap * Math.cos(ph)) * m;
+    held[0] = soft(idle[0] + yaw * f, LIM[0], LIM[1]); held[1] = soft(idle[1] + pitch * f, LIM[2], LIM[3]);
+    shown[0] = hand.yaw / D2R; shown[1] = hand.pitch / D2R; shown[2] = held[0] / D2R; shown[3] = held[1] / D2R;
+    orient(hand.yaw, hand.pitch, held[0], held[1], ROT); draw(clock, ease);
+    status();
   }
+  function settled() { return !hand.hold && Math.abs(hand.yaw - hand.ty) + Math.abs(hand.pitch - hand.tp) < 2e-4 && Math.abs(hand.vy) + Math.abs(hand.vp) + Math.abs(hand.iy) + Math.abs(hand.ip) < 2e-3; }
   function tick(now) {
     raf = 0; if (!running) return;
     var raw = (now - last) / 1000; last = now;
     step(raw > 0 && raw < 0.1 ? raw : 1 / 60);                                      // a long gap (another tab, a stall) counts as one ordinary frame: nothing lurches
     stats.frames++; if (raw > stats.worst && stats.frames > 5) stats.worst = raw; if (raw > 0.034) stats.slow++;
+    if (!MOTION && settled()) { awake = false; running = false; return; }        // reduced motion: nothing more to draw until the next touch
     /* Keeping up? Judged on ordinary frames only: a gap over 0.1 s is the browser pausing or throttling the page, not the
        drawing being slow. Under about 38 frames a second on average, draw at the screen's own size; under about 21 even
        then, hand back to the still. A steady 30 (Safari's Low Power Mode, some power-saving displays) is fine for a slow sway. */
     if (raw > 0 && raw < 0.1) { if (slowN >= 0) slowT += raw; slowN++; }
     if (slowN === 60) {
       var avg = slowT / 60;
-      if (avg > 0.026 && over > 1) { over = 1; layout(); } else if (avg > 0.048) { fail(); return; }
+      if (avg > 0.026 && over > 1) { over = 1; layout(); } else if (avg > 0.048 && MOTION) { fail(); return; }
       slowT = 0; slowN = 0;
     }
     raf = requestAnimationFrame(tick);
   }
   function setRunning(on) {
-    on = on && visible && !document.hidden && !failed && !frozen && !media.classList.contains('resting');
-    if (!on && (ex.on || ex.k > 0)) { leave(); ex.k = 0; ex.yaw = ex.pitch = ex.vy = ex.vp = ex.ty = ex.tp = ex.iy = ex.ip = 0; if (gl && !failed) layout(false); }   // out of sight: put it back at once
+    on = on && visible && !document.hidden && !failed && !frozen && !media.classList.contains('resting') && (MOTION || awake);
     if (on === running) return;
     running = on;
     if (on) { last = performance.now(); slowN = -20; slowT = 0; if (!raf) raf = requestAnimationFrame(tick); }
   }
-  function fail() { failed = true; running = false; leave(); media.classList.remove('live'); if (turn) turn.hidden = true; }
+  function wake() { awake = true; setRunning(true); }
+  function fail() {
+    failed = true; running = false; media.classList.remove('live'); stage.classList.remove('has-3d', 'grab', 'dragging');
+    if (ui) ui.hidden = true; if (orbit) orbit.hidden = true;
+  }
+  var SR = null;
   function point(e) {
     if (e.pointerType === 'touch') return;
-    var b = stage.getBoundingClientRect(), nx = (e.clientX - b.left) / b.width * 2 - 1, ny = (e.clientY - b.top) / b.height * 2 - 1;   // where the pointer is in the hero: -1..1 across, -1..1 down
-    tYaw = PTR_YAW * Math.max(-1, Math.min(1, nx)); tPitch = PTR_PITCH * Math.max(-1, Math.min(1, ny));
+    var b = SR || (SR = stage.getBoundingClientRect()), nx = (e.clientX - b.left) / b.width * 2 - 1, ny = (e.clientY - b.top) / b.height * 2 - 1;   // where the pointer is in the hero: -1..1 across, -1..1 down
+    if (MOTION) { tYaw = PTR_YAW * Math.max(-1, Math.min(1, nx)); tPitch = PTR_PITCH * Math.max(-1, Math.min(1, ny)); }
+    if (!hand.hold) grab(glassAt(e.clientX, e.clientY) && !onCopy(e.clientX, e.clientY, COPY));
   }
-  function release() { tYaw = 0; tPitch = 0; }                                       // pointer gone: the spring lets go; the idle sway carries on untouched
+  function release() { tYaw = 0; tPitch = 0; grab(false); }                          // pointer gone: the spring lets go; the idle sway carries on untouched
+  var grabbing = false;
+  function grab(on) { if (on !== grabbing) { grabbing = on; stage.classList.toggle('grab', on); } }
 
-  /* ---------- Turning it by hand (optional: the visitor switches it on with the button by the hero) ----------
-     Drag anywhere in the hero away from the words and buttons: across turns it round its upright (all the way round, as
-     often as you like), up and down tilts it (held to PMAX either way). Let go while moving and it glides on a little,
-     then stops. Arrow keys turn it from the button; Esc, the button again, or scrolling on put it back. The distance
-     from the camera never changes. Where a full turn would cross the words, they step back while it is turned. */
-  var turn = stage.querySelector('.hero-turn'), turnBtn = turn && turn.querySelector('.hero-turn-btn'), turnReset = turn && turn.querySelector('.hero-turn-reset');
-  function lift(el, top) {                                      // how far an element (and its parents, up to the hero's text column) is moved down by its entrance animation right now
+  /* ---------- Keeping clear of the words ----------
+     On some screens the sculpture sits close to the headline. The sway and the pointer turn are held, softly, to the
+     turns that come no closer to any word than 12 px (or than it already is at rest), measured on the actual text for
+     this screen. The turn slows into that limit; it never stops dead. (Turned by hand, it goes where the visitor puts it.) */
+  function lift(el, top) {                                      // how far an element (and its parents, up to the hero's text column) is moved by its entrance animation right now
     var d = 0;
     for (; el && el !== top.parentNode; el = el.parentNode) { var m = getComputedStyle(el).transform, v = m && m !== 'none' && m.match(/-?[\d.]+(e-?\d+)?/g); if (v) d += +(v.length > 6 ? v[13] : v[5]); }
     return d;
@@ -424,20 +454,17 @@ TAIL = r'''
     q = top.querySelectorAll('.btn'); for (i = 0; i < q.length; i++) add(q[i].getBoundingClientRect(), lift(q[i], top));
     return out;
   }
-  function gapTo(rs, yaw, pitch) {                              // the closest the outline comes to any of them, in pixels
-    var pt = project(yaw, pitch), b = 1e9, k, m;
+  function onCopy(x, y, rs) { for (var i = 0; rs && i < rs.length; i++) { var q = rs[i]; if (x > q.left - 4 && x < q.right + 4 && y > q.top - 4 && y < q.bottom + 4) return true; } return false; }
+  function gapTo(rs, yaw, pitch) {                              // the closest the outline (at that sway and pointer turn, from the front) comes to any of them, in pixels
+    var pt = project(0, 0, yaw, pitch), b = 1e9, k, m;
     for (k = 0; k < pt.length; k += 2) for (m = 0; m < rs.length; m++) { var q = rs[m], dx = Math.max(q.left - pt[k], 0, pt[k] - q.right), dy = Math.max(q.top - pt[k + 1], 0, pt[k + 1] - q.bottom); if (dx * dx + dy * dy < b) b = dx * dx + dy * dy; }
     return Math.sqrt(b);
   }
-  /* Keeping clear of the words: on some screens the sculpture sits close to the headline (on 16:9 screens it rests 45 px
-     from "business"; at 1024 x 768 a few pixels from the line above the headline). The sway and the pointer turn are
-     held, softly, to the turns that come no closer to any word than 12 px (or than it already is at rest): measured
-     here on the actual text, for this screen. The turn slows into that limit; it never stops dead. */
-  var LIM = [-9, 9, -9, 9], limStale = true;
+  var LIM = [-9, 9, -9, 9], limStale = true, COPY = null;
   function limits() {
     if (!OUT || window.pageYOffset > 5) { limStale = true; return; }
     limStale = false;
-    var rs = copyRects(), Y = IDLE_YAW + PTR_YAW, P = IDLE_PITCH + PTR_PITCH, T = Math.min(12, gapTo(rs, 0, 0) - 1), i, j;
+    var rs = COPY = copyRects(), Y = IDLE_YAW + PTR_YAW, P = IDLE_PITCH + PTR_PITCH, T = Math.min(12, gapTo(rs, 0, 0) - 1), i;
     function clear(ys, ps) { for (var a = 0; a < ys.length; a++) for (var b = 0; b < ps.length; b++) if (gapTo(rs, ys[a], ps[b]) < T) return false; return true; }
     var hi = 0, lo = 0, phi = 0, plo = 0;
     for (i = 1; i <= 14 && clear([0], [P * i / 14]); i++) phi = P * i / 14;            // each way on its own first: tilt, upright ...
@@ -456,93 +483,114 @@ TAIL = r'''
     if (x < 0.6 * lo) { a = Math.max(-0.4 * lo, 1e-4); return 0.6 * lo - a * (1 - Math.exp((x - 0.6 * lo) / a)); }
     return x;
   }
-  function copyHit() {                                          // would the glass, turned any way it can be by hand, cross them?
-    var rs = copyRects(), i, j;
-    for (i = 0; i < 72; i++) for (j = -2; j <= 2; j++) if (gapTo(rs, i / 72 * 2 * Math.PI, j / 2 * PMAX) < 16) return true;
-    return false;
-  }
-  function enter() {
-    if (ex.on || !running || failed) return;
-    ex.yaw += held[0]; ex.pitch += held[1];                                       // take it over exactly where it is: nothing moves on its own from here
-    ex.ty = ex.yaw; ex.tp = ex.pitch; ex.iy = ex.ip = 0; ex.on = true; ex.k = 1; ex.stiff = 18; ex.y0 = window.pageYOffset;
-    layout(true);
-    stage.classList.remove('turn-back'); stage.classList.add('turning'); stage.classList.toggle('turn-solo', copyHit());
-    turn.classList.add('on'); turnBtn.setAttribute('aria-pressed', 'true');
-  }
+
+  /* ---------- Turning it by hand: always on, no mode ----------
+     Press on the glass and drag: across turns it round its upright, all the way round as often as you like; up and
+     down tilts it (held to PMAX either way). Let go while moving and it glides on a little, then stays where it was
+     left. Words and buttons keep working: a press on them, or anywhere off the glass, is left to the page. On touch
+     screens a sideways drag turns it and an upward one still scrolls the page (touch-action: pan-y). The keys turn it
+     when the sculpture has keyboard focus (it is in the tab order after the hero's buttons). "Reset view" appears once
+     it has been turned well away from the hero's angle and brings it back the shortest way round. The camera never moves. */
+  var ui = stage.querySelector('.hero-turn'), resetBtn = ui && ui.querySelector('.hero-turn-reset'), orbit = stage.querySelector('.hero-orbit'), away = false, explored = false, quiet = false;
+  try { explored = localStorage.getItem('it-hero-turned') === '1'; } catch (err) {}
   function home() {                                                                  // back to the hero's own angle, the shortest way round
-    var k = Math.round(ex.yaw / (2 * Math.PI)); ex.yaw -= k * 2 * Math.PI; ex.ty = 0; ex.tp = 0; ex.iy = ex.ip = 0; ex.stiff = 3.8;
+    var k = Math.round(hand.yaw / (2 * Math.PI)); hand.yaw -= k * 2 * Math.PI; hand.ty = 0; hand.tp = 0; hand.iy = hand.ip = 0; hand.hold = null; hand.stiff = 3.8;
+    stage.classList.remove('dragging'); wake();
   }
-  function leave() {
-    if (!ex.on) return;
-    endDrag(null); home(); ex.on = false;
-    stage.classList.remove('turning', 'dragging');
-    if (stage.classList.contains('turn-solo')) { stage.classList.remove('turn-solo'); stage.classList.add('turn-back'); setTimeout(function () { stage.classList.remove('turn-back'); }, 700); }
-    turn.classList.remove('on'); turnBtn.setAttribute('aria-pressed', 'false');
+  function status() {                                                                // the hint and the reset button, and the canvas's reach, follow the turn (touched only when something changes)
+    var y = hand.ty - Math.round(hand.ty / (2 * Math.PI)) * 2 * Math.PI, isAway = Math.abs(y) > 12 * D2R || Math.abs(hand.tp) > 8 * D2R;
+    if (isAway !== away && resetBtn) {
+      away = isAway; resetBtn.hidden = !away; ui.classList.toggle('away', away);
+      if (!away && document.activeElement === resetBtn && orbit) orbit.focus();
+    }
+    if (!explored && hand.moved > 20 * D2R) { explored = true; ui && ui.classList.add('explored'); try { localStorage.setItem('it-hero-turned', '1'); } catch (err) {} }
+    if (wide && !away && settled() && Math.abs(hand.yaw) + Math.abs(hand.pitch) < 2e-4) { hand.yaw = hand.ty = hand.pitch = hand.tp = hand.vy = hand.vp = 0; layout(false); place(); }   // home again: the canvas goes back to the usual reach
+  }
+  function place() {                                                                 // the keyboard target over the sculpture, and (on upright screens) the hint just under it
+    if (!OUT || !BOX) return;
+    var s = SR = stage.getBoundingClientRect(), r = toPage(extent(0, 0, [9, -9, 9, -9]));
+    if (orbit) { orbit.style.left = Math.round(r.left - s.left - 8) + 'px'; orbit.style.top = Math.round(r.top - s.top - 8) + 'px'; orbit.style.width = Math.round(r.right - r.left + 16) + 'px'; orbit.style.height = Math.round(r.bottom - r.top + 16) + 'px'; }
+    if (ui) {
+      if (cam === CAMS.upright) {                                                   // upright screens: just above the words, at their left edge, under the glass
+        var c = COPY || copyRects(), t = 1e9, l = 1e9, i;
+        for (i = 0; i < c.length; i++) { t = Math.min(t, c[i].top); l = Math.min(l, c[i].left); }
+        if (t < 1e9) { ui.classList.add('left'); ui.style.left = Math.round(l - s.left) + 'px'; ui.style.right = 'auto'; ui.style.top = Math.round(t - s.top - 44) + 'px'; ui.style.bottom = 'auto'; }
+      } else { ui.classList.remove('left'); ui.style.left = ui.style.top = ui.style.right = ui.style.bottom = ''; }
+    }
   }
   function down(e) {
-    if (!ex.on || ex.drag || (e.pointerType === 'mouse' && e.button !== 0)) return;
-    if (e.target.closest && e.target.closest('a, button, input, select, textarea, .hero-turn, .hero-inner > *')) return;
-    ex.drag = { id: e.pointerId, x: e.clientX, y: e.clientY, t: e.timeStamp, vx: 0, vy: 0 };
-    ex.ty = ex.yaw; ex.tp = ex.pitch; ex.iy = ex.ip = 0; ex.stiff = 18;            // caught where it is
+    if (hand.hold || failed || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    if (e.target.closest && e.target.closest('a, button, input, select, textarea, label, .hero-turn')) return;
+    if (!glassAt(e.clientX, e.clientY) || onCopy(e.clientX, e.clientY, copyRects())) return;   // off the glass, or on the words: the page's own
+    hand.hold = { id: e.pointerId, x: e.clientX, y: e.clientY, t: e.timeStamp, vx: 0, vy: 0, dist: 0 };
+    hand.ty = hand.yaw; hand.tp = hand.pitch; hand.iy = hand.ip = 0; hand.stiff = 18;   // caught where it is
+    if (!wide) { layout(true); place(); }
     try { stage.setPointerCapture(e.pointerId); } catch (err) {}
-    stage.classList.add('dragging'); if (e.pointerType === 'mouse') e.preventDefault();
+    stage.classList.add('dragging'); wake();
+    if (e.pointerType === 'mouse') e.preventDefault();                              // no text selection starting from the glass
   }
   function move(e) {
-    var d = ex.drag; if (!d || e.pointerId !== d.id) return;
+    var d = hand.hold; if (!d || e.pointerId !== d.id) return;
     var dx = e.clientX - d.x, dy = e.clientY - d.y, dt = (e.timeStamp - d.t) / 1000;
-    d.x = e.clientX; d.y = e.clientY; d.t = e.timeStamp;
-    ex.ty += dx * DRAG; ex.tp = Math.max(-PMAX, Math.min(PMAX, ex.tp + dy * DRAG));
+    d.x = e.clientX; d.y = e.clientY; d.t = e.timeStamp; d.dist += Math.abs(dx) + Math.abs(dy);
+    hand.ty += dx * DRAG; hand.tp = Math.max(-PMAX, Math.min(PMAX, hand.tp + dy * DRAG)); hand.moved += Math.abs(dx * DRAG) + Math.abs(dy * DRAG);
     if (dt > 0) { var a = Math.min(1, dt / 0.05); d.vx += (dx * DRAG / dt - d.vx) * a; d.vy += (dy * DRAG / dt - d.vy) * a; }   // how fast it is being turned, over about the last twentieth of a second
   }
-  function endDrag(e) {
-    var d = ex.drag; if (!d || (e && e.pointerId !== d.id)) return;
-    ex.drag = null; stage.classList.remove('dragging');
-    var moving = e && e.type === 'pointerup' && e.timeStamp - d.t < 80;           // let go while still moving: it glides on a little
-    ex.iy = moving ? Math.max(-VMAX, Math.min(VMAX, d.vx)) : 0; ex.ip = moving ? Math.max(-VMAX / 2, Math.min(VMAX / 2, d.vy)) : 0;
+  var noClick = false;
+  function end(e) {
+    var d = hand.hold; if (!d || (e && e.pointerId !== d.id)) return;
+    hand.hold = null; stage.classList.remove('dragging');
+    var moving = MOTION && e && e.type === 'pointerup' && e.timeStamp - d.t < 80;  // let go while still moving: it glides on a little
+    hand.iy = moving ? Math.max(-VMAX, Math.min(VMAX, d.vx)) : 0; hand.ip = moving ? Math.max(-VMAX / 2, Math.min(VMAX / 2, d.vy)) : 0;
+    if (d.dist > 6) { noClick = true; setTimeout(function () { noClick = false; }, 60); }   // a drag is not a click on whatever it ended over
     try { stage.releasePointerCapture(d.id); } catch (err) {}
   }
   function keys(e) {
-    if (!ex.on) return;
     var k = e.key, s = (e.shiftKey ? 45 : 20) * D2R;
-    if (k === 'ArrowLeft' || k === 'ArrowRight') { ex.ty += k === 'ArrowLeft' ? -s : s; ex.stiff = 6; e.preventDefault(); }
-    else if (k === 'ArrowUp' || k === 'ArrowDown') { ex.tp = Math.max(-PMAX, Math.min(PMAX, ex.tp + (k === 'ArrowUp' ? -10 : 10) * D2R)); ex.stiff = 6; e.preventDefault(); }
+    if (k === 'ArrowLeft' || k === 'ArrowRight') { hand.ty += k === 'ArrowLeft' ? -s : s; hand.moved += s; }
+    else if (k === 'ArrowUp' || k === 'ArrowDown') { hand.tp = Math.max(-PMAX, Math.min(PMAX, hand.tp + (k === 'ArrowUp' ? -10 : 10) * D2R)); hand.moved += 10 * D2R; }
+    else if (k === 'Home' || (k === 'Escape' && (away || hand.hold))) { home(); e.preventDefault(); return; }
+    else return;
+    hand.iy = hand.ip = 0; hand.stiff = 6; if (!wide) { layout(true); place(); }
+    wake(); e.preventDefault();
   }
 
   function start() {
-    try { if (!setup()) return; outline(); crossing(); layout(false); draw(0, 0, 0, 0); if (gl.getError()) throw new Error('draw'); } catch (err) { if (window.console) console.warn('hero3d:', err.message); return; }
-    media.classList.add('live');                                                     // style.css fades the canvas in and the still out
+    try { if (!setup()) return; outline(); crossing(); layout(false); orient(0, 0, 0, 0, ROT); draw(0, 0); if (gl.getError()) throw new Error('draw'); } catch (err) { if (window.console) console.warn('hero3d:', err.message); return; }
+    media.classList.add('live'); stage.classList.add('has-3d');                     // style.css fades the canvas in and the still out
     canvas.addEventListener('webglcontextlost', function (e) { e.preventDefault(); fail(); });
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(limits); limits();
-    if (window.ResizeObserver) new ResizeObserver(function () { if (gl && !failed) { layout(); limits(); if (ex.on) stage.classList.toggle('turn-solo', copyHit()); if (frozen && frozen.length) draw(frozen[0], frozen[1], 0, 0); else if (!running) step(0); } }).observe(media); else window.addEventListener('resize', function () { layout(); });
+    function again() { if (!gl || failed) return; SR = null; layout(); place(); limits(); if (frozen && frozen.length) { orient(frozen[0], frozen[1], 0, 0, ROT); draw(0, 0); } else if (!running) step(0); }
+    if (window.ResizeObserver) new ResizeObserver(again).observe(media); else window.addEventListener('resize', again);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { limits(); place(); });
     stage.addEventListener('pointermove', point, { passive: true }); stage.addEventListener('pointerleave', release, { passive: true });
-    root.addEventListener('mouseleave', release); window.addEventListener('blur', function () { release(); endDrag(null); });
+    root.addEventListener('mouseleave', release); window.addEventListener('blur', function () { release(); end(null); });
+    stage.addEventListener('pointerdown', down); stage.addEventListener('pointermove', move, { passive: true });
+    stage.addEventListener('pointerup', end); stage.addEventListener('pointercancel', end); stage.addEventListener('lostpointercapture', end);
+    stage.addEventListener('click', function (e) { if (noClick) { e.preventDefault(); e.stopPropagation(); noClick = false; } }, true);
+    stage.addEventListener('dblclick', function (e) { if (glassAt(e.clientX, e.clientY) && !onCopy(e.clientX, e.clientY, COPY)) home(); });   // a double-click on the glass also brings it home
+    if (resetBtn) resetBtn.addEventListener('click', home);
+    if (orbit) { orbit.hidden = false; orbit.addEventListener('keydown', keys); }
+    if (ui) { ui.hidden = false; if (explored) ui.classList.add('explored'); requestAnimationFrame(function () { ui.classList.add('ready'); }); }
+    window.addEventListener('scroll', function () { var y = window.pageYOffset; SR = null; if (ui) ui.classList.toggle('gone', y > 40); if (limStale && y <= 5) limits(); }, { passive: true });
     document.addEventListener('visibilitychange', function () { setRunning(true); });
     if (window.MutationObserver) new MutationObserver(function () { setRunning(true); }).observe(media, { attributes: true, attributeFilter: ['class'] });
     if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { visible = es[0].isIntersecting; setRunning(visible); }).observe(hero); else visible = true;
-    if (turn && turnBtn) {
-      stage.addEventListener('pointerdown', down); stage.addEventListener('pointermove', move, { passive: true });
-      stage.addEventListener('pointerup', endDrag); stage.addEventListener('pointercancel', endDrag); stage.addEventListener('lostpointercapture', endDrag);
-      turnBtn.addEventListener('click', function () { if (ex.on) leave(); else enter(); });
-      if (turnReset) turnReset.addEventListener('click', home);
-      turn.addEventListener('keydown', keys);
-      document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && ex.on) { leave(); turnBtn.focus(); } });
-      window.addEventListener('scroll', function () { var y = window.pageYOffset; if (ex.on && Math.abs(y - ex.y0) > 40) leave(); turn.classList.toggle('away', y > 40); if (limStale && y <= 5) limits(); }, { passive: true });
-      turn.hidden = false; requestAnimationFrame(function () { turn.classList.add('ready'); });
-    }
+    limits(); place(); awake = true;                                                // one first round of frames, so the canvas takes over from the still
     setRunning(true);
   }
   /* For checking and recording only (nothing on the page calls these): the state, one still at a given turn, the motion
      advanced by hand one exact step at a time with the pointer at a given place in the hero, and where the sculpture is
-     on the page (at a given turn, or everywhere it can reach). */
+     on the page. */
   media.hero3d = { stats: stats,
-    state: function () { return { running: running, failed: failed, over: over, clock: clock, yaw: yaw, pitch: pitch, target: [tYaw, tPitch], pixels: box && box.px, canvas: [canvas.width, canvas.height], shown: [shown[0] / D2R, shown[1] / D2R], half: !!HALF, limits: LIM.map(function (v) { return v / D2R; }),
-      turning: { on: ex.on, k: ex.k, yaw: ex.yaw, pitch: ex.pitch, solo: stage.classList.contains('turn-solo'), wide: wide } }; },
-    still: function (y, p, full) { if (gl) { running = false; frozen = [y || 0, p || 0]; if (full != null) layout(!!full); draw(frozen[0], frozen[1], 0, 0); } }, cross: function () { return CROSS; },
+    state: function () { return { running: running, failed: failed, motion: MOTION, over: over, clock: clock, pointer: [yaw / D2R, pitch / D2R], target: [tYaw, tPitch], pixels: box && box.px, canvas: [canvas.width, canvas.height], half: !!HALF,
+      shown: shown.slice(), hand: { yaw: hand.yaw / D2R, pitch: hand.pitch / D2R, holding: !!hand.hold, moved: hand.moved / D2R }, away: away, explored: explored, wide: wide, limits: LIM.map(function (v) { return v / D2R; }), camera: cam === CAMS.upright ? 'upright' : 'wide', follow: follow }; },
+    still: function (y, p, full) { if (gl) { running = false; frozen = [y || 0, p || 0]; if (full != null) layout(!!full); orient(frozen[0], frozen[1], 0, 0, ROT); draw(0, 0); } }, cross: function () { return CROSS; },
     advance: function (dt, nx, ny) { if (!gl) return; running = false; frozen = true; if (nx === null) release(); else if (nx !== undefined) { tYaw = PTR_YAW * nx; tPitch = PTR_PITCH * ny; } step(dt); },
     at: function (y, p) { return OUT && toPage(extent(y || 0, p || 0, [9, -9, 9, -9])); },
-    reach: function (full) { return OUT && toPage(reach(!!full)); }, points: function (y, p) { return OUT && project(y || 0, p || 0); }, copy: function () { return copyRects(); }, soft: function (y, p) { return [soft(y, LIM[0], LIM[1]), soft(p, LIM[2], LIM[3])]; }, crosses: function () { return OUT && copyHit(); } };
+    reach: function (full) { return OUT && toPage(reach(!!full)); }, points: function (y, p) { return OUT && project(y || 0, p || 0, 0, 0); }, copy: function () { return copyRects(); },
+    soft: function (y, p) { return [soft(y, LIM[0], LIM[1]), soft(p, LIM[2], LIM[3])]; }, glassAt: function (x, y) { return glassAt(x, y); } };
 
-  if (mq('(prefers-reduced-motion: reduce)') || root.classList.contains('lite') || !mq(LIVE) || !window.WebGLRenderingContext) return;   // the still stays
+  if (root.classList.contains('lite') || !window.WebGLRenderingContext) return;     // the still stays: data saver, low-power devices, no WebGL
   if (document.readyState === 'complete') setTimeout(start, 300); else window.addEventListener('load', function () { setTimeout(start, 300); });
 })();
 '''
