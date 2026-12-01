@@ -38,9 +38,9 @@ build = cut('  function build(SUB, NR) {', '  /* ---------- The studio')
 GLASS = dict(
     # the glass itself: the Blender scene's version a (the one the owner chose)
     ior=1.52,                   # how strongly the glass bends light
-    tr=0.02, tg=0.09, tb=0.8,   # the colour the surface gives light each time it is crossed (Blender: the glass's base colour)
-    ar=0.012, ag=0.07, ab=0.5, density=1.0,   # absorption inside: what is left of each colour after one unit of glass, and how dense it is
-    scatter=2.2, sc=0.6, wrap=1.5,            # light scattered inside the glass (what makes it glow rather than only pass light): how much, how fast it builds with depth, how far round it wraps
+    tr=0.2, tg=0.36, tb=0.97,   # the colour the surface gives light each time it is crossed (was 0.02/0.09/0.8: almost all the blue came from here, so thin and thick glass looked alike)
+    ar=0.004, ag=0.02, ab=0.6, density=9.0,   # absorption inside, by path length: thin glass stays clear, thick glass goes deep sapphire (was density 1: hardly any)
+    scatter=1.1, sc=0.6, wrap=1.5,            # light scattered inside the glass (what makes it glow rather than only pass light): how much, how fast it builds with depth, how far round it wraps
     # the studio
     front=1.0, back=0.0,        # the sheets in front (reflections) and sheets behind the sculpture (none in this version)
     amb=1.5,                    # the dark of the room, seen through the glass where no sheet is
@@ -57,7 +57,7 @@ GLASS = dict(
     side=1.0, sidelen=0.8,      # a ray that reaches the side of the band instead of its far face is thrown back across it (side: 0 off, 1 on), crossing this much more glass
     tirlen=0.6,                 # light thrown back inside at the far wall crosses the glass again: about this much more of it
     # the view transform (AgX, as the Blender still's)
-    expo=0.55,                  # exposure: Blender's light values into the tone curve
+    expo=0.66,                  # exposure: Blender's light values into the tone curve
     contrast=1.15, pivot=0.606, # contrast about middle grey (Blender's "look")
     br=0.03, bg=0.13,           # how much of a very bright blue runs over into red and green (what turns it lighter instead of harsher)
 )
