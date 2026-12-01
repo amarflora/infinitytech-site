@@ -49,6 +49,8 @@ GLASS = dict(
     travel=0.0,                 # the soft light that travels round the loop (0 = none)
     # the estimate of the path inside
     maxlen=1.1,                 # the longest path through the glass that is believed (the estimate fails at grazing angles)
+    flat=1.0, flatk=0.55,       # the big overhead light: 0 = a soft cone (smears), 1 = a softbox with a soft but defined edge; flatk scales its strength to match
+    behind=1.0,                 # how clearly the further strand shows through the nearer one where they cross
     edge=0.2,                   # the last sliver of the outline (where the surface is seen this edge-on) fades out smoothly: no pixel steps along it as it moves
     side=1.0, sidelen=0.8,      # a ray that reaches the side of the band instead of its far face is thrown back across it (side: 0 off, 1 on), crossing this much more glass
     tirlen=0.6,                 # light thrown back inside at the far wall crosses the glass again: about this much more of it
@@ -89,8 +91,10 @@ side = nrm(crs(cam_w, [0, 0, 1])); upv = nrm(crs(side, cam_w))
 BK = 1.0                                                                                               # the Blender scene's --back for this glass
 BACK = [((0.0, 0.25), (6.0, 4.6), 5.5 * BK, (0.42, 0.62, 1.0)), ((0.9, -1.5), (4.2, 2.0), 9.0 * BK, (0.55, 0.74, 1.0)), ((-1.8, 1.7), (2.6, 2.2), 6.0 * BK, (0.34, 0.56, 1.0))]
 front_glsl = ''; glow_glsl = ''; UNDER = None
-for loc, size, col, st, soft in FRONT:
-    g, dv = sheet_glsl(loc, size, col, st * GLASS['front'], soft); front_glsl += g
+for n_, (loc, size, col, st, soft) in enumerate(FRONT):
+    g, dv = sheet_glsl(loc, size, col, st * GLASS['front'] * (GLASS['flatk'] if n_ == 0 else 1.0), soft)
+    if n_ == 0 and GLASS['flat'] > 0: g = g.replace('*sheet(o,d,', '*sheetF(o,d,').replace(');', ',%s);' % fl(GLASS['flat']), 1)
+    front_glsl += g
     UNDER = dv
     d2 = dot(loc, loc); glow_glsl += 'e+=%s*pow(max(dot(N,%s)*0.5+0.5,0.0),%s);' % (v3([c * st * size[0] * size[1] / d2 * 0.05 for c in col]), v3(dv), fl(GLASS['wrap']))
 back_glsl = ''
@@ -110,6 +114,7 @@ BACKF = ("precision highp float;uniform float uZN;varying vec3 vPos;varying vec3
 FRONTF = ("precision highp float;uniform float uTime;uniform float uLife;uniform vec2 uAct;uniform vec2 uRes;uniform float uBehind;uniform float uLin;uniform vec4 uWin;uniform float uZN;uniform vec3 uShift;uniform mat4 uVP;uniform sampler2D tBack;uniform sampler2D tScene;"
  "varying vec3 vPos;varying vec3 vNor;varying vec3 vDat;"
  "const vec3 SIGMA=%(SIGMA)s;const vec3 TINT=%(TINT)s;"
+ "float sheetF(vec3 o,vec3 d,vec3 c,vec3 n,vec3 ax,vec3 ay,vec2 h,float pw,float fl){float dn=dot(d,n);dn=abs(dn)<0.0001?0.0001:dn;float t=dot(c+uShift-o,n)/dn;vec3 q=o+d*t-c-uShift;float r=length(vec2(dot(q,ax),dot(q,ay))/h);return mix(pow(max(1.0-r,0.0),pw),1.0-smoothstep(0.55,1.0,r),fl)*step(0.0,t);}"
  "float sheet(vec3 o,vec3 d,vec3 c,vec3 n,vec3 ax,vec3 ay,vec2 h,float pw){float dn=dot(d,n);dn=abs(dn)<0.0001?0.0001:dn;float t=dot(c+uShift-o,n)/dn;vec3 q=o+d*t-c-uShift;vec2 p=vec2(dot(q,ax),dot(q,ay))/h;return pow(max(1.0-length(p),0.0),pw)*step(0.0,t);}"
  "vec3 envR(vec3 o,vec3 d){vec3 c=%(AMB)s;%(front)sreturn c;}"                                                                  # what a reflection sees: the dark room and the sheets in front
  "vec3 envT(vec3 o,vec3 d){vec3 c=envR(o,d);%(back)sreturn c;}"                                                                   # what a ray through the glass ends on: those, and the sheets behind
@@ -126,7 +131,7 @@ FRONTF = ("precision highp float;uniform float uTime;uniform float uLife;uniform
  "float sd=has0*(1.0-has2)*%(side)s;vec3 Ts=mix(T,vec3(-T.xy,T.z),sd);"                                                              # it left through the side of the band: thrown back across (glass always does this at such an angle)
  "vec3 To=refract(Ts,-Nb,%(ior)s);float tir=step(dot(To,To),0.0001);vec3 D=mix(To,reflect(Ts,-Nb),tir);"                    # bent out again (or, past the critical angle, thrown back inside)
  "vec3 behind=envT(P2,D);"
- "if(uBehind>0.5){vec4 sc=texture2D(tScene,uv2);float bw=smoothstep(0.0,0.02,vDat.x-uWin.z)*smoothstep(0.0,0.02,uWin.w-vDat.x)*(1.0-smoothstep(uWin.y*0.6,uWin.y,abs(vDat.x-uWin.x)));behind=mix(behind,sc.rgb*sc.rgb*4.0,sc.a*(1.0-tir)*bw);}"       # another strand behind this one is seen through it, bent
+ "if(uBehind>0.5){vec4 sc=texture2D(tScene,uv2);float bw=smoothstep(0.0,0.02,vDat.x-uWin.z)*smoothstep(0.0,0.02,uWin.w-vDat.x)*(1.0-smoothstep(uWin.y*0.6,uWin.y,abs(vDat.x-uWin.x)));behind=mix(behind,sc.rgb*sc.rgb*4.0*%(behind)s,sc.a*(1.0-tir)*bw);}"       # another strand behind this one is seen through it, bent
  "vec3 tr=exp(-SIGMA*len*(1.0+sd*%(sidelen)s))*TINT;"                                                                                          # what the sapphire lets through over that distance
  "float px=fract(vDat.x-uTime*0.028)-0.5;float trav=exp(-px*px*55.0)*uLife*%(travel)s;"
   "vec3 e=vec3(0.0);%(glow)svec3 scat=e*TINT*(1.0-exp(-len*%(sc)s))*(1.0+trav*3.0)*%(scatter)s;"                                   # light scattered inside the glass: every sheet lights the body a little, wrapped round it
@@ -217,10 +222,10 @@ TAIL = r'''
     var U = {}; ['uVP', 'uRot', 'uOff', 'uTime', 'uLife', 'uAct', 'uRes', 'uBehind', 'uLin', 'uWin', 'uZN', 'uShift', 'tBack', 'tScene'].forEach(function (n) { U[n] = gl.getUniformLocation(p, n); });
     return { p: p, U: U };
   }
-  function target(fine) {                                       // a picture to draw into and read back from, with its own depth (fine: half-float, where the device can draw into one)
+  function target(fine, smooth) {                                       // a picture to draw into and read back from, with its own depth (fine: half-float, where the device can draw into one)
     var t = { fb: gl.createFramebuffer(), tex: gl.createTexture(), rb: gl.createRenderbuffer(), w: 0, h: 0, type: fine && HALF ? HALF : gl.UNSIGNED_BYTE };
     gl.bindTexture(gl.TEXTURE_2D, t.tex);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+    var f = smooth ? gl.LINEAR : gl.NEAREST; gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, f); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, f);   // the picture of the further strand is read smoothly
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     return t;
   }
@@ -247,7 +252,7 @@ TAIL = r'''
     [[0, 3, 0], [1, 3, 3], [2, 3, 6]].forEach(function (a) { gl.enableVertexAttribArray(a[0]); gl.vertexAttribPointer(a[0], a[1], gl.FLOAT, false, bytes, a[2] * 4); });
     var hf = gl.getExtension('OES_texture_half_float'), hc = hf && (gl.getExtension('EXT_color_buffer_half_float') || gl.getExtension('WEBGL_color_buffer_float'));
     HALF = hf && hc ? hf.HALF_FLOAT_OES : 0;                       // the far wall's facing kept finer than 8 bits: with 8, the light bent out through it falls into visible steps
-    fbBack = target(true); fbScene = target();
+    fbBack = target(true); fbScene = target(false, true);
     gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LESS); gl.enable(gl.CULL_FACE); gl.disable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     return true;
   }

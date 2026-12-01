@@ -1480,7 +1480,7 @@ html.hero-go .hero-caps { opacity: 1; transform: none; }
    Turning the hero's sculpture by hand
    Always on where the live sculpture runs (hero3d.js does all the turning;
    nothing here moves it): a quiet hint until the visitor has tried it,
-   "Reset view" once it has been turned well away, a keyboard target.
+   a reset button while it is turned well away, a keyboard target.
    ========================================================================== */
 .hero-stage.has-3d { touch-action: pan-y pinch-zoom; }   /* a sideways drag turns the glass; an upward one scrolls the page */
 .hero-stage.grab { cursor: grab; }
