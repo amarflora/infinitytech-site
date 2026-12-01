@@ -133,7 +133,7 @@ FRONTF = ("precision highp float;uniform float uTime;uniform float uLife;uniform
  "float sd=has0*(1.0-has2)*%(side)s;vec3 Ts=mix(T,vec3(-T.xy,T.z),sd);"                                                              # it left through the side of the band: thrown back across (glass always does this at such an angle)
  "vec3 To=refract(Ts,-Nb,%(ior)s);float tir=step(dot(To,To),0.0001);vec3 D=mix(To,reflect(Ts,-Nb),tir);"                    # bent out again (or, past the critical angle, thrown back inside)
  "vec3 behind=envT(P2,D);"
- "if(uBehind>0.5){vec4 sc=texture2D(tScene,uv2);float bw=smoothstep(0.0,0.02,vDat.x-uWin.z)*smoothstep(0.0,0.02,uWin.w-vDat.x)*(1.0-smoothstep(uWin.y*0.6,uWin.y,abs(vDat.x-uWin.x)));behind=mix(behind,sc.rgb*sc.rgb*4.0*%(behind)s,sc.a*(1.0-tir)*bw);}"       # another strand behind this one is seen through it, bent
+ "if(uBehind>0.5){vec4 sc=texture2D(tScene,uv2);float bw=smoothstep(0.0,0.02,fract(vDat.x-uWin.z))*smoothstep(0.0,0.02,fract(uWin.w-vDat.x))*(1.0-smoothstep(uWin.y*0.6,uWin.y,0.5-abs(fract(vDat.x-uWin.x)-0.5)));behind=mix(behind,sc.rgb*sc.rgb*4.0*%(behind)s,sc.a*(1.0-tir)*bw);}"       # another strand behind this one is seen through it, bent
  "vec3 tr=exp(-SIGMA*len*(1.0+sd*%(sidelen)s))*TINT;"                                                                                          # what the sapphire lets through over that distance
  "float px=fract(vDat.x-uTime*0.028)-0.5;float trav=exp(-px*px*55.0)*uLife*%(travel)s;"
   "vec3 e=vec3(0.0);%(glow)svec3 scat=e*TINT*(1.0-exp(-len*%(sc)s))*(1.0+trav*3.0)*%(scatter)s;"                                   # light scattered inside the glass: every sheet lights the body a little, wrapped round it
@@ -248,6 +248,16 @@ TAIL = r'''
     if (!gl) return false;
     pBack = program(VERT, BACKF); pFront = program(VERT, FRONTF);
     mesh = build(20, 48);
+    /* Where the band is cut into the two parts that are drawn one after the other (see crossing()). The hero is turned
+       all the way round, so both cuts must lie well away from where the band passes itself (about 4.5% and 55% of the
+       way round): halfway between, at the far end of each loop, 6.5 and 17.5 control points round. sculpture.js cuts at
+       6.5 and at the loop's own start, which suits the lower sculpture's narrow range of angles; here that second cut lay
+       right beside the crossing, and seen from behind the further strand read a far wall that jumped at the cut, so a
+       strip of it showed false total internal reflection: a grey seam across the band (and a hard pale band from the
+       front). The second part now runs on past the loop's start, so it is drawn in two pieces (part()). */
+    mesh.ns = mesh.order[0][0] + mesh.order[0][1];
+    var CUT1 = Math.round(6.5 * mesh.ns / NC), CUT2 = Math.round(17.5 * mesh.ns / NC);
+    mesh.order = [[CUT1, CUT2 - CUT1], [CUT2, mesh.ns - CUT2 + CUT1]];
     var vb = gl.createBuffer(), ib = gl.createBuffer(), bytes = mesh.stride * 4;
     gl.bindBuffer(gl.ARRAY_BUFFER, vb); gl.bufferData(gl.ARRAY_BUFFER, mesh.data, gl.STATIC_DRAW);
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, mesh.idx, gl.STATIC_DRAW);
@@ -331,14 +341,14 @@ TAIL = r'''
      first and seen, bent, through the other: from the front that is the same part as always, from behind it is the other. */
   var CROSS = null;
   function crossing() {
-    var A = mesh.order[0], B = mesh.order[1], NS = A[0] + A[1], SUB = NS / NC, P = [], best = 1e9, bi = 0, bj = 0, i, j;
+    var A = mesh.order[0], B = mesh.order[1], NS = mesh.ns, SUB = NS / NC, P = [], best = 1e9, bi = 0, bj = 0, i, j;
     for (i = 0; i < NS; i++) P.push(frame(i / SUB).p);
-    for (i = B[0]; i < B[0] + B[1]; i++) for (j = A[0]; j < A[0] + A[1]; j++) {
-      var dk = Math.abs(i - j) / NS; dk = Math.min(dk, 1 - dk); if (dk < 0.15) continue;
-      var dx = P[i][0] - P[j][0], dy = P[i][1] - P[j][1], dz = P[i][2] - P[j][2], d = dx * dx + dy * dy + dz * dz;
-      if (d < best) { best = d; bi = i; bj = j; }
+    for (i = B[0]; i < B[0] + B[1]; i++) for (j = A[0]; j < A[0] + A[1]; j++) {   // a part may run on past the loop's start: rings are taken round the loop
+      var ii = i % NS, jj = j % NS, dk = Math.abs(ii - jj) / NS; dk = Math.min(dk, 1 - dk); if (dk < 0.15) continue;
+      var dx = P[ii][0] - P[jj][0], dy = P[ii][1] - P[jj][1], dz = P[ii][2] - P[jj][2], d = dx * dx + dy * dy + dz * dz;
+      if (d < best) { best = d; bi = ii; bj = jj; }
     }
-    CROSS = { a: P[bj], b: P[bi], winA: [bj / NS, 0.085, A[0] / NS, (A[0] + A[1]) / NS], winB: [bi / NS, 0.085, B[0] / NS, (B[0] + B[1]) / NS] };
+    CROSS = { a: P[bj], b: P[bi], winA: [bj / NS, 0.085, A[0] / NS, (A[0] + A[1]) % NS / NS], winB: [bi / NS, 0.085, B[0] / NS, (B[0] + B[1]) % NS / NS] };
   }
   function depth(p) { return ROT[2] * p[0] + ROT[5] * p[1] + ROT[8] * p[2] + OFF[2]; }
   function use(pr, time, life) {
@@ -347,12 +357,13 @@ TAIL = r'''
     if (pr.U.uTime) gl.uniform1f(pr.U.uTime, time); if (pr.U.uLife) gl.uniform1f(pr.U.uLife, life); if (pr.U.uAct) gl.uniform2f(pr.U.uAct, 0, 0); if (pr.U.uRes) gl.uniform2f(pr.U.uRes, box.w, box.h);
     if (pr.U.tBack) gl.uniform1i(pr.U.tBack, 0); if (pr.U.tScene) gl.uniform1i(pr.U.tScene, 1);
   }
-  function part(o) { gl.drawElements(gl.TRIANGLES, o[1] * mesh.per, gl.UNSIGNED_SHORT, o[0] * mesh.per * 2); }
+  function piece(a, n) { gl.drawElements(gl.TRIANGLES, n * mesh.per, gl.UNSIGNED_SHORT, a * mesh.per * 2); }
+  function part(o) { var NS = mesh.ns, a = (o[0] % NS + NS) % NS, n = Math.min(o[1], NS); if (a + n > NS) { piece(a, NS - a); piece(0, a + n - NS); } else piece(a, n); }   // a stretch of the band; one that runs on past the loop's start in two pieces
   function farSide(o) {                                         // a strand's far surface: its facing and distance, into the buffer
     gl.bindFramebuffer(gl.FRAMEBUFFER, fbBack.fb); gl.viewport(0, 0, box.w, box.h); gl.clearColor(0.5, 0.5, 1, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     gl.cullFace(gl.FRONT);
-    var NS = mesh.order[0][0] + mesh.order[0][1], E = 30, a = o[0] - E, n = o[1] + 2 * E;   // with some of the band either side of the join, so a ray that leaves near a join still finds its far wall
-    if (n >= NS) part([0, NS]); else if (a < 0) { part([NS + a, -a]); part([0, n + a]); } else if (a + n > NS) { part([a, NS - a]); part([0, a + n - NS]); } else part([a, n]);
+    var E = 30;                                                 // with some of the band either side of each cut, so a ray that leaves near a cut still finds its far wall
+    part([o[0] - E, o[1] + 2 * E]);
   }
   function draw(time, life) {                                   // draws the sculpture at the orientation in ROT
     var A = mesh.order[0], B = mesh.order[1], first = A, second = B, win = CROSS.winB;
