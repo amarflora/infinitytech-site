@@ -21,25 +21,25 @@
 <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Newsreader:ital,opsz,wght@0,6..72,500..700;1,6..72,500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css?v=20261201u">
 <link rel="stylesheet" href="demo.css?v=20261201u">
+<link rel="stylesheet" href="motion/legacy.css">
 </head>
 <body>
 
 <header class="top">
   <div class="wrap top-row">
     <a class="brand" href="./" aria-label="Infinity Tech Inc. home">
-      <img class="on-dark" src="img/logo-on-dark.svg" alt="Infinity Tech Inc." width="475" height="157">
+      <img class="on-dark" src="motion/night.svg" alt="Infinity Tech Inc." width="475" height="157">
       <img class="on-light" src="img/logo.svg" alt="Infinity Tech Inc." width="475" height="157">
     </a>
     <button class="menu-btn" aria-label="Menu" aria-expanded="false" aria-controls="nav">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      Menu
     </button>
     <nav class="nav" id="nav" aria-label="Main">
-      <a href="./#data">Data engineering</a>
-      <a href="apps.html" aria-current="page">iOS apps</a>
-      <a href="./#approach">Approach</a>
-      <a href="./#about">About</a>
-      <a class="btn btn-primary btn-sm" href="#contact">Contact us</a>
-    </nav>
+      <a href="data-engineering.html">Data engineering</a>
+      <a href="ios-development.html" aria-current="page">iOS apps</a>
+      <a href="our-work.html">Our work</a>
+      <a href="about.html">About</a>
+    </nav><a class="touch" href="contact.html?ios">Get in touch</a>
   </div>
 </header>
 
@@ -62,7 +62,8 @@
   </div>
 </section>
 
-<main class="over">
+<div class="demo-switch" hidden><a href="#try-pages-and-places">Pages &amp; Places</a><a href="#try-bodhi-path">Bodhi Path</a><a href="ios-development.html">All apps ↗</a></div>
+ <main class="over">
 
 <section class="section" id="pages-and-places">
   <div class="wrap">
@@ -87,7 +88,7 @@
       <div class="demo-copy">
         <span class="eyebrow">Interactive demo</span>
         <h3>Pick it up and try it</h3>
-        <p class="demo-what"><strong>A simplified web model with sample content, not the app itself.</strong> <a href="#pp-screens">Real screenshots are below.</a></p>
+        <p class="demo-what"><strong>A simplified web model with sample content, not the app itself.</strong> <a href="#pp-screens">See real screenshots.</a></p>
         <p>Tap, drag and swipe the phone, or pick something from the list.</p>
         <ol class="tasks" data-tasks aria-label="Things to try in the demo"></ol>
         <div class="tasks-foot" data-tasks-foot></div>
@@ -320,9 +321,9 @@
     </div>
     <div>
       <h3>What we do</h3>
-      <a href="./#data">Data engineering</a>
+      <a href="data-engineering.html">Data engineering</a>
       <a href="apps.html">iOS app development</a>
-      <a href="./#approach">Approach</a>
+      <a href="our-work.html">Our work</a>
     </div>
     <div>
       <h3>Our apps</h3>
@@ -342,7 +343,20 @@
   </div>
 </footer>
 
-<script src="site.js?v=20261201u"></script>
+<script>
+ function focusDemo(){
+  const id=location.hash.slice(1),active=['try-pages-and-places','try-bodhi-path'].includes(id)
+  document.body.classList.toggle('focus-demo',active)
+  document.querySelector('.demo-switch').hidden=!active
+  document.querySelectorAll('main.over>section').forEach(el=>el.classList.toggle('chosen',active&&el.contains(document.getElementById(id))))
+  document.querySelectorAll('.demo-switch a').forEach(a=>a.hash===location.hash&&active?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))
+  if(active){requestAnimationFrame(()=>{window.scrollTo(0,0);window.dispatchEvent(new Event('resize'))})}
+  else if(id==='pp-screens')requestAnimationFrame(()=>document.getElementById(id).scrollIntoView())
+ }
+ focusDemo()
+ window.addEventListener('hashchange',focusDemo)
+ window.addEventListener('load',focusDemo)
+ </script><script src="site.js?v=20261201u"></script>
 <script src="demo.js?v=20261201u" defer></script>
 </body>
 </html>

@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Data pipeline walkthrough — Infinity Tech Inc.</title>
+<meta name="description" content="Follow sample orders from a database to a warehouse, test records and publish a report.">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link rel="alternate icon" href="img/favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<link rel="canonical" href="https://infinitytech.ca/pipeline.html">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=20261201u">
+<link rel="stylesheet" href="motion/legacy.css">
+</head>
+<body>
+
+<header class="top light-page">
+  <div class="wrap top-row">
+    <a class="brand" href="./" aria-label="Infinity Tech Inc. home">
+      <img class="on-dark" src="motion/night.svg" alt="Infinity Tech Inc." width="475" height="157">
+      <img class="on-light" src="img/logo.svg" alt="Infinity Tech Inc." width="475" height="157">
+    </a>
+    <button class="menu-btn" aria-label="Menu" aria-expanded="false" aria-controls="nav">
+      Menu
+    </button>
+    <nav class="nav" id="nav" aria-label="Main">
+      <a href="data-engineering.html">Data engineering</a>
+      <a href="ios-development.html">iOS apps</a>
+      <a href="our-work.html">Our work</a>
+      <a href="about.html">About</a>
+    </nav><a class="touch" href="contact.html">Get in touch</a>
+  </div>
+</header>
+
+<main style="padding-top:68px"><section class="section section-tint" id="data">
+  <div class="wrap">
+    <div class="head reveal">
+      <span class="eyebrow">Data engineering</span>
+      <h1>From orders to a dashboard</h1>
+      <p>Follow one batch of orders from a legacy database to a dashboard, then see the services behind each step.</p>
+    </div>
+    <div class="walk reveal" data-walk role="group" aria-labelledby="walk-h">
+      <div class="walk-top">
+        <div>
+          <p class="walk-kicker">Interactive walkthrough</p>
+          <h3 id="walk-h">From legacy systems to intelligent data platforms</h3>
+          <p class="walk-lead">Choose a source and a platform and run the pipeline. Then send a bad record through, and watch the checks catch it before it reaches a dashboard.</p>
+        </div>
+        <p class="walk-flag">Illustrative demonstration. Sample data, not a client system.</p>
+      </div>
+      <ol class="walk-static">
+        <li><b>Source systems</b><span>Oracle, SQL Server or PostgreSQL, read through change data capture.</span></li>
+        <li><b>Ingestion and orchestration</b><span>Every change landed as it is, on a schedule that retries and alerts.</span></li>
+        <li><b>Transformation</b><span>dbt or Spark models that clean, type and de-duplicate.</span></li>
+        <li><b>Data platform</b><span>Snowflake, Databricks or Microsoft Fabric, modelled as facts and dimensions.</span></li>
+        <li><b>Quality and governance</b><span>Tests and reconciliation before anything is published, with sensitive columns masked.</span></li>
+        <li><b>Analytics</b><span>Dashboards, reports and AI features reading one published model.</span></li>
+      </ol>
+    </div>
+    <div class="svc-head reveal">
+      <h3>Services</h3>
+      <p>Six services, each with a defined deliverable.</p>
+    </div>
+    <div class="cards">
+      <article class="card card-wide reveal">
+        <span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 6h6v4H3zM15 14h6v4h-6zM9 8h3a3 3 0 0 1 3 3v5"/><path d="M13 14l2 2 2-2"/></svg></span>
+        <h3>Data pipelines</h3>
+        <p>Batch and streaming ETL/ELT that brings data from databases, APIs, files and SaaS tools together — scheduled, monitored and recoverable.</p>
+        <p class="card-get"><b>You get</b>Orchestrated jobs with alerting, retries and a runbook.</p>
+        <div class="card-viz" aria-hidden="true"><svg viewBox="0 0 240 150" focusable="false"><path class="vz-line" d="M44 30C74 30 74 75 100 75"/><path class="vz-line" d="M44 75H100"/><path class="vz-line" d="M44 120C74 120 74 75 100 75"/><path class="vz-line" d="M150 75H186"/><path class="vz-dot" d="M44 30C74 30 74 75 100 75"/><path class="vz-dot" style="animation-delay:-1.1s" d="M44 75H100"/><path class="vz-dot" style="animation-delay:-2.1s" d="M44 120C74 120 74 75 100 75"/><path class="vz-dot" style="animation-delay:-.6s" d="M150 75H186"/><rect class="vz-node" x="14" y="18" width="30" height="24" rx="7"/><rect class="vz-node" x="14" y="63" width="30" height="24" rx="7"/><rect class="vz-node" x="14" y="108" width="30" height="24" rx="7"/><rect class="vz-core" x="100" y="59" width="50" height="32" rx="10"/><g class="vz-db"><path d="M186 58v34c0 3.9 9 7 20 7s20-3.1 20-7V58"/><ellipse cx="206" cy="58" rx="20" ry="7"/><path fill="none" d="M186 75c0 3.9 9 7 20 7s20-3.1 20-7"/></g></svg></div>
+        <div class="card-more"><span>Kafka</span><span>Airflow</span><span>Spark</span><a href="contact.html" data-topic="data pipelines">Discuss a pipeline<svg class="arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
+      </article>
+      <article class="card reveal" style="--d:.08s">
+        <span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="5.5" rx="7" ry="2.5"/><path d="M5 5.5v6c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5v-6M5 11.5v6c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5v-6"/></svg></span>
+        <h3>Warehouses &amp; lakehouses</h3>
+        <p>Well-modelled platforms on Snowflake, Databricks, BigQuery or Microsoft Fabric — fast to query and easy to understand.</p>
+        <p class="card-get"><b>You get</b>A documented model: staging, core and marts.</p>
+        <div class="card-viz" aria-hidden="true"><svg viewBox="0 0 120 64" focusable="false"><path class="vz-slab s3" d="M60 30l40 11-40 11-40-11z"/><path class="vz-slab s2" d="M60 20l40 11-40 11-40-11z"/><path class="vz-slab s1" d="M60 10l40 11-40 11-40-11z"/></svg></div>
+        <div class="card-more"><span>Snowflake</span><span>Databricks</span><span>dbt</span><a href="contact.html" data-topic="a warehouse or lakehouse">Plan a warehouse<svg class="arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
+      </article>
+      <article class="card reveal" style="--d:.16s">
+        <span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 18a4 4 0 0 1-.6-7.95A6 6 0 0 1 18 9a4.5 4.5 0 0 1-.5 9z"/></svg></span>
+        <h3>Cloud data platforms</h3>
+        <p>Secure foundations on Azure, AWS and Google Cloud, built with infrastructure as code and sized to keep costs in check.</p>
+        <p class="card-get"><b>You get</b>Infrastructure as code, with cost and access guardrails.</p>
+        <div class="card-more"><span>Azure</span><span>AWS</span><span>Terraform</span><a href="contact.html" data-topic="a cloud data platform">Review a cloud setup<svg class="arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
+      </article>
+      <article class="card card-wide reveal">
+        <span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span>
+        <h3>Analytics engineering</h3>
+        <p>Clean, tested and documented models behind Power BI and Tableau, so every team works from the same numbers.</p>
+        <p class="card-get"><b>You get</b>Tested models and one metrics layer for every BI tool.</p>
+        <div class="card-viz" aria-hidden="true"><svg viewBox="0 0 240 150" focusable="false"><rect class="vz-frame" x="8" y="8" width="224" height="134" rx="12"/><path class="vz-grid" d="M24 118h192M24 92h192M24 66h192"/><g class="vz-bars"><rect x="36" y="84" width="18" height="34" rx="3"/><rect x="66" y="70" width="18" height="48" rx="3"/><rect x="96" y="92" width="18" height="26" rx="3"/><rect x="126" y="58" width="18" height="60" rx="3"/><rect x="156" y="76" width="18" height="42" rx="3"/></g><path class="vz-spark" d="M24 48C50 36 62 54 90 44S134 24 160 36s38-6 54-16"/><circle class="vz-pt" cx="214" cy="20" r="3.5"/></svg></div>
+        <div class="card-more"><span>dbt</span><span>Power BI</span><span>Tableau</span><a href="contact.html" data-topic="analytics engineering">Talk analytics<svg class="arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
+      </article>
+      <article class="card card-half reveal" style="--d:.08s">
+        <span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg></span>
+        <h3>Data quality &amp; governance</h3>
+        <p>Automated tests, lineage and access controls that catch problems early and keep sensitive data protected.</p>
+        <p class="card-get"><b>You get</b>Checks in the pipeline, lineage, and alerts when data drifts.</p>
+        <div class="card-viz viz-checks" aria-hidden="true"><span>not_null</span><span>unique</span><span class="bad">freshness</span></div>
+        <div class="card-more"><span>Tests</span><span>Lineage</span><span>Access control</span><a href="contact.html" data-topic="data quality and governance">Discuss data quality<svg class="arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
+      </article>
+      <article class="card card-half reveal" style="--d:.16s">
+        <span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 7h10M4 12h16M4 17h7"/><circle cx="18" cy="7" r="2"/><circle cx="15" cy="17" r="2"/></svg></span>
+        <h3>Migration &amp; modernization</h3>
+        <p>Moving legacy databases and on-premises ETL to the cloud step by step, with validation at every stage.</p>
+        <p class="card-get"><b>You get</b>A staged cut-over plan, reconciled at every step.</p>
+        <div class="card-viz" aria-hidden="true"><svg viewBox="0 0 220 104" focusable="false"><path class="vz-line" d="M30 44H190"/><path class="vz-prog" d="M30 44H190"/><circle class="vz-stage s1" cx="30" cy="44" r="9"/><circle class="vz-stage s2" cx="110" cy="44" r="9"/><circle class="vz-stage s3" cx="190" cy="44" r="9"/><text class="vz-label" x="30" y="76">Legacy</text><text class="vz-label" x="110" y="76">Validate</text><text class="vz-label" x="190" y="76">Cloud</text></svg></div>
+        <div class="card-more"><span>CDC</span><span>Validation</span><span>Cut-over plan</span><a href="contact.html" data-topic="a migration or modernization">Plan a migration<svg class="arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="section section-tint case-study" id="case-study" aria-labelledby="cs-h">
+  <div class="wrap">
+    <div class="head reveal">
+      <span class="eyebrow">Case study</span>
+      <h2 id="cs-h">Moving legacy data pipelines to a cloud lakehouse</h2>
+      <p>Legacy on-premises pipelines, refactored and migrated to a cloud-native platform on AWS, Databricks and Snowflake for a large North American enterprise.</p>
+    </div>
+    <div class="cs-grid">
+      <figure class="cs-arch reveal" aria-labelledby="cs-arch-h">
+        <figcaption id="cs-arch-h">Architecture</figcaption>
+        <ol>
+          <li><b>Sources</b><span>Internal systems, files and real-time APIs</span></li>
+          <li><b>Ingestion</b><span>AWS Glue, Lambda, Kinesis and DMS, with Snowpipe. Event-driven from S3, EventBridge and SQS</span></li>
+          <li><b>Storage</b><span>Delta Lake on S3 and ADLS Gen2, with Snowflake and Redshift</span></li>
+          <li><b>Transformation</b><span>Spark on EMR, Glue and Databricks. dbt models</span></li>
+          <li><b>Serving</b><span>QuickSight dashboards on Redshift and Athena. Snowflake data sharing</span></li>
+        </ol>
+        <dl class="cs-rail">
+          <div><dt>Orchestration</dt><dd>Step Functions, Airflow (MWAA), Databricks Workflows</dd></div>
+          <div><dt>Delivery</dt><dd>GitHub Actions, CodePipeline, Terraform</dd></div>
+        </dl>
+      </figure>
+      <dl class="cs-facts reveal" style="--d:.08s">
+        <div class="cs-wide"><dt>Engineering challenges</dt>
+          <dd><ul>
+            <li>Keeping data fresh without reloading everything.</li>
+            <li>Large Spark workloads that had to run reliably and at a sensible cost.</li>
+            <li>Warehouse compute spend.</li>
+            <li>Manual file handling and manual reporting.</li>
+          </ul></dd></div>
+        <div class="cs-wide"><dt>Implementation</dt>
+          <dd><ul>
+            <li>Incremental loads with change data capture: AWS DMS, Glue job bookmarks, Snowflake Streams and Delta Lake time travel.</li>
+            <li>Spark jobs tuned with partitioning, broadcast joins, Adaptive Query Execution and Delta Lake OPTIMIZE and Z-ordering.</li>
+            <li>Snowflake tuned with clustering keys, materialized views, result caching, right-sized warehouses and auto-suspend, cutting compute costs by 35 to 40%.</li>
+            <li>Event-driven processing with Lambda, and automated pipelines that collect platform metrics into Snowflake and Redshift models.</li>
+          </ul></dd></div>
+        <div><dt>Testing and validation</dt><dd>dbt tests on the models, data quality rules in AWS Glue Data Quality, and pipeline health watched in CloudWatch, the Spark UI, Redshift query monitoring and Snowflake query profiles.</dd></div>
+        <div><dt>Security</dt><dd>Fine-grained access and encryption with IAM, Lake Formation, KMS and Secrets Manager, Snowflake role-based access and row-level security, and Databricks Unity Catalog.</dd></div>
+        <div><dt>Deliverables</dt><dd>Production pipelines, a dbt project with incremental models, snapshots, macros, tests and documentation, curated Snowflake and Redshift models, executive dashboards, automated deployment and infrastructure as code.</dd></div>
+        <div><dt>Role and duration</dt><dd>Senior data engineering, leading the refactoring and migration alongside the client’s architects, data scientists and compliance teams. 2022 to 2025, in two phases.</dd></div>
+      </dl>
+    </div>
+    <p class="cs-note reveal">Client name and industry withheld.</p>
+  </div>
+</section>
+
+<div class="sheet-wrap sheet-wrap-tint">
+</main>
+<footer class="foot">
+  <div class="wrap foot-grid">
+    <div class="foot-brand">
+      <img src="img/logo-on-dark.svg" alt="Infinity Tech Inc." width="475" height="157">
+      <p>Professional data engineering solutions, and apps for iPhone and iPad.</p>
+    </div>
+    <div>
+      <h3>What we do</h3>
+      <a href="data-engineering.html">Data engineering</a>
+      <a href="apps.html">iOS app development</a>
+      <a href="our-work.html">Our work</a>
+    </div>
+    <div>
+      <h3>Company</h3>
+      <a href="about.html">About</a>
+      <a href="apps.html">Our apps</a>
+      <a href="privacy.html">Privacy</a>
+    </div>
+    <div>
+      <h3>Contact</h3>
+      <a href="mailto:contact@infinitytech.ca">contact@infinitytech.ca</a>
+      <span>Greater Toronto Area, Canada</span>
+    </div>
+  </div>
+  <div class="wrap foot-legal">
+    <span>© <span id="year">2026</span> Infinity Tech Inc. All rights reserved.</span>
+    <span>Made in Canada</span>
+  </div>
+</footer>
+
+<script src="site.js?v=20261201u"></script>
+<script src="walkthrough.js" defer></script></body>
+</html>

@@ -1,3 +1,20 @@
+# Infinity Tech · Interactive site
+Serve the root as a static website. Edit the primary page markup in `index.html` then run `python3 generate_pages.py` to synchronize the eight secondary entry pages. No server-side code is required. Each public entry page includes its own metadata. The main experience shares files under `motion/`. The app demos at `apps.html#try-pages-and-places` and `apps.html#try-bodhi-path` and the pipeline at `pipeline.html` use the original demo engines.
+The home page chapters work by scrolling on larger screens and by button everywhere. Use the flight path control in Data engineering to load the globe. The migration record grid uses illustrative data.
+
+# Infinity Tech Inc. · A world in motion
+
+Serve the repository root with a static HTTP server. For example, run `python3 -m http.server 8000 --bind 127.0.0.1` and open the local address. GitHub Pages uses the existing CNAME. There is no build step.
+
+- `index.html` and `motion/` contain the new home page, Earth renderer, interactive glass, app previews, case study and enquiry form. Keep the relative paths together. The Earth textures are WebP conversions of Solar System Scope maps (CC BY 4.0), credited in the footer.
+- The 28-second film loads on request. Link directly with `/#film`. The player starts muted and includes a transcript. The separate Blender scene for the closing loop is `blender/infinity-film.blend` (72 frames at 24 fps, Cycles, transparent background). Existing sculpture source files remain independent.
+- `pipeline.html` retains the six-stage data demo. The full app demos are in `apps.html`. These pages and `privacy.html` use the original scripts and styles.
+- Before a public campaign, verify the contact service in production, confirm hosting and media delivery capacity, and check that client logo use is approved. Never load-test the third-party enquiry endpoint.
+
+## Original implementation notes
+
+The earlier home page notes below describe the original design and its source assets.
+
 # infinitytech.ca
 
 The website of Infinity Tech Inc.: data engineering services and iOS app development (Pages & Places, Bodhi Path). Plain HTML, CSS and a little JavaScript — no build step. Served by GitHub Pages on the custom domain in `CNAME`.
