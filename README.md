@@ -1,10 +1,12 @@
 # Infinity Tech · Interactive site
 Serve the root as a static website. There is no build step for the home page.
 
-**Home page** (`index.html`, `home/`), written by hand. Its message is "Behind every number, there's someone." One amber light stands for one traveller and is followed through five scenes: Toronto from the lake at blue hour, a gate change, a stream of records falling into order, a phone, and the infinity loop at sunrise. Amber always means "someone", so don't use it as plain decoration.
-- `home/sky.js` draws the scenes with plain WebGL (no library). One set of points takes every shape and `stage` (0 to 5) follows the scroll. `KEYS` holds the sky colours of each scene and `shape()` the position of the points. It drops to fewer points if a device can't keep up, and has a pause button.
-- Without WebGL, with reduced motion or with data saver on, the same words sit on still pictures.
-- `home/city.webp` is the still skyline. To remake it, open the page with `?shot` in a 1800 x 1000 window and run `skyAt(0,8).toDataURL('image/webp',.9)`. `home/og-city.jpg` is the share picture.
+**Home page** (`index.html`, `home/`), written by hand. Its message is "Behind every number, there's someone." One amber light stands for one traveller and is followed through five scenes: Toronto from the lake at blue hour, a gate change over a wet runway, a stream of records falling into order, a phone, and the infinity loop above the clouds at sunrise. Amber always means "someone", so don't use it as plain decoration.
+- `home/sky.js` draws the scenes with plain WebGL 2 (no library), in this order: `SKY` (sky, cloud, sun, sea of cloud), `WALL` (buildings and their windows), `WATER` (mirrors what is above the horizon), `DOTS` (the points of light), then glow and the finished picture (`FINAL`). `stage` (0 to 5) follows the scroll, `KEYS` holds each scene's colours and `shape()` the position of the points. It draws fewer pixels and points if a device can't keep up, and has a pause button.
+- Pointing at (or tapping) a window in the first scene shows who is behind it. The lines are in `PEOPLE` and are made up; the footer says so.
+- `home/home.js` has the menu, the film, the floor of records in the case study and the app panels that lean towards the pointer.
+- Without WebGL 2, with reduced motion or with data saver on, the same words sit on still pictures.
+- `home/city.webp` and `home/dawn.webp` are stills of the first and last scenes. To remake them, open the page with `?shot` in a 1800 x 1000 window and run `skyAt(0,40.5,false,.74).toDataURL()` and `skyAt(4,47,false).toDataURL()`. `home/og-city.jpg` is the share picture.
 - The type is Manrope (`home/manrope.woff2`, SIL Open Font License in `home/manrope-OFL.txt`).
 - Change the `?v=` on the links in `index.html` whenever `home/` changes.
 

@@ -10,7 +10,7 @@
 <link rel="icon" href="motion/favicon.svg">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <link rel="preload" href="home/manrope.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="home/home.css?v=1">
+<link rel="stylesheet" href="home/home.css?v=2">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://infinitytech.ca/">
 <meta property="og:title" content="Behind every number, there's someone. | Infinity Tech Inc.">
@@ -49,6 +49,7 @@
     <div id="sky" aria-hidden="true">
       <canvas id="lights"></canvas>
       <i id="someone"></i>
+      <span id="who"></span>
     </div>
     <button id="pause" aria-label="Pause motion" hidden><svg viewBox="0 0 20 20" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M5 3h3v14H5zm7 0h3v14h-3z"/></svg></button>
   </div>
@@ -59,6 +60,7 @@
       <p>We build data platforms and iOS apps for the people at the other end.</p>
       <div class="actions"><a class="btn amber" href="our-work.html">See our work</a><button class="btn ghost" id="watch"><svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M3 2Q3 0 5 1L15 7Q16 8 15 9L5 15Q3 16 3 14Z"/></svg>Watch the film</button></div>
     </div>
+    <p class="hint" aria-hidden="true">Every light is someone. <span class="mouse">Point at one.</span><span class="touch">Tap one.</span></p>
   </section>
 
   <section class="ch two">
@@ -135,29 +137,30 @@
 </section>
 
 <section class="case">
+  <canvas id="field" aria-hidden="true"></canvas>
   <div class="wrap split">
+    <div class="big">35–40%</div>
     <div>
-      <div class="big">35–40%</div>
       <h2>lower compute costs, by leaving yesterday alone.</h2>
       <p>A North American enterprise kept reloading records that hadn’t changed. We reworked its Snowflake platform to process only the new ones, and matched computing power to each job.</p>
       <a class="btn white" href="snowflake-migration.html">Read the case study</a>
     </div>
-    <div class="batch">
-      <div class="switch" role="group" aria-label="How the refresh works"><button aria-pressed="false">Reload everything</button><button aria-pressed="true">Only what changed</button></div>
-      <div id="dots" aria-hidden="true"></div>
-      <p id="dotsText" aria-live="polite">8 changed records processed. The other 52 stay where they are.</p>
-      <small>An illustrative batch of 60 records. The savings come from the full migration.</small>
-    </div>
+  </div>
+  <div class="wrap batch">
+    <div class="switch" role="group" aria-label="How the refresh works"><button aria-pressed="false">Reload everything</button><button aria-pressed="true">Only what changed</button></div>
+    <div><p id="dotsText" aria-live="polite">Only the changed records are processed. The rest stay where they are.</p><small>An illustrative batch. The savings come from the full migration.</small></div>
   </div>
 </section>
 
 <section class="apps">
   <a class="app places" href="pages-and-places.html">
+    <svg class="route" viewBox="0 0 800 900" preserveAspectRatio="xMaxYMid slice" aria-hidden="true"><path pathLength="1" d="M-40 560C120 380 250 620 390 470S620 250 860 330"/><g class="mark"><g transform="translate(655 170) rotate(13)"><circle r="82"/><circle r="70"/><text y="-22">PORTUGAL</text><text class="b" y="12">LISBOA</text><text y="38">14 XI 2026</text></g><g transform="translate(470 690) rotate(-11)"><rect x="-112" y="-50" width="224" height="100" rx="10"/><rect x="-102" y="-40" width="204" height="80" rx="6"/><text class="b" y="4">SEVILLA</text><text y="28">09 XI 2026</text></g></g></svg>
     <div><h2>Then they land, and write it down.</h2><p>Pages &amp; Places keeps handwriting, photos, sound and maps in one private travel journal.</p><span class="more">Pages &amp; Places</span></div>
     <div class="cut pp"><img src="motion/pp-1-day.jpg" alt="A journal page from Lisbon in Pages &amp; Places" width="598" height="1300" loading="lazy"></div>
     <div class="cut pp second"><img src="motion/pp-2-trip.jpg" alt="A Portugal and Spain trip map in Pages &amp; Places" width="598" height="1300" loading="lazy"></div>
   </a>
   <a class="app bodhi" href="bodhi-path.html">
+    <span class="night" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
     <div><h2>Someone else gets one more story.</h2><p>Bodhi Path has 30 illustrated Buddhist stories for families, read aloud at bedtime.</p><span class="more">Bodhi Path</span></div>
     <div class="cut bp"><img src="motion/bp-01-d-hare-moon-9.jpg" alt="The Hare in the Moon, a story in Bodhi Path" width="598" height="1300" loading="lazy"></div>
   </a>
@@ -184,7 +187,7 @@
   <div class="wrap foot">
     <a href="index.html"><img src="motion/night.svg" width="128" height="42" alt="Infinity Tech home"></a>
     <a href="data-engineering.html">Data engineering</a><a href="ios-development.html">iOS apps</a><a href="our-work.html">Our work</a><a href="about.html">About</a><a href="privacy.html">Privacy</a>
-    <small>© 2026 Infinity Tech Inc., Greater Toronto Area, Canada. The traveller in this story is an illustration.</small>
+    <small>© 2026 Infinity Tech Inc., Greater Toronto Area, Canada. The people in this story are illustrations.</small>
   </div>
 </footer>
 
@@ -195,7 +198,7 @@
   <details><summary>Film transcript</summary><p>In Toronto, your flight moves from gate B12 to C04. Your phone already knows. You make the flight across the Atlantic. What will you remember? That last tram through Lisbon. The city lights gather into a blue glass infinity sign. One journey. Countless connections. Infinity Tech Inc. Data engineering and native iOS apps.</p></details>
 </dialog>
 
-<script src="home/sky.js?v=1"></script>
-<script src="home/home.js?v=1"></script>
+<script src="home/sky.js?v=2"></script>
+<script src="home/home.js?v=2"></script>
 </body>
 </html>
