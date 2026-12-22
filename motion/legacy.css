@@ -1,16 +1,17 @@
-@font-face{font-family:Inter;src:url(inter.woff2);font-weight:100 900;font-display:swap}
-body{font-family:Inter,Arial,sans-serif}
-header.top.top{background:#040e22;color:white;border:0}
+@font-face{font-family:Manrope;src:url(../home/manrope.woff2) format("woff2");font-weight:200 800;font-display:swap}
+:root{--navy-950:#0c2068;--navy-900:#0d2272;--navy-800:#1a43a6;--night-1:#0c2068;--night-2:#102a80;--night-3:#1a43a6;--ink:#0a1c4a;--blue:#1746c7;--blue-strong:#1746c7}
+body{font-family:Manrope,Arial,sans-serif}h1,h2,h3{font-weight:600;letter-spacing:-.035em}
+header.top.top{background:#0c2068;color:white;border:0}
 header.top .top-row{width:min(87%,1350px);height:76px;gap:16px}
 header.top.top .brand,header.top.top .brand img.on-dark{display:block;width:146px;height:auto}
 header.top.top .brand img.on-light,.top-progress,.nav-indicator{display:none!important}
 header.top .nav{gap:clamp(14px,2vw,36px)}
-header.top.top .nav a:not(.btn){color:white;font:500 .95rem Inter,Arial,sans-serif}
-header.top.top .nav a:not(.btn):hover,header.top.top .nav a[aria-current=page]{color:#96cafa}
-header.top.top .menu-btn{color:white;font:580 .95rem Inter,Arial,sans-serif;padding:0}
-header .touch{background:white;color:#081731;font:580 .92rem Inter,Arial,sans-serif;border-radius:30px;padding:14px 23px;white-space:nowrap}
-header .touch:hover{background:#c6e4ff;color:#081731}
-.demo-switch{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;padding:104px 12px 22px;background:#040e22}
+header.top.top .nav a:not(.btn){color:white;font:600 .95rem Manrope,Arial,sans-serif}
+header.top.top .nav a:not(.btn):hover,header.top.top .nav a[aria-current=page]{color:#ffc46d}
+header.top.top .menu-btn{color:white;font:580 .95rem Manrope,Arial,sans-serif;padding:0}
+header .touch{background:white;color:#0a1c4a;font:580 .92rem Manrope,Arial,sans-serif;border-radius:30px;padding:14px 23px;white-space:nowrap}
+header .touch:hover{background:#c6e4ff;color:#0a1c4a}
+.demo-switch{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;padding:104px 12px 22px;background:#0c2068}
 .demo-switch a{color:#d2e5ff;border:1px solid #6794bf88;border-radius:50px;padding:9px 16px;font-size:.88rem}
 .demo-switch a[aria-current]{color:#071529;background:#bdeaff}
 body.focus-demo .page-hero,body.focus-demo main.over>section:not(.chosen),body.focus-demo .chosen>.wrap>:not(.demo){display:none}
@@ -25,7 +26,7 @@ body.focus-demo .tasks li{white-space:normal}
  header.top .menu-btn{order:3}
  header .touch{margin-left:auto;font-size:.82rem;padding:12px 13px}
  header.top.top .brand,header.top.top .brand img.on-dark{width:92px}
- header.top.top .nav{top:72px;background:#040e22;visibility:hidden}
+ header.top.top .nav{top:72px;background:#0c2068;visibility:hidden}
  header.top.top .nav.open{visibility:visible}
  .demo-switch{padding-top:93px}
  .demo-switch a{font-size:.78rem;padding:8px 10px}

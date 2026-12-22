@@ -1,0 +1,59 @@
+/* Brings the inner pages into the home page's look: Manrope, blue hour, white and amber. Loaded after style.css. */
+@font-face{font-family:Manrope;src:url(../home/manrope.woff2) format("woff2");font-weight:200 800;font-display:swap}
+:root{--ink:#0a1c4a;--blue:#1746c7;--dark:#0c2068;--mist:#eef4ff;--line:#cfdcf5;--amber:#ffb040}
+body{font-family:Manrope,"Helvetica Neue",Arial,sans-serif;font-size:17px}
+h1,h2,h3{font-weight:560;letter-spacing:-.042em}
+.banner .columns h1,.studio h1{letter-spacing:-.045em;font-weight:560}
+#words em,.banner h1 em,h1 em,h2 em{font:inherit;letter-spacing:inherit;color:inherit;background:none}
+#invitation h2 em{color:var(--amber)}
+p{color:#43537c;font-size:clamp(1.03rem,1.25vw,1.18rem);text-wrap:pretty}
+#words .eyebrow,.eyebrow,.logos small{font-family:inherit;text-transform:none;letter-spacing:0;font-size:1rem;font-weight:600}
+.btn{font-weight:650}
+.stamp small{font-family:inherit}.sample{font-family:inherit;font-style:normal;font-weight:500}
+/* header */
+header a[aria-label]{position:relative}header .on-day{position:absolute;inset:0;opacity:0}header img{transition:opacity .35s}
+header .bar{border-color:transparent;height:88px}
+nav{font-weight:600;font-size:16px}nav a[aria-current=page],nav a:hover{color:inherit;box-shadow:inset 0 -2px var(--amber)}nav a{padding:10px 0}
+header.solid,header.scroll{background:#fffffff2;backdrop-filter:none;color:var(--ink)}
+header.solid .on-day,header.scroll .on-day{opacity:1}header.solid .on-night,header.scroll .on-night{opacity:0}
+header.solid .btn,header.scroll .btn{background:var(--ink);color:#fff}header.solid .btn:hover,header.scroll .btn:hover{background:var(--blue);color:#fff}
+header.solid #menu,header.scroll #menu{color:var(--ink)}
+/* bands */
+.systems,.savings,.studio,.devices{background:radial-gradient(ellipse 70% 60% at 82% 108%,#ffb27a8c,transparent 70%),linear-gradient(#0d2272,#2450bb 68%,#6f93e6)}
+.devices{background:radial-gradient(ellipse 80% 60% at 78% 110%,#ffc089d9,transparent 72%),linear-gradient(#1a43a6,#3f6bd6 62%,#a79bcb)}
+.systems:after,.savings:after,.devices:after,.studio:after{background:none}
+.banner .eyebrow,.banner .columns p,.banner p{color:#e3ecff}
+.banner .btn{background:var(--amber);color:#1c1303}.banner .btn:hover{background:#ffc46d;color:#1c1303}
+.city{background-image:url(../home/city.webp);background-position:62% bottom}
+.city:after{background:linear-gradient(90deg,#0d2272cc,#0d227240 55%,transparent)}
+#about .banner:before{display:none}
+.architecture,.comparison{background:#0c2068e6;border-color:#ffffff26;box-shadow:0 24px 50px #0a1c4a59}
+.layers:before{background:linear-gradient(#ffb04000,#ffb040,#ffb04000);background-size:100% 40%}
+.layers button{background:#183a9c;border-color:transparent}.layers button small{font-family:inherit;color:#bcd0ff}.layers button span{color:#d3e0ff}
+.layers button:hover,.layers button[aria-pressed=true]{background:#fff;color:var(--ink);border-color:#fff;box-shadow:none}
+.layers button:hover :is(small,span),.layers button[aria-pressed=true] :is(small,span){color:#43537c}
+.architecture #layerText{color:#e3ecff}
+.switches button{background:#183a9c}.switches button[aria-pressed=true],.switches button:hover{background:#fff;color:var(--ink)}
+#records i{aspect-ratio:1;border-radius:50%;background:#183a9c;border:0}#records i.loaded{background:var(--amber);box-shadow:none}
+.comparison small{color:#cfdcff}
+.night{background:var(--blue)}.night p{color:#dce7ff}
+.board{background:var(--dark)}#gate,.jet~*{color:var(--amber)}.board .eyebrow,.night .eyebrow{color:#d3e0ff}
+#log{color:#d3e0ff}
+.number{background:var(--blue);font-weight:600}
+#work .projects{background:#fff;color:var(--ink)}#work .projects section{padding-top:clamp(50px,6vw,90px)}#work .project p{color:#43537c}#work .project:hover{color:var(--blue)}
+.show{background:#ffd9a6}.show.bodhi{background:linear-gradient(#25357f,#4c4f9f)}
+.stamp:nth-child(3){color:#0a1c4a}
+/* closing */
+footer.night{background:linear-gradient(#0d2272,#0d227200 60%),url(../home/city.webp) 62% bottom/cover,var(--dark);padding:clamp(80px,9vw,140px) 0 34px}
+footer h2{max-width:9em}
+footer .btn{background:var(--amber)!important;color:#1c1303!important}
+.end{border:0;margin-top:clamp(150px,20vw,290px);font-weight:600}
+footer small{color:#dbe6ff}
+@media(max-width:820px){
+ footer.night{background:linear-gradient(0deg,#091548 220px,#09154800 340px),linear-gradient(#0d2272 calc(100% - 690px),#0d227200 calc(100% - 510px)),url(../home/city.webp) 60% calc(100% - 220px)/auto 480px no-repeat,linear-gradient(#0d2272 50%,#091548 50%)}
+ .end{margin-top:330px}
+ header .bar,header.scroll .bar,header.solid .bar{height:68px}header img{width:118px}
+ nav{background:#fff;color:var(--ink);font-size:20px;gap:0;padding:8px 20px 22px}nav a{padding:14px 0;border-bottom:1px solid var(--line)}
+ header:has(nav.open){background:#fff;color:var(--ink)}header:has(nav.open) #menu{color:var(--ink)}
+ header:has(nav.open) .on-day{opacity:1}header:has(nav.open) .on-night{opacity:0}header:has(nav.open) .btn{background:var(--ink);color:#fff}
+}

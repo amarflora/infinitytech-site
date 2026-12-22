@@ -1,8 +1,9 @@
-# Run python3 generate_pages.py after editing index.html or the page metadata below.
+# Run python3 generate_pages.py after editing pages.template.html or the page metadata below.
+# index.html (the home page) is written by hand and is not generated.
 from pathlib import Path
 import re
 root=Path(__file__).resolve().parent
-h=(root/'index.html').read_text().replace('<body data-entry="home">','<body>')
+h=(root/'pages.template.html').read_text().replace('<body data-entry="home">','<body>')
 meta={
 'home':['index','Data engineering and native iOS apps','Infinity Tech builds cloud data platforms and native iOS apps in the Greater Toronto Area.','img/og-glass.jpg'],
 'data':['data-engineering','Data engineering','Explore cloud migration, data quality and analytics engineering. Run a sample data pipeline.','motion/flight.webp'],

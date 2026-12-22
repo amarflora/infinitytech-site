@@ -1,6 +1,18 @@
 # Infinity Tech · Interactive site
-Serve the root as a static website. Edit the primary page markup in `index.html` then run `python3 generate_pages.py` to synchronize the eight secondary entry pages. No server-side code is required. Each public entry page includes its own metadata. The main experience shares files under `motion/`. The app demos at `apps.html#try-pages-and-places` and `apps.html#try-bodhi-path` and the pipeline at `pipeline.html` use the original demo engines.
-The home page chapters work by scrolling on larger screens and by button everywhere. Use the flight path control in Data engineering to load the globe. The migration record grid uses illustrative data.
+Serve the root as a static website. There is no build step for the home page.
+
+**Home page** (`index.html`, `home/`), written by hand. Its message is "Behind every number, there's someone." One amber light stands for one traveller and is followed through five scenes: Toronto from the lake at blue hour, a gate change, a stream of records falling into order, a phone, and the infinity loop at sunrise. Amber always means "someone", so don't use it as plain decoration.
+- `home/sky.js` draws the scenes with plain WebGL (no library). One set of points takes every shape and `stage` (0 to 5) follows the scroll. `KEYS` holds the sky colours of each scene and `shape()` the position of the points. It drops to fewer points if a device can't keep up, and has a pause button.
+- Without WebGL, with reduced motion or with data saver on, the same words sit on still pictures.
+- `home/city.webp` is the still skyline. To remake it, open the page with `?shot` in a 1800 x 1000 window and run `skyAt(0,8).toDataURL('image/webp',.9)`. `home/og-city.jpg` is the share picture.
+- The type is Manrope (`home/manrope.woff2`, SIL Open Font License in `home/manrope-OFL.txt`).
+- Change the `?v=` on the links in `index.html` whenever `home/` changes.
+
+**Inner pages** are generated: edit `pages.template.html`, then run `python3 generate_pages.py`. They use `motion/style.css` with `motion/skin.css` on top, which brings them into the home page's look. The older demo pages (`pipeline.html`, `apps.html`, `privacy.html`) are written by hand and take their colours from `motion/legacy.css`.
+
+The glass sculpture (`motion/glass.js`, `sculpture.js`, `hero3d.js`) and the globe (`motion/earth.js`) are no longer shown on any page. The files are kept.
+
+The notes below describe earlier versions.
 
 # Infinity Tech Inc. · A world in motion
 
