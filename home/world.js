@@ -183,6 +183,9 @@ void main(){
    looks: 0 office glass, 1 flats with balconies, 2 stone, 3 black steel, 4 gold glass, 5 plant room, 9 the tower with the number */
 const boxes=[],GRID=.3;let bid=0
 const NUM={x:-5.2,z:-1.1,cols:33,rows:45,cw:.033,ch:.036};NUM.w=NUM.cols*NUM.cw;NUM.h=NUM.rows*NUM.ch
+/* places in the story: the ribbon of lights starts to run back into this tower, its edge touches it, all of it is in. From the second
+   to the third the edge moves across the front and lights the windows of the number as it passes */
+const REEL=[.03,.28,.86]
 const tops=[] // for the red lamps on the highest roofs
 function tower(x,z,w,d,h,look,o={}){
   const id=++bid,yaw=o.yaw??GRID+(rnd()<.12?(rnd()-.5)*.5:0),lit=o.lit??(look===1?.14+rnd()*.17:.18+rnd()*.25),tint=o.tint??rnd(),c=Math.cos(yaw),q=Math.sin(yaw)
@@ -229,7 +232,7 @@ const numT=gl.createTexture(),windows=[];{const d=new Uint8Array(NUM.cols*NUM.ro
   windows.forEach((w,k)=>{w.src=Math.floor(r()*4);w.twice=order.indexOf(k)<27})
   /* the window we go through: in the 1, about eye height */
   let best=0,bd=9;windows.forEach((w,k)=>{const e=Math.hypot(w.i-15.5,(w.j-NUM.rows+12)*.9);if(e<bd){bd=e;best=k}});windows[best].one=true;NUM.one=windows[best]
-  for(const w of windows)d.set([w.one?255:128,w.src*60+20,w.twice?255:0,Math.round((w.lit=.5+.27*(w.j-(NUM.rows-19))/14+.1*(((w.i*37+w.j*61)%101)/101))*200)],(w.j*NUM.cols+w.i)*4)
+  for(const w of windows)d.set([w.one?255:128,w.src*60+20,w.twice?255:0,Math.round(lerp(REEL[1],REEL[2],(w.i-1.5)/29)*200)],(w.j*NUM.cols+w.i)*4)
   gl.bindTexture(gl.TEXTURE_2D,numT);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,NUM.cols,NUM.rows,0,gl.RGBA,gl.UNSIGNED_BYTE,d);FILTER(gl.NEAREST,gl.NEAREST)}
 const numT2=gl.createTexture();function fixNumber(){const d=new Uint8Array(NUM.cols*NUM.rows*4);let col=2,k=0;for(const ch of '187'){TEN[ch].forEach((r,j)=>[...r].forEach((c,i)=>{if(c==='#')d.set([ch==='7'&&j===9&&i===4?255:128,20,0,255],((NUM.rows-6-j)*NUM.cols+col+i+(col>2?1:1))*4)}));col+=TEN[ch][0].length+2}
   gl.bindTexture(gl.TEXTURE_2D,numT2);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,NUM.cols,NUM.rows,0,gl.RGBA,gl.UNSIGNED_BYTE,d);FILTER(gl.NEAREST,gl.NEAREST)}
@@ -301,6 +304,7 @@ void put(vec3 c,float D){o=safe(vec4(mix(c,pl.rgb,pl.a),1./D));}
 void main(){
   vec3 V=gEye.xyz-vP;float D=length(V);V/=D;float id=vD.z,ty=vD.w,y=vP.y;vec3 L=vec3(0.),c;
   plate(vP,vec3(id,floor(y*28.),floor(vU.x*22.)),ty>8.5?4.5*smoothstep(.8,2.4,uPt.x):0.);if(vN.y>.5)pl.a*=1.-smoothstep(.6,1.2,gEye.y); // from above, the roofs keep their own light
+  if(ty>8.5&&uTell.z<1.5)pl.a*=1.-smoothstep(.12,.27,uTell.z); // the number needs its windows live
   if(pl.a>0.)pl.rgb=haze(rows(pl.rgb,vP),vP);if(pl.a>.998){o=safe(vec4(pl.rgb,1./D));return;}
   vec3 amb=gMid.rgb*.5+gTop.rgb*.35+gHor.rgb*.16,side=gWarm.rgb*gWarm.w*max(0.,dot(vN,normalize(vec3(gSun.x,.05,gSun.z)))+.25)*.5;
   float on=gPx.z;
@@ -452,63 +456,84 @@ function drawCity(tell,time,right){
 function drawLamps(time){const f=ferryAt(time);set(use(LAMPS),{uFerry:f});gl.bindVertexArray(lampV);gl.drawArrays(gl.POINTS,0,lampCount)}
 
 /* ---------- the lights: every one is someone ----------
-   They leave the windows of the city, gather above the lake and flow as an endless ribbon, the same one that turns to glass
-   at the end of the story. On the way to the first number they pour into the tower and light its windows, one by one */
+   They leave the windows of a tower as one ribbon of thin glass, which closes to an endless loop above the lake: the same loop that
+   stands there at the end of the story. On the way to the first number the ribbon runs back into the tower, and its edge writes the
+   number there, window by window. It stays in one piece all the way */
 const LOOP=`vec3 at(float u){float n=1.+sin(u)*sin(u);return vec3(1.3*cos(u)/n,1.42*sin(u)*cos(u)/n,.32*sin(u));}
 void band(float u,out vec3 tg,out vec3 ax,out vec3 nr){tg=normalize(at(u+.012)-at(u-.012));vec3 nn=normalize(vec3(-tg.y,tg.x,0.)),bb=cross(tg,nn);float ph=u+.9;ax=nn*cos(ph)+bb*sin(ph);nr=cross(tg,ax);}
 vec3 rot(vec3 c,vec2 k){float cy=cos(k.x),sy=sin(k.x),cx=cos(k.y),sx=sin(k.y);c=vec3(c.x*cy+c.z*sy,c.y,-c.x*sy+c.z*cy);c=vec3(c.x,c.y*cx-c.z*sx,c.y*sx+c.z*cx);return vec3(c.x*.94-c.y*.34,c.x*.34+c.y*.94,c.z);}
 `
+const LAP=1.31, // how many times as long as the way to the tower the loop is, for each unit of its size
+RIBBON=LOOP+`uniform vec4 uAt,uGo;uniform vec2 uTurn,uPen; // the loop's middle and size; seconds, how much of the ribbon is out (now, a moment ago), 1 in the mirror; how it is turned; where it meets the tower (now, a moment ago)
+const float JOIN=3.62;
+vec3 bez(vec3 p,vec3 q,vec3 r,vec3 s,float t){float m=1.-t;return p*m*m*m+q*3.*m*m*t+r*3.*m*t*t+s*t*t*t;}
+/* x counts laps: from 0 to 1 once round the loop, below 0 on down to the tower. Gives the middle of the ribbon, half its width and its face */
+void ribbon(float x,float pen,out vec3 P,out vec3 X,out vec3 N,out float home){
+  vec3 tg,ax,nr;float u=JOIN+2.*PI*max(x,0.);band(u,tg,ax,nr);P=uAt.xyz+rot(at(u),uTurn)*uAt.w;X=rot(ax,uTurn)*.262*uAt.w;N=rot(nr,uTurn);home=0.;
+  if(x<0.){float s=max(1.+x*uAt.w*${LAP},0.);vec3 E=vec3(pen,${(33*NUM.ch).toFixed(3)},${(NUM.z+.006).toFixed(3)}),B=E+vec3(1.25,-.3,1.9),C=P-rot(tg,uTurn)*2.2,d=normalize(bez(E,B,C,P,s+.01)-bez(E,B,C,P,s-.01));
+    P=bez(E,B,C,P,s);X=mix(vec3(0.,.26,0.),X,smoothstep(0.,1.,s));N=normalize(cross(d,X));home=1.-s;}}
+float laps(float y,float out_){return y-(1.-out_)*(1.+1./(uAt.w*${LAP}));}
+float swell(float x,float home){float u=x*2.*PI;return 1.+(.05*sin(u*3.-uGo.x*1.1)+.035*sin(u*5.+uGo.x*.7))*(1.-home);}
+/* once the loop is open, both ends run out to a point */
+float ends(float y,float out_){vec2 s=clamp(vec2(y/.12,(1.-y)/.18),0.,1.);s*=2.-s;return mix(1.,s.x*s.y,smoothstep(0.,.06,1.-out_));}
+`
 const FLOCK=small?9000:26000,LANES_=small?26:40
-const flockV=(()=>{const wide=[];let sum=0;for(let i=0;i<boxes.length;i+=12){const top=boxes[i+5],low=boxes[i+4],x=boxes[i];if((boxes[i+8]>4&&boxes[i+8]<20)||top-low<.22||x>15||x<-7.6||boxes[i+1]<-13)continue;sum+=boxes[i+2]*(top-low)*Math.min(1,.12+Math.max(0,x+6.5)*.3);wide.push([sum,i])}
-  const d=new Float32Array(FLOCK*12);for(let k=0;k<FLOCK;k++){
-    const r=rnd()*sum;let a=0,b=wide.length-1;while(a<b){const m=a+b>>1;wide[m][0]<r?a=m+1:b=m}const i=wide[a][1],lx=(rnd()*2-1)*boxes[i+2]*.96,lz=boxes[i+3]+.004,c=Math.cos(boxes[i+6]),q=Math.sin(boxes[i+6])
-    const w=windows[k%windows.length],p=windowAt(w),lane=k%LANES_
-    d.set([boxes[i]+lx*c+lz*q,lerp(boxes[i+4],boxes[i+5],.08+.9*rnd()),boxes[i+1]-lx*q+lz*c,(e=>k%3?e:Math.sign(e)*(1-.16*Math.abs(e)*rnd()))((lane+.5+(rnd()-.5)*.5)/LANES_*2-1),
-      rnd(),rnd(),rnd(),(Math.floor(k/LANES_)+(lane*.618)%1+(rnd()-.5)*.6)/(FLOCK/LANES_),p[0]+(rnd()-.5)*.022,p[1]+(rnd()-.5)*.024,w.lit,rnd()],k*12)}
-  return layout([buffer(d),12,[[0,4],[1,4],[2,4]],true])})()
-const LIGHTS_=make(SHARED+LOOP+`layout(location=0) in vec4 a;layout(location=1) in vec4 b;layout(location=2) in vec4 c;
-uniform vec4 uAt,uGo,uPush;uniform vec2 uTurn,uWas;uniform float uDim;out vec3 vC;out vec2 vQ;flat out float vL;
-vec3 curve(vec3 p,vec3 q,vec3 r,vec3 s,float t){float m=1.-t;return p*m*m*m+q*3.*m*m*t+r*3.*m*t*t+s*t*t*t;}
-/* where this light is, t seconds after the first one left, with the story at place f */
-vec3 where(float t,float f,out float up,out float down,out vec3 face){
-  float v=a.w,u=6.2831853*b.w+gEye.w*0.+(t+60.)*(.092+.02*sin(v*9.)+.012*b.x);vec3 tg,ax,nr;band(u,tg,ax,nr);
-  float swell=1.+.06*sin(u*3.-t*1.1)+.05*sin(u*5.+t*.7);
-  vec3 l=at(u)+ax*.262*v*swell+nr*(.05*(b.y*2.-1.)*sqrt(max(0.,1.-v*v))+.012*sin(u*9.+t*1.7+v*4.));
-  l+=(vec3(b.y,b.z,b.x)-.5)*.5*pow(b.z,22.);                                      // a few stray from the rest
-  vec3 L=uAt.xyz+rot(l,uTurn)*uAt.w,g=rot(tg,uTurn);face=rot(nr,uTurn);
-  up=clamp((t-(b.x*2.2+.05*length(a.xz-vec2(0.,-4.))))/(3.+1.8*b.y),0.,1.);float e=up*up*(3.-2.*up);
-  vec3 H=a.xyz,p=curve(H,H+vec3((b.z-.5)*1.4,1.1+2.6*b.y,.5+1.6*b.x),L-g*uAt.w*(.7+.7*b.x)+vec3(0.,-.5*b.y,.4),L,e);
-  float s=sin(PI*up);p+=s*.24*vec3(sin(b.z*40.+t*1.3),cos(b.x*40.+t*1.1),sin(b.y*40.+t));
-  float from=c.z-.36-.07*c.w;down=clamp((f-from)/(c.z-from),0.,1.);float d=down*down*(1.6-.6*down);
-  if(down>0.){vec3 W=vec3(c.xy,${NUM.z.toFixed(2)}+.004);p=curve(p,p+g*uAt.w*(.45+.4*b.x)+vec3(-.6,.5*b.y,1.2),W+vec3(.5+1.6*b.x,.35+1.1*b.z,2.2+3.*b.y),W,d);}
-  return p;}
+const flockV=(()=>{const d=new Float32Array(FLOCK*6);for(let k=0;k<FLOCK;k++){const lane=k%LANES_
+    d.set([(e=>k%3?e:Math.sign(e)*(1-.16*Math.abs(e)*rnd()))((lane+.5+(rnd()-.5)*.5)/LANES_*2-1),(Math.floor(k/LANES_)+(lane*.618)%1+(rnd()-.5)*.6)/(FLOCK/LANES_),rnd(),rnd(),rnd(),rnd()],k*6)}
+  return layout([buffer(d),6,[[0,4],[1,2]],true])})()
+s=small?1938317930:1140381398 // the rest of the scene draws its chances from here
+const LIGHTS_=make(SHARED+RIBBON+`layout(location=0) in vec4 a;layout(location=1) in vec2 b; // across the ribbon, along it, four chances
+uniform vec4 uPush;uniform float uDim;out vec3 vC;out vec2 vQ;flat out float vL;
+vec3 where(float y,float out_,float pen,float t,out vec3 N,out float home,out float tip){
+  vec3 P,X;float v=a.x,x=laps(y,out_);ribbon(x,pen,P,X,N,home);tip=ends(y,out_);
+  return P+X*v*tip*swell(x,home)+N*uAt.w*tip*(1.-home)*(.016*(a.z*2.-1.)*sqrt(max(0.,1.-v*v))+.004*sin(x*56.5+t*1.7+v*4.));}
 void main(){
-  float up,down,u1,d1;vec3 face,f1,P=where(uGo.x,uGo.y,up,down,face),Q=where(uGo.x-uGo.z*mix(.3,1.,step(1.,up)),uWas.x,u1,d1,f1);
+  /* they flow along the ribbon by themselves, a little faster in some lanes than in others */
+  float t=uGo.x,pace=(.092+.02*sin(a.x*9.)+.012*a.z)/(2.*PI),y=fract(a.y+(t+60.)*pace),home,tip,h1_,t1_;vec3 face,f1;
+  vec3 P=where(y,uGo.y,uPen.x,t,face,home,tip),Q=where(y-mix(.5,.06,step(.93,a.z))*pace,uGo.z,uPen.y,t-.07,f1,h1_,t1_);
+  if(uGo.w>0.){float k=mix(.56,1.,home);P.y*=k;Q.y*=k;}
   vec4 A=gVP*vec4(P,1.),B=gVP*vec4(Q,1.);
-  if(uGo.w>0.){vec3 X=P;X.y*=mix(1.,.56,up*(1.-down));A=gVP*vec4(X,1.);X=Q;X.y*=mix(1.,.56,up*(1.-down));B=gVP*vec4(X,1.);}
-  if(up<=0.||down>=1.||A.w<.12||B.w<.05){gl_Position=vec4(2.,2.,2.,1.);vC=vec3(0.);vQ=vec2(0.);vL=0.;return;}
+  if(home>=1.||A.w<.12||B.w<.05){gl_Position=vec4(2.,2.,2.,1.);vC=vec3(0.);vQ=vec2(0.);vL=0.;return;}
   vec2 half_=vec2(gPx.y*gFw.w,gPx.y)*.5,pa=A.xy/A.w,pb=B.xy/B.w;
-  /* near the pointer they shine a little brighter. They never move out of its way: that tore holes into the ribbon */
-  vec2 e=(pa-uPush.xy)*vec2(gFw.w,1.);float near=exp(-dot(e,e)*34.)*uPush.w*up*(1.-down);
-  vec2 s=(pa-pb)*half_;float len=length(s),most=gPx.y*mix(.007,.04,smoothstep(0.,.2,down));vec2 dir=len>.01?s/len:vec2(1.,0.);len=min(len,most);
-  float big=smoothstep(.93,1.,b.x),px=(.0042+.0085*big*big)*gPx.y/(A.w*length(gRy.xyz)*2.),w=max(px,.62*gPx.x);
-  float flat_=up*(1.-down),V=abs(dot(normalize(gEye.xyz-P),face)),sheen=.3+.95*pow(V,1.6)+1.5*pow(max(0.,1.-abs(dot(face,normalize(vec3(.35,.8,.45))))),7.);
-  /* across the ribbon from ice to sapphire to violet; a slow wave of light runs along it */
+  /* near the pointer they shine a little brighter */
+  vec2 e=(pa-uPush.xy)*vec2(gFw.w,1.);float near=exp(-dot(e,e)*34.)*uPush.w*(1.-home);
+  vec2 s=(pa-pb)*half_;float len=length(s);vec2 dir=len>.01?s/len:vec2(1.,0.);len=min(len,gPx.y*.02);
+  float big=smoothstep(.93,1.,a.z),px=(.0042+.0085*big*big)*gPx.y/(A.w*length(gRy.xyz)*2.),w=max(px,.62*gPx.x);
+  float V=abs(dot(normalize(gEye.xyz-P),face)),sheen=.3+.95*pow(V,1.6)+1.5*pow(max(0.,1.-abs(dot(face,normalize(vec3(.35,.8,.45))))),7.);
+  /* across the ribbon from ice to sapphire to violet; a slow wave of light runs along it. Close to the windows they turn warm */
   vec3 ice=vec3(.62,.86,1.35),deep=vec3(.13,.36,1.75),vio=vec3(.62,.3,1.65),warm=vec3(1.45,1.02,.62);
-  vec3 hue=mix(mix(ice,deep,smoothstep(-.95,-.1,a.w)),vio,smoothstep(.1,.95,a.w));hue=mix(hue,vec3(1.1,1.25,1.5),.25+.6*big);
-  float wave=.72+.55*pow(.5+.5*sin(6.2831853*b.w*2.-uGo.x*.55+a.w),4.);
-  vec3 col=mix(mix(warm,vec3(.95,1.05,1.3),smoothstep(.0,.6,up)),hue*sheen*wave,smoothstep(.55,1.,up));col=mix(col,warm*1.15,smoothstep(.35,.95,down));
-  float k=smoothstep(0.,.06,up)*(1.-smoothstep(.975,1.,down))*(.75+.25*sin(uGo.x*(1.5+3.*b.y)+b.z*60.))*(1.+3.2*big);
-  k*=mix(1.,1.25,sin(PI*up)*(1.-step(1.,up)))*mix(1.,1.7,sin(PI*down))*(1.+.8*near);
-  k*=min(1.,px*px/(w*w)*1.7+.2)*pow(2.*w/(2.*w+len),.62)*smoothstep(.25,1.1,A.w)*exp(-A.w*gAir.x*.5)*mix(.62,1.25,smoothstep(-.5,.5,dot(P-uAt.xyz,-gFw.xyz)/uAt.w));
+  vec3 hue=mix(mix(ice,deep,smoothstep(-.95,-.1,a.x)),vio,smoothstep(.1,.95,a.x));hue=mix(hue,vec3(1.1,1.25,1.5),.25+.6*big);
+  float wave=.72+.55*pow(.5+.5*sin(12.566*a.y-t*.55+a.x),4.);
+  vec3 col=mix(hue*sheen*wave,warm*1.15,smoothstep(.3,.9,home));
+  float k=tip*smoothstep(1.,.985,home)*(.75+.25*sin(t*(1.5+3.*a.w)+b.x*60.))*mix(.5,4.2,big)*(1.+.8*near);
+  k*=mix(1.,.42,smoothstep(.25,.95,home))*min(1.,px*px/(w*w)*1.7+.2)*pow(2.*w/(2.*w+len),.62)*smoothstep(.25,1.1,A.w)*exp(-A.w*gAir.x*.5);
   vC=col*k*uDim;vec2 q=vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.;w*=1.7;vQ=vec2(q.x*(len*.5+w),q.y*w)/w;vL=len*.5/w;
-  vec2 at_=(pa+pb)*.5;at_+=(dir*q.x*(len*.5+w)+vec2(-dir.y,dir.x)*q.y*w)/half_;gl_Position=vec4(at_*A.w,A.z,A.w);}`,
+  /* the thread trails behind its light, however far that came */
+  vec2 at_=pa+(dir*(q.x*(len*.5+w)-len*.5)+vec2(-dir.y,dir.x)*q.y*w)/half_;gl_Position=vec4(at_*A.w,A.z,A.w);}`,
 `in vec3 vC;in vec2 vQ;flat in float vL;out vec4 o;void main(){float r=dot(vec2(max(abs(vQ.x)-vL,0.),vQ.y),vec2(max(abs(vQ.x)-vL,0.),vQ.y));if(r>1.)discard;o=vec4(vC*exp(-r*4.2)*(1.-r),0.);}`)
-let flockAt=[0,3.4,-3,1.9],flockDim=1,wasAt=0
-function drawFlock(t,q,mir,dim=1){
-  if(t<=0||q>.95||dim<=0)return
-  set(use(LIGHTS_),{uAt:flockAt,uGo:[t,q,mir?.05:.07,mir?1:0],uWas:[wasAt,0],uTurn:[Math.sin(t*.11)*.32+px*.16,-.1+Math.sin(t*.087)*.07+py*.08],uPush:[mx,1-(my+1)*innerHeight/H,0,mir?0:lampOn],uDim:dim*lerp(flockDim,1,soft(q,.2,.5))*(mir?1.6:1)})
-  gl.bindVertexArray(flockV);gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,FLOCK)}
+/* the glass they run in. First only its depth, so that where the ribbon crosses itself the strand in front covers the one behind */
+const FR=small?200:300,FS=small?6:10,FILM=make(SHARED+RIBBON+`uniform float uPre;out vec3 vP,vN,vX;out vec3 vU;
+void main(){float y=float(gl_VertexID>>1)/${FR}.,v=float(gl_InstanceID+(gl_VertexID&1))/${FS}.*2.-1.,x=laps(y,uGo.y),home;vec3 P,X,N;ribbon(x,uPen.x,P,X,N,home);
+  vP=P+X*v*ends(y,uGo.y)*swell(x,home);if(uPre>0.)vP+=normalize(vP-gEye.xyz)*.07*uAt.w;vN=N;vX=X;vU=vec3(y,v,home);gl_Position=gVP*vec4(vP,1.);}`,
+SHARED+CLOUDY+`in vec3 vP,vN,vX,vU;out vec4 o;uniform float uPre,uDim;
+void main(){float D=distance(gEye.xyz,vP);if(uPre>0.){o=vec4(0.,0.,0.,1./D);return;}
+  float v=vU.y,w=fwidth(v);vec3 V=(gEye.xyz-vP)/D,n=normalize(vN),X=normalize(vX);n=normalize(n+X*v*v*v*.55);if(dot(n,V)<0.)n=-n;
+  float k=dot(n,V),f=.05+.95*pow(1.-k,4.);vec3 R=reflect(-V,n),re=sky(normalize(vec3(R.x,.04+abs(R.y),-abs(R.z)-.02)));
+  vec3 hue=mix(mix(vec3(.3,.56,1.15),vec3(.045,.15,.8),smoothstep(-1.,-.15,v)),vec3(.3,.14,.9),smoothstep(.05,1.,v));
+  float cover=mix(.7,.95,pow(1.-k,1.5));vec3 c=hue*(.2+.34*(1.-k))+re*f*1.2+vec3(.8,.95,1.3)*pow(max(0.,1.-abs(dot(n,normalize(vec3(.35,.8,.45))))),14.)*.35;
+  c+=vec3(.75,1.,1.6)*smoothstep(1.-w*3.,1.-w*1.2,abs(v))*.9;
+  cover*=smoothstep(1.,.93,vU.z)*uDim;o=safe(vec4(c*cover,cover));}`)
+let flockAt=[0,3.4,-3,1.9],flockIs,flockDim=1,wasAt=0 // where the loop belongs and how large it is; where it is now: it glides there when the window or the font changes
+/* how many laps of the ribbon have run back into the tower at a place in the story, and where its edge stands there */
+const reeled=(q,k)=>{const [a,b,c]=REEL,d=1/(k*LAP);return q<=a?0:q<b?d*Math.pow((q-a)/(b-a),Math.max(1,(b-a)/(c-b)/d)):d+(q-b)/(c-b)}
+const pen=q=>NUM.x+(span(q,REEL[1],REEL[2])-.5)*29*NUM.cw
+function drawFlock(t,q,mir){
+  if(q>.95)return
+  const k=flockIs[3],all=1+1/(k*LAP),out=(t,q)=>Math.min(soft(t,-.5,2.9),1-reeled(q,k)/all),go=out(t,q),come=soft(go,0,.12);if(go<=0)return
+  const now={uAt:flockIs,uGo:[t,go,out(t-.07,wasAt),mir?1:0],uPen:[pen(q),pen(wasAt)],uTurn:[Math.sin(t*.11)*.32+px*.16,-.1+Math.sin(t*.087)*.07+py*.08]}
+  if(!mir){const P=use(FILM),band=()=>gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,FR*2+2,FS);gl.bindVertexArray(none);set(P,{...now,uPre:1,uDim:come});solid();gl.colorMask(false,false,false,true);band()
+    set(P,{uPre:0});gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);gl.colorMask(true,true,true,false);band();light()}
+  set(use(LIGHTS_),{...now,uPush:[mx,1-(my+1)*innerHeight/H,0,mir?0:lampOn],uDim:lerp(flockDim,1,soft(q,.2,.5))*(mir?1.6:1)*come});gl.bindVertexArray(flockV);gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,FLOCK)}
 let lampOn=0
 later=true
 
@@ -1211,12 +1236,12 @@ function size(){
   /* scroll position to place in the story: each chapter arrives at its number and starts to leave at a half */
   const v=innerHeight;map=[[0,0]];for(let i=1;i<topsAt.length;i++)map.push([topsAt[i]-v*.8,i-.5],[topsAt[i]-v*.08,i]);map.push([end-v*1.12,6.5],[end-v*.6,7])
   /* the ribbon of lights goes round the CN Tower, as large as it can be without touching the words or the edge of the screen;
-     on a tall screen the tower stands where that leaves the most room. Its tip stays below any words it is behind */
-  let best=0,keep;for(const l of A<1?[.14,.22,.3,.38,.46,.54,.62]:[.36]){
+     on a tall or squarish screen the tower stands where that leaves the most room. Its tip stays below any words it is behind */
+  let best=0,keep;for(const l of A<1?[.14,.22,.3,.38,.46,.54,.62]:A<1.4?[.36,.28,.2,.12,.04]:[.36]){
     lead=l;let low=0,k=2.7,y=0;const tx=(1+l)/2*W+(A<1?-9:.075*W);for(const b of rects)if(b[2]>tx)low=Math.max(low,b[3]);roof=clamp(1-(low+20)/(H*see)*2-shore,.4,A<1?.86:1.15)
     const c=asCam((ways=path())(0));c.t/=see;c.sy=seen(c.sy)
-    const fits=()=>{const o=project(c,[0,y,-3]),u=o[1]-project(c,[0,y+k,-3])[1],hit=(a,b,l,h)=>{const q=[o[0]+a*u,o[1]-h*u,o[0]+b*u,o[1]-l*u];return q[2]>W-6||q[0]<4||q[1]<74||rects.some(w=>q[0]<w[2]+14&&q[2]>w[0]&&q[1]<w[3]+10&&q[3]>w[1])};return y>k*1.03+.12&&!hit(-1.45,-.05,-1.05,.24)&&!hit(-.12,1.47,-.44,1.05)&&u}
-    find:for(k=A<1?2.7:2.1;k>1;k-=.07)for(y=3.5;y>2.2;y-=.15){const u=fits();if(u){if(u>best){best=u;keep=[l,roof,ways,[0,y,-3,k]]}break find}}
+    const fits=()=>{const o=project(c,[0,y,-3]),u=o[1]-project(c,[0,y+k,-3])[1],hit=(a,b,l,h)=>{const q=[o[0]+a*u,o[1]-h*u,o[0]+b*u,o[1]-l*u];return q[2]>W*.985-4||q[0]<W*.01||q[1]<74||rects.some(w=>q[0]<w[2]+14&&q[2]>w[0]&&q[1]<w[3]+10&&q[3]>w[1])};return y>k*1.03+.12&&!hit(-1.45,-.35,-1.07,.35)&&!hit(-.35,.05,-1,.72)&&!hit(.05,1.49,-.76,.9)&&u}
+    find:for(k=A<1?2.7:2.1;k>.6;k-=.07)for(y=3.5;y>2.2;y-=.15){const u=fits();if(u){if(u>best){best=u;keep=[l,roof,ways,[0,y,-3,k]]}break find}}
     keep=keep||[l,roof,ways,[0,2.4,-3,1]]}
   [lead,roof,ways,flockAt]=keep;flockDim=clamp(best/70,.4,1)}
 function wanted(){const y=scrollY;let i=0;while(i<map.length-2&&y>map[i+1][0])i++;const [a,p]=map[i],[b,q]=map[i+1];return lerp(p,q,span(y,a,b))}
@@ -1237,7 +1262,7 @@ const LEAN=small?1.05:.98
 function path(){
   const n=A<1,T=n?.36:.27,w=v=>v*(1+.12*tight),dist=n?29.4:27.3,t0=5.11/(dist*Math.min(roof,n?.86:1.15)),
     /* on a phone both the number and the CN Tower stay in the picture */
-    across=t0/see*A,hx=n?Math.max(Math.min(.5,.86-1.5/(29.4*across)),-.96+4.3/(27.5*across)):.36,hy=shore,wide=n?1:clamp(1.6/A,.8,1.35)
+    across=t0/see*A,hx=n?Math.max(Math.min(.5,.86-1.5/(29.4*across)),-.96+4.3/(27.5*across)):lead,hy=shore,wide=n?1:clamp(1.6/A,.8,1.35)
   /* on a phone the number fills the width; on a wide screen it stands beside the words */
   const nd=n?.565/(.36*A/see):0
   /* the terrace with the 187 stands just to the right of the words, as large as fits */
@@ -1245,7 +1270,7 @@ function path(){
   /* the number: in the middle of the room under the words, or lower, so that the tower's roof stays clear of them */
   const num=n?1-2*Math.max(ends[1]+(1-ends[1])*.47,Math.min(ends[1]+.022+.8/(nd+.11)/see,.885-.1945*A/see)):0,flow=-.24-Math.max(0,ends[2]-.44)*1.1,home=Math.max(0,ends[3]-.46)*1.2
   const K=n?[
-   [0,-1.5,.42,26.4,0,0,t0,lead-1.5/(29.4*across),hy,26,0],[.5,-1.7,.4,24.6,0,0,t0,hx,hy,24,0],[1,-5.2,1.16,nd-1.1+.4,0,0,.36,0,num,nd+.4,13],[1.3,-5.2,1.16,nd-1.1,0,0,.36,0,num,nd,11],[1.5,-5.16,1.16,nd-1.4,0,0,.36,0,num,nd-.3,10],[1.75,-3.9,1.2,5.6,.16,0,.38,0,-.3,3,6],
+   [0,-1.5,.42,26.4,0,0,t0,lead-1.5/(29.4*across),hy,26,0],[.22,-1.52,.418,26.1,0,0,t0,lerp(lead-1.5/(29.4*across),hx,.1),hy,25.7,0],[.5,-1.7,.4,24.6,0,0,t0,hx,hy,24,0],[1,-5.2,1.16,nd-1.1+.4,0,0,.36,0,num,nd+.4,13],[1.3,-5.2,1.16,nd-1.1,0,0,.36,0,num,nd,11],[1.5,-5.16,1.16,nd-1.4,0,0,.36,0,num,nd-.3,10],[1.75,-3.9,1.2,5.6,.16,0,.38,0,-.3,3,6],
    [2,-1.24,.41,11.03,.0,0,.42,0,flow,1.05,5],[2.5,-1.29,.42,13.0,0,0,.42,0,flow+.02,.85,6],[3,HOME.x-.26,.4,16.0,.1,0,.43,0,-.3-home*.4,2.5,6],[3.5,HOME.x+.04,.52,15.75,-.01,0,.43,0,-.22-home*.4,2.3,6],[4,HOME.x+OFF,ROOF+1.3*Math.sin(LEAN),HOME.z+1.3*Math.cos(LEAN),0,-LEAN,.42,0,-.34,1.3,9]
   ]:[
    [0,-1.6,.42,24.3,0,0,t0,hx,hy,24,0],[.5,-1.95,.4,22.3,0,0,t0,hx,hy,22,0],[1,-5.86,1.18,2.35*wide-1.1*(1-wide),.13,0,T,.4,-.02,3.5,15],[1.3,-5.42,1.17,1.62*wide-1.1*(1-wide),.06,0,T,.45,0,2.72,12],[1.5,-5.28,1.16,1.42*wide-1.1*(1-wide),.03,0,T,.46,0,2.52,11],[1.75,-4.1,1.22,5,.2,0,T,.36,.05,3,8],
@@ -1311,7 +1336,7 @@ function draw(dt){
   const seenSky=skyFor(air.pic,shot?1:dt*1.4),built=TOWN[0].here&&TOWN[1].here;air.cloud=shot?+seenSky:cloudIn=clamp(cloudIn+(seenSky?dt:-dt)*.9)
   townIn=shot?+built:Math.min(1,townIn+(built?dt*.9:0));town=ease(townIn)*(1-soft(q,.45,.72)+soft(q,5.3,5.4));dawnIn=soft(q,5.3,5.8)
   /* the lights keep their own clock; how far the page moved lately draws them out into streaks */
-  if(!paused)flown+=dt;const ft=shot?time:flown-1.1;if(dt>0)wasAt+=(q-wasAt)*Math.min(1,dt*16);else wasAt=q;lampOn+=((over&&q<.6&&!shot?1:0)-lampOn)*Math.min(1,dt*4)
+  if(!paused)flown+=dt;const ft=shot?time:flown-1.1;if(dt>0)wasAt+=(q-wasAt)*Math.min(1,dt*16);else if(!sham)wasAt=q;if(!flockIs||shot||ft<-.4)flockIs=flockAt;else if(dt>0)flockIs=flockIs.map((v,i)=>v+(flockAt[i]-v)*Math.min(1,dt*3));lampOn+=((over&&q<.6&&!shot?1:0)-lampOn)*Math.min(1,dt*4)
   const see_=(a,b,x,y)=>soft(q,a,b)*(1-soft(q,x,y))
   const store=soft(q,2.42,2.9),bar=soft(q,2.62,3.05),flat=1-soft(q,3.55,3.88),floor=soft(q,3.52,3.82),up=q>5.72?0:soft(q,3.72,4),dawn=soft(q,3.76,4.02),tile=soft(q,3.55,3.85)*(1-.8*dawn)*(1-.94*turn),fog=soft(q,5.4,5.7),late=n?.09:0,loop=soft(q,5.96+late,6.08+late),build=span(q,5.58+late*1.3,6+late)
   barsUp=q<3?1:flat;const lamps=store*(1-.72*dawn)*(1-.35*soft(q,3.5,3.75)),mist=.85*soft(q,4.1,4.36)*(1-soft(q,5.36,5.7))
