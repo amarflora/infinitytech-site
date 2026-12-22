@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#1c2e79">
+<meta name="theme-color" content="#2c3268">
 <title>Data engineering and native iOS apps | Infinity Tech Inc.</title>
 <meta name="description" content="Behind every number, there's someone. Infinity Tech builds cloud data platforms and native iOS apps in the Greater Toronto Area.">
 <link rel="canonical" href="https://infinitytech.ca/">
 <link rel="icon" href="motion/favicon.svg">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <link rel="preload" href="home/manrope.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="home/home.css?v=5">
+<link rel="stylesheet" href="home/home.css?v=6">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://infinitytech.ca/">
 <meta property="og:title" content="Behind every number, there's someone. | Infinity Tech Inc.">
@@ -22,7 +22,11 @@
 </script>
 <script>
 /* The still pictures are only fetched where the live story won't run. */
-if(!matchMedia('(prefers-reduced-motion:reduce)').matches&&!navigator.connection?.saveData&&window.WebGL2RenderingContext)document.documentElement.classList.add('gl')
+if(!matchMedia('(prefers-reduced-motion:reduce)').matches&&!navigator.connection?.saveData&&window.WebGL2RenderingContext){
+  document.documentElement.classList.add('gl')
+  /* The sky and the city's light of the first screen can be on their way before world.js asks for them. */
+  for(const name of ['sky-1','city-light','city-lamps'])document.head.append(Object.assign(document.createElement('link'),{rel:'preload',as:'fetch',type:'image/avif',crossOrigin:'anonymous',href:`home/${name}${Math.min(screen.width,screen.height)<700?'-s':''}.avif`}))
+}
 /* Links to the sections of earlier versions of this page still land in the right place. */
 {const to={data:'data-engineering.html','gate-demo':'data-engineering.html#pipeline-demo',apps:'ios-development.html',work:'our-work.html',case:'snowflake-migration.html','case-study':'snowflake-migration.html',about:'about.html',approach:'about.html',contact:'contact.html',pages:'pages-and-places.html',bodhi:'bodhi-path.html',privacy:'privacy.html'}[location.hash.slice(1)];if(to)location.replace(to)}
 </script>
@@ -204,7 +208,7 @@ if(!matchMedia('(prefers-reduced-motion:reduce)').matches&&!navigator.connection
   </div>
 </footer>
 
-<script src="home/world.js?v=5" onerror="document.documentElement.classList.remove('gl')"></script>
-<script src="home/home.js?v=5"></script>
+<script src="home/world.js?v=6" onerror="document.documentElement.classList.remove('gl')"></script>
+<script src="home/home.js?v=6"></script>
 </body>
 </html>

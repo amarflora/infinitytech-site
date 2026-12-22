@@ -12,7 +12,7 @@ const theme=$('meta[name=theme-color]'),foot=$('footer'),edge=(c,b)=>{if(theme.c
 const bar=()=>{
   const live=story.classList.contains('live'),y=scrollY>40
   if(!live){header.classList.toggle('solid',y);header.classList.toggle('day',y)}
-  if(foot.getBoundingClientRect().top<1)edge('#0a1a5c','#0a1a5c');else if(scrollY>story.offsetHeight||!live&&y)edge('#ffffff','');else if(!live)edge('#1c2e79','#1c2e79')}
+  if(foot.getBoundingClientRect().top<1)edge('#0a1a5c','#0a1a5c');else if(scrollY>story.offsetHeight||!live&&y)edge('#ffffff','');else if(!live)edge('#2c3268','#2c3268')}
 addEventListener('scroll',bar,{passive:true});bar()
 
 /* the floor of records: amber ones changed, the others didn't */

@@ -71,8 +71,11 @@ header.solid .bar{height:72px}.bar{transition:height .35s}
 
 /* story with the live sky behind it (set by world.js) */
 .live #sky{display:block;position:sticky;top:0;height:100vh;height:100lvh;overflow:hidden;z-index:0}
+.live:before{content:"";position:absolute;inset:0 0 auto;height:100vh;height:100lvh;background:linear-gradient(#34488f,#5566ab 25%,#7c78ac 48%,#806f98 62%,#5c527d 79%,#5f5c88 80%,#43457a)}
 .live .track{position:absolute;inset:0}
-.live #lights{position:absolute;inset:0;width:100%;height:100%}
+/* the picture comes in once the graphics chip has finished it (.here); until then there is a plain dawn. It isn't part of
+   #sky, because Safari would paint the strips above and below the page in its colour, and keep them that way */
+.live #lights{position:absolute;inset:0;width:100%;height:100%;opacity:0}.live.here #lights{opacity:1;transition:opacity .6s}
 .live #someone{position:absolute;left:-110px;top:-110px;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,#ffb040 0 9%,#ffb04099 9.6%,#ffa83a4d 17%,#ff9d2e1c 36%,transparent 68%);will-change:transform}
 .live .ch{background:none;z-index:1}
 .live .one{height:112svh;min-height:0}
@@ -89,7 +92,7 @@ header.solid .bar{height:72px}.bar{transition:height .35s}
 .key{display:none}.live .key{display:flex;flex-wrap:wrap;gap:6px 20px;max-width:33em!important;margin-top:18px;font-size:16px;font-weight:600}
 .key i{display:flex;align-items:center;gap:9px;font-style:normal}.key i:before{content:"";width:12px;height:12px;border-radius:3px;background:#6d8bff}.key i:nth-child(2):before{background:#4fe3ea}.key i:nth-child(3):before{background:#b88bff}.key i:nth-child(4):before{background:#ff7466}
 .live .stop:not(.ask){color:transparent}
-.live .phone{transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:opacity .5s,translate .8s cubic-bezier(.2,.7,.2,1);opacity:0;translate:0 40px}.live .phone.in{opacity:1;translate:0 0}
+.live .phone{transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:opacity .5s,translate .8s cubic-bezier(.2,.7,.2,1),visibility 0s .8s;opacity:0;translate:0 40px;visibility:hidden}.live .phone.in{opacity:1;translate:0 0;visibility:visible;transition-delay:0s}
 #pause{display:none}
 .live #pause:not([hidden]){display:grid;place-items:center;position:sticky;z-index:3;top:calc(100svh - 72px);margin:calc(100svh - 100lvh - 72px) 22px 0 auto;width:48px;height:48px;border-radius:50%;color:#fff;background:#0b1f664d;box-shadow:inset 0 0 0 1.5px #ffffff73}
 #pause:hover{background:#0b1f6699}.day~main .live #pause:not([hidden]){color:var(--ink);background:#ffffff8c;box-shadow:inset 0 0 0 1.5px #0a1c4a80}
@@ -123,7 +126,7 @@ html:not(.gl) .five{background:linear-gradient(#fff0 80%,#fff),url(dawn.webp) 90
 .live .one .actions{animation:rise 1.1s .4s cubic-bezier(.16,.8,.24,1) backwards}
 .live .one .hint{animation:rise 1.1s 2.4s cubic-bezier(.16,.8,.24,1) backwards}
 /* on a slow computer the still picture shows first, then gives way to the live one */
-.calm .one *{animation:none!important}.calm #sky:before{content:"";position:absolute;inset:0;animation:away .45s both}.calm #lights{animation:come-in .9s .3s both}
+.calm .one *{animation:none!important}.calm #sky:before{content:"";position:absolute;inset:0}.calm.here #sky:before{animation:away .45s both}.calm.here #lights{animation:come-in .9s .3s both}
 @keyframes away{to{opacity:0}}@keyframes come-in{from{opacity:0}}
 
 /* clients */
@@ -246,7 +249,7 @@ footer{color:#fff;background:linear-gradient(0deg,#0a1a5cd9 20px,#0a1a5c00 230px
   footer{background:linear-gradient(0deg,#091548 180px,#09154800 300px),linear-gradient(#0d2272 calc(100% - 650px),#0d227200 calc(100% - 470px)),url(city.webp) 60% calc(100% - 180px)/auto 480px no-repeat,linear-gradient(#0d2272 60%,#091548 60%)}.close{padding-bottom:350px}
   .foot a:first-child{width:100%}.foot{gap:4px 24px}
   .live #pause:not([hidden]){margin-right:14px}
-  #tags span:nth-child(n+8){translate:0 -120%;font-size:13px}
+  #tags span:nth-child(n+8){translate:-6px -112%;font-size:13px;padding:2px 9px 3px;border-radius:99px;background:#0a1c63c4;text-shadow:none}
   html:not(.gl) :is(.num,.three,.store,.right,.four){box-shadow:inset 90vw 0 40vw -40vw #0a1c63a6}html:not(.gl) .ch p{max-width:21em}
 }
 /* without the live picture, on phones and tablets held upright, the still one stands below the words */
