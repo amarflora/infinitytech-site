@@ -7,7 +7,12 @@ menu.onclick=()=>open(!nav.classList.contains('open'))
 addEventListener('keydown',e=>{if(e.key==='Escape'&&nav.classList.contains('open')){open(false);menu.focus()}})
 document.addEventListener('click',e=>{if(nav.classList.contains('open')&&!e.target.closest('header'))open(false)})
 
-const bar=()=>{if(story.classList.contains('live'))return;const y=scrollY>40;header.classList.toggle('solid',y);header.classList.toggle('day',y)}
+/* the strips a phone's browser paints above and below the page match what is next to them (world.js does it during the story) */
+const theme=$('meta[name=theme-color]'),foot=$('footer'),edge=(c,b)=>{if(theme.content!==c){theme.content=c;document.body.style.backgroundColor=b}}
+const bar=()=>{
+  const live=story.classList.contains('live'),y=scrollY>40
+  if(!live){header.classList.toggle('solid',y);header.classList.toggle('day',y)}
+  if(foot.getBoundingClientRect().top<1)edge('#0a1a5c','#0a1a5c');else if(scrollY>story.offsetHeight||!live&&y)edge('#ffffff','');else if(!live)edge('#1c2e79','#1c2e79')}
 addEventListener('scroll',bar,{passive:true});bar()
 
 /* the floor of records: amber ones changed, the others didn't */
