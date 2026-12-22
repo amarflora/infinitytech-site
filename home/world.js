@@ -1334,7 +1334,7 @@ function draw(dt){
     const at=[...c.p.map((v,i)=>v+f[i]*k+r[i]*X+u[i]*Y),R],tilt=[Math.sin(time*.12)*.3+px*.28+yaw,-.18+Math.sin(time*.09)*.08+py*.14];cur=drawLoop(drawPieces(cur,build,1-soft(q,6.02+late,6.12+late),at,tilt,loop>0),loop,at,tilt,build)}
   /* on a phone the words of the third chapter come up over the bright rows: the foot of the picture dims while they pass */
   const foot=n?see_(2.42,2.55,2.8,2.94)+see_(4.52,4.62,4.84,4.97):0
-  const shade=foot>0?[.58*foot,1,-.3,1]:q<5.5?(n?[lerp(.34,.58,see_(4.1,4.2,5.3,5.5))*soft(q,1.4,2)*(1-see_(2.3,2.42,2.94,3.06))*(1-soft(q,5.4,5.7)),lerp(-.9,-.34,see_(4.1,4.18,4.34,4.46)),lerp(.25,.05,see_(4.2,4.4,5.3,5.5)),1]:[lerp(lerp(.34,.42,soft(q,.6,1)),.6,see_(4.08,4.2,5.3,5.5))*(1-soft(q,5.35,5.7)),-1,.35,0]):[n?0:-.3*soft(q,5.75,6),-1,.12,0]
+  const shade=foot>0?[.58*foot,1,-.3,1]:q<5.5?(n?[lerp(.34,.58,see_(4.1,4.2,5.3,5.5))*soft(q,1.4,2)*(1-see_(2.3,2.42,2.94,3.06))*(1-soft(q,5.4,5.7)),lerp(-.9,-.34,see_(4.1,4.18,4.34,4.46)),lerp(.25,.05,see_(4.2,4.4,5.3,5.5)),1]:[lerp(.34+.08*soft(q,.6,1)+.2*see_(.95,1.1,1.5,1.8),.6,see_(4.08,4.2,5.3,5.5))*(1-soft(q,5.35,5.7)),-1,.35,0]):[n?0:-.3*soft(q,5.75,6),-1,.12,0]
   finish(cur,air,time,soft(q,6.12,6.9),shade,soft(shot?q:Math.max(q,goal),6.16,6.58));if(sham)return
 
   /* the amber light */
