@@ -1374,10 +1374,11 @@ function frame(now){
   born+=dt;came.shift()?.();if(born>.05)prepare()
   /* until the shaders of the later scenes are ready, the picture waits at the tower while the words move on */
   const at=wanted(),w=open?at:Math.min(at,softReady()?1.5:.5);if(innerWidth===was)goal=at;scene+=(w-scene)*(1-Math.exp(-dt*(paused?30:5.5)));if(Math.abs(w-scene)<.0004)scene=w
-  try{if(open&&!printed&&scene>.4)press();if(open&&ahead.length&&born>3.5&&(film||born>9)&&Math.abs(at-scene)<.002&&++beat%5===0)rehearse();draw(dt)}catch(e){quit();throw e}
+  try{if(open&&!printed&&scene>.4)press();if(open&&ahead.length&&stage!==1&&born>3.5&&(film||born>9)&&Math.abs(at-scene)<.002&&now-beat>80){beat=now;rehearse()}draw(dt)}catch(e){quit();throw e}
   if(document.hasFocus())pace(took)}
 /* The first time a shader draws takes longest. While the picture is at rest, the later scenes are drawn ahead of time into a corner
-   of two by two pixels, with one new shader each time, so that nothing stutters when they are needed */
+   of two by two pixels, with one new shader each time, so that nothing stutters when they are needed. It waits while pace() tries
+   out fewer pixels (stage 1): each would upset the other, and the picture would stay less sharp for seconds */
 const ahead=[0,2.2,3.2,3.7,4.2,5,5.75,6.15],DRAWS=['drawArrays','drawElements','drawArraysInstanced','drawElementsInstanced']
 function rehearse(){
   secs=-.3;count=0;if(!printed)return press()

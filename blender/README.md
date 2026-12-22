@@ -85,6 +85,21 @@ angle). The visitor turns it by dragging on the glass, with no button or mode; s
 checking hooks on `.hero-media.hero3d` (`state`, `still`, `advance`, `at`, `reach`, `points`, `copy`, `soft`, `glassAt`,
 `cross`) are for tests and recordings only.
 
+## The morning over the lake (`dawn/`)
+
+The skies and the city light of the home page's 3D story (`home/sky-*`, `home/city-*`). `dawn/make.sh` renders them all
+with Cycles and writes the web files, or only those you name: `./make.sh sky-2 city-lamps`. With `SPP=4 W=512 CW=512
+OUT=/tmp/try` it makes a rough try somewhere else in a few minutes.
+
+- `sky.py` is the scene: a real atmosphere with a thin layer of clouds as a volume, lit from below by a sun that is still
+  under the horizon. `pano.py` renders the strip the story looks at (100 degrees wide, from -1 to 35 degrees up),
+  `sky360.py` the whole sky, as light for the city.
+- `city.py` builds the city from `city.json`: the same buildings as in the page, with real facades. The file holds the
+  lists `boxes`, `lamps`, `tops` and `NUM` of `home/world.js` and has to be written again if the city there changes.
+- `plate.py` renders the city from the opening's view, once lit by the sky and once by its lamps. The place and the angles
+  at its top are `EYE` and `VIEW` in `world.js` and belong together.
+- `enc.py` turns the renders into pictures. The strengths in `make.sh` (`k=`) and `GAIN` in `world.js` belong together.
+
 ## The model as a file
 
 `infinity-sculpture.glb` is the sculpture exported from this scene (16 rings per control point, 64 round the band:

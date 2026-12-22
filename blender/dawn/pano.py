@@ -1,4 +1,4 @@
-'a whole sky as light for the other scenes'
+'the strip of sky the story looks at'
 import re,os
 src=open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'sky.py')).read()
 src=re.sub(r"\nsave\(.*","",src);src=src.replace("if a.get('pano','0')=='1':","if False:")
