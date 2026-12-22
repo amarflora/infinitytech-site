@@ -2,7 +2,7 @@
 <html lang="en-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#0c2068">
 <title>Pages & Places | Infinity Tech Inc.</title>
 <meta name="description" content="A private travel journal with maps, handwriting, photos and audio.">
-<link rel="icon" href="motion/favicon.svg"><link rel="stylesheet" href="motion/style.css"><link rel="stylesheet" href="motion/skin.css?v=1"><link rel="canonical" href="https://infinitytech.ca/pages-and-places.html">
+<link rel="icon" href="motion/favicon.svg"><link rel="stylesheet" href="motion/style.css?v=2"><link rel="stylesheet" href="motion/skin.css?v=2"><link rel="canonical" href="https://infinitytech.ca/pages-and-places.html">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://infinitytech.ca/pages-and-places.html">
@@ -50,7 +50,7 @@
 <div class="actions"><a href="snowflake-migration.html" class="btn">Migration case study</a><a href="ios-development.html" class="btn outline">Explore iOS apps</a></div></div>
 <div class="hero-media"><img src="motion/sculpture.webp" loading="lazy" alt="Infinity Tech’s blue glass sculpture"><canvas class="hero-canvas" aria-hidden="true"></canvas></div>
 </div></section>
-<section class="departure"><div class="wrap"><div class="eyebrow">Inside the pipeline</div><h2>A gate changes. <em>Now what?</em></h2><p>See what happens when an old update arrives after a new one. Try the example with a simulated departure board.</p><a href="data-engineering.html#gate-demo" class="btn">Run the demo</a></div></section>
+<section class="departure"><div class="wrap"><div class="eyebrow">Inside the pipeline</div><h2>An old update arrives late. <em>Now what?</em></h2><p>See how a pipeline keeps a newer answer when an older message turns up after it. Try it with a sample order.</p><a href="data-engineering.html#pipeline-demo" class="btn">Run the demo</a></div></section>
 <div class="projects"></div>
 </div>
 <div id="data" class="page" hidden>
@@ -65,11 +65,11 @@
 <button aria-pressed="false"><small>04</small><b>Report</b><span>QuickSight</span></button>
 </div><p id="layerText" aria-live="polite">AWS Glue reads new orders from the source database. A bookmark records where the last successful job stopped.</p></div>
 </div></div>
-<section id="gate-demo" class="wrap columns"><div><div class="eyebrow">Interactive demo · Sample flight</div><h2>Keep the board <em>current.</em></h2><p id="explain" aria-live="polite"></p><div class="actions"><button class="btn" id="event">Change gate</button><button class="text" id="reset">Reset</button></div></div>
-<div class="board"><div class="eyebrow">Departures &nbsp; / &nbsp; Toronto</div><div class="route">YYZ <svg aria-hidden="true" viewBox="0 0 220 100" fill="none"><path d="M12 76Q110 -23 208 76" stroke="#91c9ff66" stroke-dasharray="5 5" stroke-width="2"/>
-<path class="flightline" d="M12 76Q110 -23 208 76" stroke="#8bdfff" stroke-width="2.2" pathLength="1"/>
-<circle cx="12" cy="76" r="4" fill="#9bddff"/><circle cx="208" cy="76" r="4" fill="#ffbd8b"/>
-<g class="jet"><path d="M-16 -2L-20 -8H-16L-10 -3L-4 -3L-11 -19H-6L6 -3Q20 -4 20 0Q20 4 6 3L-6 19H-11L-4 3H-10L-16 8H-20L-16 2Z" fill="white"/></g></svg> LIS</div><div class="line"><span>Lisbon · IT 208</span><b id="gate">B12</b></div><div id="log"></div></div></section>
+<section id="pipeline-demo" class="wrap columns"><div><div class="eyebrow">Interactive demo · Sample order</div><h2>Late data, <em>right answer.</em></h2><p id="explain" aria-live="polite"></p><div class="actions"><button class="btn" id="event">Ship the order</button><button class="text" id="reset">Reset</button></div></div>
+<div class="board"><div class="eyebrow">Orders &nbsp; / &nbsp; Live status</div><div class="route"><svg aria-hidden="true" viewBox="0 0 460 90" fill="none"><path d="M20 52H440" stroke="#91c9ff66" stroke-dasharray="5 6" stroke-width="2"/>
+<path class="trackline" d="M20 52H440" stroke="#8bdfff" stroke-width="2.6" pathLength="1"/>
+<circle cx="20" cy="52" r="5" fill="#9bddff"/><circle cx="230" cy="52" r="5" fill="#9bddff"/><circle cx="440" cy="52" r="5" fill="#ffbd8b"/>
+<g class="parcel"><path d="M-15 -13L0 -20L15 -13V5L0 12L-15 5Z" fill="white"/><path d="M-15 -13L0 -6L15 -13M0 -6V12" stroke="#1746c7" stroke-width="1.8"/></g></svg></div><div class="line"><span>Order 48291 · Québec City</span><b id="status">Packed</b></div><div id="log"></div></div></section>
 <section class="soft"><div class="wrap columns"><div><div class="eyebrow">Services</div><h2>Our data <em>services.</em></h2><div class="actions"><a class="btn" href="pipeline.html">Explore the full pipeline</a><a class="text" href="snowflake-migration.html">Read the migration case study</a></div></div><div>
 <details open><summary>Data pipelines</summary><p>We connect databases, files, APIs and SaaS tools with batch and streaming jobs. Your team gets alerts, retries and recovery instructions for failed loads.</p></details>
 <details><summary>Cloud infrastructure</summary><p>We build reproducible Azure, AWS and Google Cloud environments with Terraform, access controls and spending limits.</p></details>
@@ -112,4 +112,4 @@
 <div id="privacy" class="page" hidden><section class="wrap tall prose"><h1>Website privacy</h1><p>Infinity Tech Inc. uses your name, email, project type, optional project information and message to respond to your enquiry. Pressing Send message shares those details with <a class="text" href="https://formsubmit.co/privacy.pdf">FormSubmit</a> for email delivery. Copy message only copies them to your clipboard.</p><p>The interactive demos run in your browser. The 3D sign remembers locally whether you’ve turned it. The site itself has no advertising or analytics. Hosting providers may keep technical access logs, and private previews require sign-in.</p><p>To request access, correction or deletion of information you’ve shared, contact <a class="text" href="mailto:contact@infinitytech.ca">contact@infinitytech.ca</a>.</p><h3>App policies</h3><div class="actions"><a class="text" href="https://amarflora.github.io/pagesandplaces/privacy.html">Pages & Places</a><a class="text" href="https://amarflora.github.io/pagesandplaces/bodhipath/privacy.html">Bodhi Path</a></div></section></div>
 </main>
 <footer class="night"><div class="wrap"><div class="bar" id="invitation"><h2>Who’s behind your numbers<em>?</em></h2><a href="contact.html" class="btn">Start a project</a></div><div class="bar end"><a href="index.html"><img src="motion/night.svg" width="128" alt="Infinity Tech home"></a><a href="data-engineering.html">Data engineering</a><a href="ios-development.html">iOS apps</a><a href="about.html">About</a><a href="privacy.html">Privacy</a><a href="mailto:contact@infinitytech.ca">contact@infinitytech.ca</a></div><small>© 2026 Infinity Tech Inc. · Greater Toronto Area, Canada</small><small class="credit">Earth maps by <a href="https://www.solarsystemscope.com/textures/">Solar System Scope</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · Adapted for real-time rendering</small></div></footer>
-<script src="motion/main.js"></script></body></html>
+<script src="motion/main.js?v=2"></script></body></html>

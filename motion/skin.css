@@ -37,7 +37,7 @@ header.solid #menu,header.scroll #menu{color:var(--ink)}
 #records i{aspect-ratio:1;border-radius:50%;background:#183a9c;border:0}#records i.loaded{background:var(--amber);box-shadow:none}
 .comparison small{color:#cfdcff}
 .night{background:var(--blue)}.night p{color:#dce7ff}
-.board{background:var(--dark)}#gate,.jet~*{color:var(--amber)}.board .eyebrow,.night .eyebrow{color:#d3e0ff}
+.board{background:var(--dark)}#status{color:var(--amber)}.board .eyebrow,.night .eyebrow{color:#d3e0ff}
 #log{color:#d3e0ff}
 .number{background:var(--blue);font-weight:600}
 #work .projects{background:#fff;color:var(--ink)}#work .projects section{padding-top:clamp(50px,6vw,90px)}#work .project p{color:#43537c}#work .project:hover{color:var(--blue)}

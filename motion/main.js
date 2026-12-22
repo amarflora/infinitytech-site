@@ -24,9 +24,9 @@ $('#mapSwitch').onclick=()=>{
  mapOpen=!mapOpen
  $('#mapSwitch').textContent=mapOpen?'Back to data':'View flight path'
  if(mapOpen){
-  $('#words h1').innerHTML='Gate C04.<br><em>Just in time.</em>'
-  $('#words p').textContent='A flight from Toronto to Lisbon changes gates. Can a delayed message send travellers back to the wrong gate?'
-  $('#explore').textContent='Try the gate demo';$('#explore').href=document.body.dataset.entry?'data-engineering.html#gate-demo':'#gate-demo'
+  $('#words h1').innerHTML='Late data.<br><em>Right answer.</em>'
+  $('#words p').textContent='An order ships, then an older message arrives. Can it put the wrong status back?'
+  $('#explore').textContent='Try the pipeline demo';$('#explore').href=document.body.dataset.entry?'data-engineering.html#pipeline-demo':'#pipeline-demo'
   document.dispatchEvent(new Event('focusEarth'))
  }else scene(1)
 }
@@ -77,31 +77,31 @@ for(const a of products){
  })
  if(a.id==='pages'){const clear=document.createElement('button');clear.textContent='Clear';clear.onclick=()=>{sample.textContent='Your first stop awaits.';choices.forEach(b=>b.disabled=false)};el.querySelector('.choices').append(clear)}
 }
-const events=[['07:00','B12'],['07:05','C04'],['07:02','B12']]
+const events=[['07:00','Packed'],['07:05','Shipped'],['07:02','Packed']]
 let index=0,last
-let jetPosition=.12,flightFrame
-function fly(target){
- const route=$('.flightline'),length=route.getTotalLength(),start=performance.now(),origin=jetPosition
- cancelAnimationFrame(flightFrame)
+let parcelAt=.02,parcelFrame
+function move(target){
+ const line=$('.trackline'),length=line.getTotalLength(),start=performance.now(),origin=parcelAt
+ cancelAnimationFrame(parcelFrame)
  function step(now){
-  const f=paused||target===.12?1:Math.min(1,(now-start)/1750)
-  jetPosition=origin+(target-origin)*f*f*(3-2*f)
-  const offset=jetPosition*length,p=route.getPointAtLength(offset),q=route.getPointAtLength(offset+1)
-  $('.jet').setAttribute('transform','translate('+p.x+' '+p.y+') rotate('+Math.atan2(q.y-p.y,q.x-p.x)*180/Math.PI+')')
-  route.style.strokeDashoffset=1-jetPosition
-  if(f<1)flightFrame=requestAnimationFrame(step)
+  const f=paused||target===.02?1:Math.min(1,(now-start)/1300)
+  parcelAt=origin+(target-origin)*f*f*(3-2*f)
+  const p=line.getPointAtLength(parcelAt*length)
+  $('.parcel').setAttribute('transform','translate('+p.x+' '+p.y+')')
+  line.style.strokeDashoffset=1-parcelAt
+  if(f<1)parcelFrame=requestAnimationFrame(step)
  }
  step(start)
 }
 function incoming(n){
- fly([.12,.53,.91][n])
- const [time,gate]=events[n]
+ move([.02,.5,.5][n])
+ const [time,status]=events[n]
  if(!n){last=null;$('#log').replaceChildren()}
  const accept=!last||time>last
- if(accept){last=time;$('#gate').textContent=gate;$('#gate').classList.toggle('changed',n>0)}
- $('#log').insertAdjacentHTML('beforeend','<div class="line"><span>'+time+' · '+gate+'</span><span>'+(accept?'Published':'Ignored · older')+'</span></div>')
- $('#explain').textContent=['The first message assigns gate B12. Change the gate to simulate an update from airport operations.','The board shows C04. Now deliver a delayed message from 7:02 that still says B12.','The board keeps C04. The pipeline compared event times and ignored the stale message, even though it arrived last.'][n]
- $('#event').textContent=['Change gate','Send late update','Run again'][n]
+ if(accept){last=time;$('#status').textContent=status;$('#status').classList.toggle('changed',n>0)}
+ $('#log').insertAdjacentHTML('beforeend','<div class="line"><span>'+time+' · '+status+'</span><span>'+(accept?'Published':'Ignored · older')+'</span></div>')
+ $('#explain').textContent=['The first message says the order is packed. Ship it to send the next update.','The status now says Shipped. Next, deliver a delayed message from 7:02 that still says Packed.','The status stays on Shipped. The pipeline compared event times and ignored the older message, even though it arrived last.'][n]
+ $('#event').textContent=['Ship the order','Send late update','Run again'][n]
 }
 $('#event').onclick=()=>incoming(index=(index+1)%3)
 $('#reset').onclick=()=>incoming(index=0)
@@ -168,9 +168,9 @@ $('#inquiry').addEventListener('change',e=>{if(e.target.name==='topic')topicChos
 function destination(k){return document.body.dataset.entry?entries[k]:'#'+k}
 function route(){
  let page=location.hash.slice(1)||document.body.dataset.entry||'home'
- if(page==='gate-demo'){
+ if(page==='pipeline-demo'||page==='gate-demo'){
    page='data'
-   requestAnimationFrame(()=>$('#gate-demo').scrollIntoView({block:'start'}))
+   requestAnimationFrame(()=>$('#pipeline-demo').scrollIntoView({block:'start'}))
  }
  if(page==='contact'&&!topicChosen){
    const app=['apps','pages','bodhi'].includes(previousPage)||location.search==='?ios'

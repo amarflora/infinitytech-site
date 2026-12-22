@@ -87,7 +87,7 @@ h3{font-size:clamp(1.5rem,2vw,2rem);letter-spacing:-.04em;margin:22px 0 12px}
 .board{border-radius:23px;padding:clamp(22px,3vw,52px);min-height:370px}
 .route{font-size:clamp(2rem,4vw,4.8rem);font-weight:570;letter-spacing:-.04em;margin:18px 0}.route span{color:#ffbb88}
 .line{padding:14px 0;border-top:1px solid #ffffff42}
-#gate{font-size:1.45rem;color:#ffbb88}
+#status{font-size:1.45rem;color:#ffbb88}
 #log{font-size:.92rem;color:#bae4fd}
 details{border-top:1px solid var(--line)}summary{list-style:none;cursor:pointer;padding:22px 0;font-size:1.2rem}summary::-webkit-details-marker{display:none}
 summary:after{float:right;content:'+'}details[open] summary:after{content:'−'}
@@ -235,11 +235,11 @@ summary+P{animation:rise .35s backwards}
 @media(max-width:510px){#words h1 br{display:block}#words h1 em{margin-left:0}#words p{min-height:6em;max-width:100%}.timeline svg{display:none}.stage{padding-top:calc(clamp(355px,48svh,535px) + 5px)}}
 @media(max-width:374px){.timeline button{font-size:.75rem}.timeline{gap:7px}.sequence{gap:9px}}
 .route{display:flex;align-items:center;justify-content:space-between;gap:4%}
-.route svg{flex:1;min-width:0;max-width:52%}
-.jet{filter:drop-shadow(0 0 6px #6ae4ff)}
-.flightline{stroke-dasharray:1;stroke-dashoffset:.88}
+.route svg{flex:1;min-width:0}
+.parcel{filter:drop-shadow(0 0 6px #6ae4ff)}
+.trackline{stroke-dasharray:1;stroke-dashoffset:.98}
 .quiet .shot{animation:none}
-.quiet .jet,.quiet .flightline{transition:none}
+.quiet .parcel,.quiet .trackline{transition:none}
 .film.still:after{background:linear-gradient(90deg,#020717f2,transparent),linear-gradient(0deg,#020717c7,transparent)}
 @media(max-width:760px){.film.still:after{background:linear-gradient(0deg,#020717 0%,#020717f2 52%,transparent 89%)}}
 @media(min-width:761px) and (max-width:920px){.sequence{gap:13px}.timeline{max-width:57vw}.sequence button{font-size:.82rem;gap:7px}.timeline svg{width:17px}}
@@ -360,7 +360,7 @@ button#mapSwitch:hover{color:white}
 #work .projects .cards{margin:0}
 #work .project p{color:#bcd1ed}
 #work .project:hover{color:#a2e4ff}
-#gate-demo{scroll-margin-top:60px}
+#pipeline-demo{scroll-margin-top:60px}
 #about .banner:before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 80% 40%,transparent,#020c24b0);z-index:-1}
 @media(max-width:760px){
  .banner.systems,.banner.devices,.banner.savings,.banner.studio{padding:115px 0 48px;min-height:0}

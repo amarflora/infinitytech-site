@@ -1,16 +1,16 @@
 # Infinity Tech · Interactive site
 Serve the root as a static website. There is no build step for the home page.
 
-**Home page** (`index.html`, `home/`), written by hand. Its message is "Behind every number, there's someone." One amber light stands for one traveller and is followed through five scenes: Toronto from the lake at blue hour, a gate change over a wet runway, a stream of records falling into order, a phone, and the infinity loop above the clouds at sunrise. Amber always means "someone", so don't use it as plain decoration.
-- `home/sky.js` draws the scenes with plain WebGL 2 (no library), in this order: `SKY` (sky, cloud, sun, sea of cloud), `WALL` (buildings and their windows), `WATER` (mirrors what is above the horizon), `DOTS` (the points of light), then glow and the finished picture (`FINAL`). `stage` (0 to 5) follows the scroll, `KEYS` holds each scene's colours and `shape()` the position of the points. It draws fewer pixels and points if a device can't keep up, and has a pause button.
+**Home page** (`index.html`, `home/`), written by hand. Its message is "Behind every number, there's someone." It tells one data engineering story in seven scenes: Toronto from the lake at blue hour; a reported number (214) that opens into the four systems it came from; a pipeline that sorts messy records; a warehouse with raw, checked and ready-to-use floors; the corrected number (187), which turns into the person behind it; a phone; and the infinity loop above the clouds at sunrise. Amber always means "someone", so don't use it as plain decoration. Keep the story about data, not about one industry.
+- `home/sky.js` draws the scenes with plain WebGL 2 (no library), in this order: `SKY` (sky, cloud, sun, sea of cloud), `WALL` (buildings and their windows), `GLASS` (the loop), `WATER` (mirrors what is above the horizon), `DOTS` (the points of light), then glow and the finished picture (`FINAL`). `scene` (0 to 6) follows the scroll, `KEYS` holds each scene's colours and `shape()` the position of the points. It draws fewer pixels and points if a device can't keep up, and has a pause button. The person and the loop can be dragged.
 - Pointing at (or tapping) a window in the first scene shows who is behind it. The lines are in `PEOPLE` and are made up; the footer says so.
-- `home/home.js` has the menu, the film, the floor of records in the case study and the app panels that lean towards the pointer.
-- Without WebGL 2, with reduced motion or with data saver on, the same words sit on still pictures.
-- `home/city.webp` and `home/dawn.webp` are stills of the first and last scenes. To remake them, open the page with `?shot` in a 1800 x 1000 window and run `skyAt(0,40.5,false,.74).toDataURL()` and `skyAt(4,47,false).toDataURL()`. `home/og-city.jpg` is the share picture.
+- `home/home.js` has the menu, the floor of records in the case study and the app panels that lean towards the pointer.
+- Without WebGL 2, with reduced motion or with data saver on, the same words sit on still pictures: `home/city.webp`, `store.webp`, `person.webp` and `dawn.webp`. To remake them, open the page with `?shot` in a 1800 x 1000 window and run `skyAt(scene, seconds).toDataURL()`: `skyAt(3,40)` for the warehouse, `skyAt(4,40.75)` for the person, `skyAt(6,46)` for the sunrise.
+- `home/og-city.jpg` is the share picture of the home page, `home/og-data.jpg` that of the data engineering page.
 - The type is Manrope (`home/manrope.woff2`, SIL Open Font License in `home/manrope-OFL.txt`).
 - Change the `?v=` on the links in `index.html` whenever `home/` changes.
 
-**Inner pages** are generated: edit `pages.template.html`, then run `python3 generate_pages.py`. They use `motion/style.css` with `motion/skin.css` on top, which brings them into the home page's look. The older demo pages (`pipeline.html`, `apps.html`, `privacy.html`) are written by hand and take their colours from `motion/legacy.css`.
+**Inner pages** are generated (the order-status demo is `#pipeline-demo` on the data engineering page; the old address `#gate-demo` still leads there): edit `pages.template.html`, then run `python3 generate_pages.py`. They use `motion/style.css` with `motion/skin.css` on top, which brings them into the home page's look. The older demo pages (`pipeline.html`, `apps.html`, `privacy.html`) are written by hand and take their colours from `motion/legacy.css`.
 
 The glass sculpture (`motion/glass.js`, `sculpture.js`, `hero3d.js`) and the globe (`motion/earth.js`) are no longer shown on any page. The files are kept.
 
