@@ -15,8 +15,14 @@ const bar=()=>{
   if(foot.getBoundingClientRect().top<1)edge('#0a1a5c','#0a1a5c');else if(scrollY>story.offsetHeight||!live&&y)edge('#ffffff','');else if(!live)edge('#2c3268','#2c3268')}
 addEventListener('scroll',bar,{passive:true});bar()
 
+/* past the story: a short fade instead of a rush through every scene. The words beside the arrow make way once the story starts */
+const quiet=matchMedia('(prefers-reduced-motion:reduce)').matches
+$('#ahead').onclick=e=>{if(quiet||!document.startViewTransition||e.metaKey||e.ctrlKey||e.shiftKey)return;e.preventDefault();document.startViewTransition(()=>{location.hash='clients';$('#clients').focus({preventScroll:true})})}
+const under=()=>{story.classList.toggle('under',scrollY>innerHeight*.2);story.classList.toggle('over',scrollY>story.offsetHeight-innerHeight*.45)}
+addEventListener('scroll',under,{passive:true});under()
+
 /* the floor of records: amber ones changed, the others didn't */
-const field=$('#field'),ctx=field.getContext('2d'),quiet=matchMedia('(prefers-reduced-motion:reduce)').matches
+const field=$('#field'),ctx=field.getContext('2d')
 const buttons=[...document.querySelectorAll('.switch button')],num=n=>n.toLocaleString('en-CA')
 let only=true,cols,rows,fw,fh,fd,cells=[],sweep=9,clock=0,then=0,moving=false,mouse=null
 const spot=(r,g,b)=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),g_=x.createRadialGradient(32,32,0,32,32,32)

@@ -164,7 +164,13 @@ picker('.switches button',refreshExample)
 refreshExample(1)
 
 let previousPage='home',topicChosen=false
-$('#inquiry').addEventListener('change',e=>{if(e.target.name==='topic')topicChosen=true})
+/* the question above the message follows the choice, and the button the visitor came from */
+const form=$('#inquiry'),prompts={'Data project':'Where does your data live today, and what goes wrong with it?','iOS app':'What should the app do, and who is it for?',Other:'What do you have in mind?'}
+function ask(){
+ const topic=form.elements.topic.value
+ $('#prompt').textContent=(topic==='Data project'&&location.search==='?costs'?'Which platform do you run, and which part of it costs too much?':prompts[topic])+' A few lines are enough.'
+}
+form.addEventListener('change',e=>{if(e.target.name==='topic'){topicChosen=true;ask()}})
 function destination(k){return document.body.dataset.entry?entries[k]:'#'+k}
 function route(){
  let page=location.hash.slice(1)||document.body.dataset.entry||'home'
@@ -174,7 +180,7 @@ function route(){
  }
  if(page==='contact'&&!topicChosen){
    const app=['apps','pages','bodhi'].includes(previousPage)||location.search==='?ios'
-   $('#inquiry').elements.topic.value=app?'iOS app':'Data project'
+   form.elements.topic.value=app?'iOS app':'Data project';ask()
  }
  if(page!=='film'&&theater.open)theater.close()
  if(page==='film')openFilm()
@@ -203,24 +209,37 @@ window.addEventListener('hashchange',route)
 document.addEventListener('click',e=>{const link=e.target.closest('a');if(link&&link.getAttribute('href').startsWith('#')&&link.hash===location.hash){if(link.hash==='#home')scene(0);route()}})
 window.addEventListener('scroll',()=>$('header').classList.toggle('scroll',scrollY>32),{passive:true})
 route()
-const form=$('#inquiry'),feedback=$('#feedback')
+const feedback=$('#feedback'),rescue=$('#rescue'),send=form.querySelector('button'),thanks=$('#thanks')
 function details(){return Object.fromEntries(new FormData(form))}
+const written=d=>[d.message,'',d.name,d.email,d.company,d.budget&&'Budget: '+d.budget,d.timeline&&'Timeline: '+d.timeline].filter((line,i)=>line||i===1).join('\n')
 $('#copy').onclick=async()=>{
- let d=details()
- try{await navigator.clipboard.writeText([d.topic,d.name,d.email,d.company,d.budget,d.timeline,d.message].join('\n'));feedback.textContent='Copied. Paste it into an email to contact@infinitytech.ca.'}
+ try{await navigator.clipboard.writeText(written(details()));feedback.textContent='Copied. Paste it into an email to contact@infinitytech.ca.'}
  catch{feedback.textContent='Clipboard unavailable. Select your text to copy it manually.'}
 }
+function sending(on){send.disabled=on;send.classList.toggle('sending',on);send.querySelector('span').textContent=on?'Sending…':'Send message'}
 form.onsubmit=async e=>{
  e.preventDefault()
- const d=details(),btn=form.querySelector('button')
- if(!d.name.trim()||!d.message.trim()){feedback.textContent='Please add your name and project details.';return}
- btn.disabled=true;feedback.textContent='Sending…'
+ if(send.disabled)return
+ const d=details()
+ if(!d.name.trim()||!d.message.trim()){feedback.textContent='Please add your name and a few words about your project.';return}
+ sending(true);rescue.hidden=true;feedback.textContent=''
+ /* the delivery service can take most of a minute to confirm */
+ const slow=setTimeout(()=>feedback.textContent='Still sending. This can take up to a minute, so please keep this page open.',5000)
  try{
-  const reply=await fetch('https://formsubmit.co/ajax/d3c96b093dce6f1a0744aa15de5a9bfd',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({...d,_subject:'Infinity Tech enquiry · '+d.topic,_template:'table'}),signal:AbortSignal.timeout(55000)})
+  const reply=await fetch('https://formsubmit.co/ajax/d3c96b093dce6f1a0744aa15de5a9bfd',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({topic:d.topic,name:d.name,email:d.email,company:d.company,budget:d.budget,timeline:d.timeline,message:d.message,_subject:'Infinity Tech enquiry · '+d.topic,_template:'table'}),signal:AbortSignal.timeout(75000)})
   if(!reply.ok||String((await reply.json()).success)!=='true')throw Error()
-  feedback.textContent='Message sent. Thank you for getting in touch.';form.reset();topicChosen=false
- }catch{feedback.textContent='Delivery could not be confirmed. Copy your message and email contact@infinitytech.ca.'}
- finally{btn.disabled=false}
+  const ios=d.topic==='iOS app',more=thanks.querySelector('.btn')
+  thanks.querySelector('h2').textContent='Thank you, '+d.name.trim()+'.'
+  thanks.querySelector('p').textContent='Your message is with us. We usually reply within one business day, to '+d.email.trim()+'.'
+  more.textContent=ios?'See our iOS work':'Read the case study';more.href=destination(ios?'apps':'case')
+  form.hidden=true;thanks.hidden=false;thanks.focus({preventScroll:true});thanks.scrollIntoView({block:'center'})
+  form.reset();topicChosen=false;feedback.textContent=''
+ }catch{
+  const back=details()
+  $('#ownMail').href='mailto:contact@infinitytech.ca?subject='+encodeURIComponent('Infinity Tech enquiry · '+back.topic)+'&body='+encodeURIComponent(written(back))
+  feedback.textContent='We couldn’t confirm that your message was sent. Your words are still here: try again, or send them from your own email.';rescue.hidden=false
+ }
+ finally{clearTimeout(slow);sending(false)}
 }
 const reveals=new IntersectionObserver(entries=>{for(const item of entries)if(item.isIntersecting){item.target.classList.add('revealed');reveals.unobserve(item.target)}},{threshold:.12})
 all('.project,.hero-inner,.board,.departure .wrap,.logos>div,.show,.sample').forEach(el=>reveals.observe(el))

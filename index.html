@@ -10,7 +10,7 @@
 <link rel="icon" href="motion/favicon.svg">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <link rel="preload" href="home/manrope.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="home/home.css?v=6">
+<link rel="stylesheet" href="home/home.css?v=7">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://infinitytech.ca/">
 <meta property="og:title" content="Behind every number, there's someone. | Infinity Tech Inc.">
@@ -37,14 +37,14 @@ if(!matchMedia('(prefers-reduced-motion:reduce)').matches&&!navigator.connection
 <header id="top">
   <div class="wrap bar">
     <a class="logo" href="index.html" aria-label="Infinity Tech home"><img class="on-night" src="motion/night.svg" width="146" height="48" alt="Infinity Tech Inc."><img class="on-day" src="img/logo.svg" width="146" height="48" alt=""></a>
-    <button id="menu" aria-controls="nav" aria-expanded="false">Menu</button>
     <nav id="nav" aria-label="Main">
       <a href="data-engineering.html">Data engineering</a>
       <a href="ios-development.html">iOS apps</a>
       <a href="our-work.html">Our work</a>
       <a href="about.html">About</a>
-      <a class="btn small" href="contact.html">Get in touch</a>
     </nav>
+    <a class="btn small" href="contact.html">Get in touch</a>
+    <button id="menu" aria-controls="nav" aria-expanded="false">Menu</button>
   </div>
 </header>
 
@@ -58,14 +58,17 @@ if(!matchMedia('(prefers-reduced-motion:reduce)').matches&&!navigator.connection
       <span id="who"></span>
       <div id="tags"><span>Web shop</span><span>Scanners</span><span>Couriers</span><span>Spreadsheet</span><span>In order</span><span>No repeats</span><span>Nothing missing</span><span>Raw</span><span>Checked</span><span>Ready to use</span></div>
     </div>
-    <button id="pause" aria-label="Pause motion" hidden><svg viewBox="0 0 20 20" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M5 3h3v14H5zm7 0h3v14h-3z"/></svg></button>
+    <div id="tools">
+      <a id="ahead" href="#clients" aria-label="Skip to clients and results"><span>Skip <span class="far">to clients and results</span></span><svg viewBox="0 0 20 20" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3v9.500M5.500 8.500 10 13l4.500-4.500M4.500 17h11"/></svg></a>
+      <button id="pause" aria-label="Pause motion" hidden><svg viewBox="0 0 20 20" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M5 3h3v14H5zm7 0h3v14h-3z"/></svg></button>
+    </div>
   </div>
 
   <section class="ch one">
     <div class="wrap copy">
       <h1>Behind every number, there’s <span class="nb">someone<i class="stop">.</i></span></h1>
       <p>We build the data platforms that get it right, and the iOS apps that put it in their hands.</p>
-      <div class="actions"><a class="btn amber" href="data-engineering.html">See how we work with data</a></div>
+      <div class="actions"><a class="btn amber call" href="contact.html">Start a project</a><a class="btn ghost" href="data-engineering.html"><span>See how we work <span class="wide">with data</span></span></a></div>
     </div>
     <p class="hint" aria-hidden="true">Every light is someone. <span class="mouse">Point at one.</span><span class="touch">Tap one.</span></p>
   </section>
@@ -125,7 +128,7 @@ if(!matchMedia('(prefers-reduced-motion:reduce)').matches&&!navigator.connection
   </section>
 </div>
 
-<section class="clients wrap">
+<section class="clients wrap" id="clients" tabindex="-1">
   <p>Clients we’ve served, directly or through partner firms</p>
   <div><img src="motion/Air_Canada_2017.svg" alt="Air Canada" width="160" height="24"><img src="motion/RBC_Royal_Bank.svg" alt="RBC" width="36" height="46"><img src="motion/CN_Railway_logo.svg" alt="CN Rail" width="86" height="32"><img src="motion/Allstate_logo.svg" alt="Allstate" width="132" height="28"><img src="motion/apple.svg" alt="Apple" width="36" height="36"><img src="motion/Bombardier_2024.svg" alt="Bombardier" width="150" height="28"></div>
 </section>
@@ -160,7 +163,7 @@ if(!matchMedia('(prefers-reduced-motion:reduce)').matches&&!navigator.connection
     <div>
       <h2>lower compute costs, by leaving yesterday alone.</h2>
       <p>A North American enterprise kept reloading records that hadn’t changed. We reworked its Snowflake platform to process only the new ones, and matched computing power to each job.</p>
-      <a class="btn white" href="snowflake-migration.html">Read the case study</a>
+      <div class="actions"><a class="btn amber" href="contact.html?costs">Ask about your costs</a><a class="btn ghost" href="snowflake-migration.html">Read the case study</a></div>
     </div>
   </div>
   <div class="wrap batch">
@@ -209,6 +212,6 @@ if(!matchMedia('(prefers-reduced-motion:reduce)').matches&&!navigator.connection
 </footer>
 
 <script src="home/world.js?v=6" onerror="document.documentElement.classList.remove('gl')"></script>
-<script src="home/home.js?v=6"></script>
+<script src="home/home.js?v=7"></script>
 </body>
 </html>

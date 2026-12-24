@@ -2,7 +2,7 @@
 <html lang="en-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#0c2068">
 <title>Data engineering | Infinity Tech Inc.</title>
 <meta name="description" content="Explore cloud migration, data quality and analytics engineering. Run a sample data pipeline.">
-<link rel="icon" href="motion/favicon.svg"><link rel="stylesheet" href="motion/style.css?v=2"><link rel="stylesheet" href="motion/skin.css?v=3"><link rel="canonical" href="https://infinitytech.ca/data-engineering.html">
+<link rel="icon" href="motion/favicon.svg"><link rel="stylesheet" href="motion/style.css?v=2"><link rel="stylesheet" href="motion/skin.css?v=4"><link rel="canonical" href="https://infinitytech.ca/data-engineering.html">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://infinitytech.ca/data-engineering.html">
@@ -55,7 +55,7 @@
 </div>
 <div id="data" class="page">
 <div class="banner systems"><div class="wrap columns">
-<div><div class="eyebrow">Data engineering</div><h1>From source<br>to <em>dashboard.</em></h1><p>We migrate legacy systems, automate data pipelines and build reporting tables your team can trust.</p><div class="actions"><a class="btn" href="pipeline.html">Run a sample pipeline ↗</a><a class="text" href="snowflake-migration.html">See the case study</a></div></div>
+<div><div class="eyebrow">Data engineering</div><h1>From source<br>to <em>dashboard.</em></h1><p>We migrate legacy systems, automate data pipelines and build reporting tables your team can trust.</p><div class="actions"><a class="btn" href="contact.html">Discuss a data project</a><a class="text" href="pipeline.html">Run a sample pipeline</a></div></div>
 <div class="architecture">
 <div class="eyebrow">Explore a sample architecture</div>
 <div class="layers">
@@ -98,18 +98,27 @@
 <div id="pages" class="page" hidden></div><div id="bodhi" class="page" hidden></div>
 <div id="about" class="page" hidden><div class="banner city"><div class="wrap"><div class="eyebrow">About Infinity Tech Inc.</div><h1>Engineering<br>from <em>Toronto.</em></h1><p>Our team in the Greater Toronto Area works alongside enterprise data teams and publishes its own iOS apps. We stay involved from the first prototype through launch and support.</p></div></div>
 <section class="wrap columns"><div><div class="eyebrow">Our approach</div><h2>Start with the person using it.</h2><p>A morning report has to be ready when the team sits down. A journal has to open before the moment passes. Those details shape what we build.</p></div><div><h3>Discover</h3><p>We ask what needs to change, who will use it and which systems have to work together.</p><h3>Design and build</h3><p>We agree on costs and milestones, then share working versions so you can try them early.</p><h3>Launch and support</h3><p>We document the system, help your team take over or keep running it with you.</p></div></section></div>
-<div id="contact" class="page" hidden><section class="wrap columns tall"><div><div class="eyebrow">Get in touch</div><h1>What are you <em>building?</em></h1><p>What’s getting in the way, and who would benefit if it worked better? We usually reply within one business day.</p><a class="text" href="mailto:contact@infinitytech.ca">contact@infinitytech.ca</a></div>
-<form id="inquiry" method="post"><fieldset><legend>What do you have in mind?</legend><div class="actions">
-<label><input type="radio" name="topic" value="Data project" checked>Data project</label><label><input type="radio" name="topic" value="iOS app">iOS app</label><label><input type="radio" name="topic" value="Other">Other</label></div></fieldset>
-<label>Your name<input name="name" required autocomplete="name" maxlength="100"></label>
-<label>Email<input name="email" type="email" required autocomplete="email" maxlength="200"></label>
-<details class="extra"><summary>Company, budget and timeline (optional)</summary>
-<label>Company<input name="company" maxlength="150" autocomplete="organization"></label>
-<label>Estimated budget<input name="budget" maxlength="100"></label>
-<label>Ideal launch date<input name="timeline" maxlength="100"></label></details>
-<label>Project details<textarea name="message" rows="5" required maxlength="3500"></textarea></label>
-<div class="actions"><button class="btn">Send message</button><button type="button" class="text" id="copy">Copy message</button></div><p role="status" id="feedback"></p><small>FormSubmit delivers your message by email. <a href="privacy.html" class="text">Privacy policy</a></small></form></section></div>
+<div id="contact" class="page" hidden><section class="wrap tall ask">
+<div class="opening"><div class="eyebrow">Get in touch</div><h1>What are you <em>building?</em></h1><p>What’s getting in the way, and who would benefit if it worked better?</p></div>
+<div class="card"><form id="inquiry" method="post">
+<fieldset><legend>What is it about?</legend><div class="topics">
+<label><input type="radio" name="topic" value="Data project" checked><span>Data project</span></label><label><input type="radio" name="topic" value="iOS app"><span>iOS app</span></label><label><input type="radio" name="topic" value="Other"><span>Something else</span></label></div></fieldset>
+<div class="field"><label for="message">Tell us about it</label><p id="prompt">Where does your data live today, and what goes wrong with it? A few lines are enough.</p><textarea id="message" name="message" rows="5" required maxlength="3500" aria-describedby="prompt"></textarea></div>
+<div class="pair"><label>Your name<input name="name" required autocomplete="name" maxlength="100"></label><label>Email<input name="email" type="email" required autocomplete="email" maxlength="200"></label></div>
+<details class="extra"><summary>Company, budget, timeline (optional)</summary><div class="pair"><label>Company<input name="company" maxlength="150" autocomplete="organization"></label><label>Estimated budget<input name="budget" maxlength="100"></label><label>Ideal launch date<input name="timeline" maxlength="100"></label></div></details>
+<div class="send"><button class="btn"><i></i><span>Send message</span></button><p>We usually reply within one business day.</p></div>
+<p role="status" id="feedback"></p>
+<div class="actions" id="rescue" hidden><a class="btn" id="ownMail" href="mailto:contact@infinitytech.ca">Open it in my email app</a><button type="button" class="text" id="copy">Copy message</button></div>
+<small>We use your details to answer you. FormSubmit delivers them by email. <a href="privacy.html" class="text">Privacy policy</a></small></form>
+<div id="thanks" tabindex="-1" hidden><i></i><h2></h2><p></p><a class="btn" href="snowflake-migration.html"></a><small>Is the address wrong? Write to <a class="text" href="mailto:contact@infinitytech.ca">contact@infinitytech.ca</a>.</small></div></div>
+<div class="next"><h2>What happens next</h2><ol>
+<li><h3>We reply</h3><p>Usually within one business day.</p></li>
+<li><h3>We ask</h3><p>What needs to change, who will use it and which systems have to work together.</p></li>
+<li><h3>You see the plan</h3><p>Costs and milestones first, then working versions you can try early.</p></li></ol>
+<p>You can also write to <a class="text" href="mailto:contact@infinitytech.ca">contact@infinitytech.ca</a>.</p></div>
+</section>
+<section class="wrap known"><p>Clients we’ve served, directly or through partner firms</p><div><img src="motion/Air_Canada_2017.svg" alt="Air Canada" width="160" height="24"><img src="motion/RBC_Royal_Bank.svg" alt="RBC" width="36" height="46"><img src="motion/CN_Railway_logo.svg" alt="CN Rail" width="86" height="32"><img src="motion/Allstate_logo.svg" alt="Allstate" width="132" height="28"><img src="motion/apple.svg" alt="Apple" width="36" height="36"><img src="motion/Bombardier_2024.svg" alt="Bombardier" width="150" height="28"></div></section></div>
 <div id="privacy" class="page" hidden><section class="wrap tall prose"><h1>Website privacy</h1><p>Infinity Tech Inc. uses your name, email, project type, optional project information and message to respond to your enquiry. Pressing Send message shares those details with <a class="text" href="https://formsubmit.co/privacy.pdf">FormSubmit</a> for email delivery. Copy message only copies them to your clipboard.</p><p>The interactive demos run in your browser. The 3D sign remembers locally whether you’ve turned it. The site itself has no advertising or analytics. Hosting providers may keep technical access logs, and private previews require sign-in.</p><p>To request access, correction or deletion of information you’ve shared, contact <a class="text" href="mailto:contact@infinitytech.ca">contact@infinitytech.ca</a>.</p><h3>App policies</h3><div class="actions"><a class="text" href="https://amarflora.github.io/pagesandplaces/privacy.html">Pages & Places</a><a class="text" href="https://amarflora.github.io/pagesandplaces/bodhipath/privacy.html">Bodhi Path</a></div></section></div>
 </main>
-<footer class="night"><div class="wrap"><div class="bar" id="invitation"><h2>Who’s behind your numbers<em>?</em></h2><a href="contact.html" class="btn">Start a project</a></div><div class="bar end"><a href="index.html"><img src="motion/night.svg" width="128" alt="Infinity Tech home"></a><a href="data-engineering.html">Data engineering</a><a href="ios-development.html">iOS apps</a><a href="about.html">About</a><a href="privacy.html">Privacy</a><a href="mailto:contact@infinitytech.ca">contact@infinitytech.ca</a></div><small>© 2026 Infinity Tech Inc. · Greater Toronto Area, Canada</small><small class="credit">Earth maps by <a href="https://www.solarsystemscope.com/textures/">Solar System Scope</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · Adapted for real-time rendering</small></div></footer>
-<script src="motion/main.js?v=2"></script></body></html>
+<footer class="night"><div class="wrap"><div class="bar" id="invitation"><div><h2>Who’s behind your numbers<em>?</em></h2><p>Tell us who is waiting at the other end. We usually reply within one business day.</p></div><a href="contact.html" class="btn">Start a project</a></div><div class="bar end"><a href="index.html"><img src="motion/night.svg" width="128" alt="Infinity Tech home"></a><a href="data-engineering.html">Data engineering</a><a href="ios-development.html">iOS apps</a><a href="about.html">About</a><a href="privacy.html">Privacy</a><a href="mailto:contact@infinitytech.ca">contact@infinitytech.ca</a></div><small>© 2026 Infinity Tech Inc. · Greater Toronto Area, Canada</small><small class="credit">Earth maps by <a href="https://www.solarsystemscope.com/textures/">Solar System Scope</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · Adapted for real-time rendering</small></div></footer>
+<script src="motion/main.js?v=3"></script></body></html>
